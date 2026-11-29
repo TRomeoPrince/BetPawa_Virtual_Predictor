@@ -16,14 +16,17 @@
 
 **Owner request:** On mobile, the Pattern Test league dropdown previously offered only one league or all seven. The owner wants to choose **any combination** of the seven leagues in a single historical hunt—for example English + Spanish + Italian—without being forced to include the rest.
 
-**Implementation in `feature/pattern-test-multi-league-select`:**
+**Implementation in `feature/pattern-test-multi-league-select` (also covers multi-market Premium Picks):**
 - `frontend/admin.html`: a mobile-friendly expandable league picker with **seven independent checkboxes**, **Select all**, **Clear**, and a compact label summarizing the selection. The default remains all seven; no selection blocks the hunt button.
 - The UI sends `league=English,Spanish,Italian` (URL-encoded) to the existing `POST /api/admin/pattern-test/history/start`; selecting all seven preserves `league=all`; selecting one preserves the legacy behavior.
+- **Additional owner requirement:** Each fixture now supports independently checking multiple qualifying markets (e.g. BTTS Yes **and** Over 2.5) for one publish batch. Frontend displays selected **market entries**, not only checked fixtures.
 - `backend/pattern_season_hunt.py`: `selected_leagues` and `canonical_league_selection` strictly validate comma-separated league names, deduplicate selections, reject unknown/blank values, preserve the official English → Spanish → Italian → German → French → Dutch → Portuguese order, and filter the report to only the selected leagues. Canonicalized job settings keep in-progress-hunt conflict checks accurate.
 - `tests/test_pattern_season_hunt.py`: regressions for subset filtering, stable order, duplicates, all-leagues compatibility and invalid inputs.
 - **Scope safeguard:** the common historical provider cache can still collect all leagues' settled rounds; this selection restricts which leagues are *analyzed and displayed*. It does not necessarily reduce underlying provider requests sevenfold. The manual Premium Picks publishing and live odds refresh still operate on exact returned report selections.
+- **Premium migration:** `backend/premium_picks.py` atomically migrates the legacy `UNIQUE(date_eat,season,matchday,fixture)` key to `UNIQUE(date_eat,season,matchday,fixture,selection)` on first open, preserving record IDs, timestamps, enabled/edited status and existing values. `publish_pattern_batch` allows multiple **distinct** markets on one fixture, still rejects repeating the same fixture+market, and commits or rolls back the entire batch.
+- **Publishing regression tests:** `tests/test_pattern_publish.py` and `tests/test_premium_picks.py` cover same-fixture different-market publishing, duplicates, batch atomicity and migration integrity. Existing independent selection grading remains in place.
 
-**Acceptance checklist:** Select 2–4 leagues on desktop/mobile, run Pattern Test, ensure only those league cards appear in betPawa order, confirm all-league mode remains unchanged, test no-selection validation, refresh odds for a returned fixture, and confirm that manual Premium Picks publishing still uses the same report/job identity. Avoid editing the site's unrelated navigation. The final commit and deployment status must be verified separately.
+**Acceptance checklist:** Select 2–4 leagues on desktop/mobile, run Pattern Test, ensure only those league cards appear in betPawa order, confirm all-league mode remains unchanged, test no-selection validation, refresh odds for a returned fixture. Select BTTS Yes + Over 2.5 for the same fixture and one market on another fixture; publish together; verify three independent Premium Picks entries, per-market results, client visibility and the rejection of true duplicates without partial publication. Avoid editing unrelated navigation. The final commit and deployment status must be verified separately.
 
 ---
 
@@ -54,7 +57,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 | Pattern Test — historical logic | **Implemented; evidence limited** | Winner/loser/both/position high-goal triggers, per-season screening, **select any combination of leagues**, 3+ current-source-matchday gate, rolling 3/5/10/23 MD windows | Stronger holdout / prospective trials, full matchday audit, broaden pattern families |
 | Current next-matchday picks | **Implemented with safeguards** | Actual next-round fixture matching, alternative BTTS/Over/Under markets, confidence screening | Verify complete scores and valid upcoming fixtures at live run time; avoid stale candidates |
 | Live bookmaker odds | **Partially functioning** | BTTS odds have appeared; full-time Over/Under parser, refresh and diagnostic endpoints exist | Critical: verify real O/U market structure and event-detail API, freshness, time stamp and quote identity |
-| Pattern Test → Premium Picks | **Implemented and unit-tested** | Check multiple fixtures, choose one market each, confirm and submit atomically to existing publisher | Live authenticated publish/unpublish/visibility test across 7 leagues; full team names may fail legacy validator |
+| Pattern Test → Premium Picks | **Implemented and unit-tested; multi-market upgrade pending final deploy** | Check multiple fixtures and multiple distinct markets per fixture, confirm and submit atomically through the upgraded premium entries schema | Live authenticated publish/unpublish/visibility test across 7 leagues; full team names may fail legacy validator |
 | Premium Picks / featured section | **Implemented** | Manual editor, publication, toggles, settlement grading; separate conservative featured shortlist | Ensure member display reflects newly published picks and appropriate evidence/odds |
 | Free Access | **Implemented with editable controls** | Admin releases, enabled market family selection and times | Confirm exact permissions for new categories and scheduling on production |
 | Membership / plans / promos / payments | **Implemented with manual verification** | Admin users, invitations, VIP durations, promo quote, manual payment submissions/approval | Audit live account and purchase flows; do not automate payment confirmations without evidence |
@@ -102,7 +105,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 **Phase D — Member product improvements and publishing quality**
 
 - Add a compact publication preview: selected fixtures with their exact chosen market, historic numerator/denominator, current numerator/denominator, last refreshed bookmaker odds, target round and EAT window. Warn when any price is missing/stale; avoid silently swapping markets.
-- Optionally support multiple **separate** Premium Picks markets for the same fixture only after owner confirmation; current schema is one selected market per fixture. Requires additive migration and independent grading, no duplicate customer visibility.
+- Support multiple **separate** Premium Picks markets for the same fixture (owner approved on 29 November 2026); update uses transactional schema migration and independent entry grading. Verify mobile grouping, duplicate protection and published client visibility.
 - Preserve client navigation. Enhance VIP Top Recommended Premium Picks and the moderated Win Proof display; clear selected/settled status and accurate live quote provenance.
 - Improve free-access user controls and explain locked/unlocked markets succinctly; test mobile responsiveness and error states.
 - Consider configurable matchday-based notifications/alerts and owner review summaries later, without overwhelming users or spamming.
@@ -118,7 +121,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 
 ### 0.5 Owner decisions to ask *when they become relevant* (do not block unrelated work)
 
-- Should Premium Picks support two different markets from one match in the same round, or must the one-market-per-fixture limit remain?
+- Multiple distinct markets for the same Premium Picks fixture are **approved** and implemented in the combined-league PR. Future decision only if the owner asks whether to display the picks as one grouped multi-market fixture or independent cards.
 - How should “best” picks be ranked: pure historical hit rate, season consistency, recent consistency, or a combination with genuine decimal odds and an explicit minimum sample? Current filters are a starting heuristic, not a final profitability specification.
 - What reward should a successfully adopted external pattern receive—lifetime VIP or contributor share? Older requests and later financial policy conflict.
 - Should administrators be able to edit future premium picks after an odds refresh without overriding recorded publication-time odds? What historical published price is disclosed?
@@ -407,10 +410,10 @@ Relevant files:
 - backend/premium_picks.py: publish_pattern_batch; existing premium_pick_entries table; insert all or roll back all, including uniqueness errors.
 
 **Important implementation constraints:**
-1. User must select 1–30 fixtures; only **one market per fixture** is supported by the existing premium schema.
+1. The admin can select 1–30 **fixture/market entries** per batch. A fixture can appear under several separately selected qualifying markets; the same fixture+market cannot be duplicated.
 2. Browser sends only season, MD, league, exact teams, position and market; backend re-resolves against the latest complete research report/job. Arbitrary client-supplied fixtures/odds must not bypass validation.
 3. Source-provided next-round window must exist, still be open, fit current premium schedule requirements and not cross EAT midnight under current backend policy; otherwise use the normal Premium Publisher editor or improve that policy safely.
-4. Existing premium entries uniquely identify date+season+matchday+fixture. Duplicate entries reject entire batch atomically; no half-published lists.
+4. Premium entries now uniquely identify date+season+matchday+fixture+market selection. The schema is migrated transactionally while retaining historical IDs and audit fields. A duplicate **market selection on the same fixture** rejects the entire batch; a different market under the same fixture is allowed.
 5. Premium Picks records have dates, times, fixture and selection. The existing manual Premium Publisher also supports edit, visibility toggle, post-window edit disclosure and score grading.
 6. The premium backend's string validator accepts short team codes and specific market labels. **Potential limitation:** betPawa provider often uses full team names; for example “Manchester United” may not be accepted by the shortcode-only fixture validator, even if the Pattern Test option is legitimate. Explicitly test and fix this before claiming all seven leagues can be published with one click. If changing schema, migrate additively and preserve old entries, standings and grading.
 7. A quoted market odd is currently displayed in Pattern Test but is not necessarily saved as an immutable price snapshot in premium_pick_entries. If owner wants displayed odds/provenance on published picks, add quote-time/round ID and immutable decimal-odds metadata in a migration—never substitute today's odds for the publication-time price.
@@ -423,7 +426,7 @@ Relevant files:
 
 ## 8. Premium Picks and featured recommendations are distinct
 
-**Premium Picks:** Admin-curated actual posted selections (one selection per fixture per round in current schema), accessible to eligible VIP and during appropriate Free access rules. frontend/admin.html > Premium Picks contains the manually editable publisher. backend/premium_picks.py manages schedule, enable/unpublish, finish grading and source match reconciliation. Seeded November 13 records were migrated once to SQLite; changes persist on volume. Do not reseed and overwrite them.
+**Premium Picks:** Admin-curated actual posted selections (one separate record for each fixture/market per round in the updated schema), accessible to eligible VIP and during appropriate Free access rules. frontend/admin.html > Premium Picks contains the manually editable publisher. backend/premium_picks.py manages schedule, enable/unpublish, finish grading and source match reconciliation. Seeded November 13 records were migrated once to SQLite; changes persist on volume. Do not reseed and overwrite them.
 
 **Top Recommended Picks / featured:** backend/recommendation_quality.py and NEW_PATTERNS/TESTS/FEATURED_RECOMMENDATION_REVIEW_2026-11-17.md describe a conservative H2H shortlist and exact fixture+market matching to currently offered predictions. Example provenance: TOT–CHE BTTS/Over, AST–CRY home win, weak BRE–SUN removed from *featured* in that research review. Those historical results belong to that exact research protocol and must not be generalized across league/season or reversed fixture direction.
 
@@ -616,7 +619,7 @@ If future GitHub notification says failed, inspect its specific run ID, commit S
 - Confirm production variables and public canonical domain, but don't expose secret values.
 - Verify authenticated Pattern Test → multi-select → publish → Premium Picks → unpublish end-to-end with reversible/safe test data. Prior session verified CI and deployment, **not the entire live browser path**.
 - Address possible fixture-name mismatch between full betPawa source names and premium publisher's strict short-code fixture regex across non-English leagues. This may block publication even when UI shows a valid pick. Confirm using actual fixture schema.
-- Premium schema allows only one market per fixture; if owner later wants both BTTS and Over 2.5 published separately for one fixture, design a migration and ensure grading/duplicate handling are revised. Do not silently combine incompatible products.
+- The Premium schema now allows distinct BTTS Yes and Over 2.5 entries under the same fixture after a transactional migration. Verify independent live publishing, grading and client UI grouping; repeated **identical** fixture/market entries remain forbidden.
 - Confirm present referral wallet, payment and payout toggles and accounting before anything commercial.
 
 ### P1 — source and live odds reliability
