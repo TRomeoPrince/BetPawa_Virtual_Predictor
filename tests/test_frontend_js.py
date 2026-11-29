@@ -198,7 +198,7 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.membershipManage',css)
         for page in ("client.html","market.html","picks.html"):
             content=(FRONTEND / page).read_text(encoding="utf-8")
-            self.assertIn('/bpv-stadium-dashboard.js?v='+'dashboard-first-20261129',content)
+            self.assertIn('/bpv-stadium-dashboard.js?v='+'floating-account-20261130',content)
 
     def test_client_dashboard_starts_with_membership_then_results(self):
         client=(FRONTEND / "client.html").read_text(encoding="utf-8")
@@ -210,7 +210,25 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('membership.insertAdjacentElement("afterend",overview)',shell)
         self.assertIn('el("h2","","My Picks & Performance")',shell)
         self.assertNotIn('Client Wins & Graded Picks',shell)
-        self.assertIn('/bpv-stadium-dashboard.js?v=dashboard-first-20261129',client)
+        self.assertIn('/bpv-stadium-dashboard.js?v=floating-account-20261130',client)
+
+    def test_floating_account_window_has_arrow_and_outside_dismissal(self):
+        shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertIn('document.body.append(accountLinks)',shell)
+        self.assertIn('function positionAccountPopover()',shell)
+        self.assertIn('accountLinks.dataset.placement=placeAbove?"top":"bottom"',shell)
+        self.assertIn('accountLinks.style.setProperty("--bpv-arrow-left"',shell)
+        self.assertIn('!accountLinks.contains(event.target)',shell)
+        self.assertIn('accountInitial.textContent=',shell)
+        self.assertIn('accountMenu.dataset.access=vip?"vip":"free"',shell)
+        self.assertIn('window.addEventListener("resize",positionAccountPopover)',shell)
+        self.assertIn('window.addEventListener("scroll",positionAccountPopover,true)',shell)
+        self.assertIn('.bpv-floating-account[data-placement="top"]::after',css)
+        self.assertIn('.bpv-floating-account[data-placement="bottom"]::after',css)
+        self.assertIn('.bpv-floating-account[hidden]',css)
+        self.assertIn('@media(prefers-reduced-motion:reduce)',css)
+        self.assertNotIn('bpv-account-chevron',shell)
 
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
