@@ -473,7 +473,10 @@ $('winProofForm').addEventListener('submit',async(event)=>{
  finally{button.disabled=false}
 });
 
-function showFeedback(id,message,error=false){const el=$(id);el.textContent=message;el.className='feedback '+(error?'error':'success')}
+function showFeedback(id,message,error=false){
+ const el=$(id);el.textContent=message;el.className='feedback '+(error?'error':'success');
+ if(message)BPVUI.toast(message,{kind:error?'error':'success'});
+}
 function showAccount(){
   const sub=account.subscription||{},admin=account.role==='admin';
   $('welcome').textContent='Welcome, '+(account.display_name||account.username)+'. '+(admin||sub.is_active?'Your VIP markets are ready.':'Public previews are released periodically. Check back for availability.');

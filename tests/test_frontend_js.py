@@ -100,6 +100,45 @@ class FrontendSyntaxTests(unittest.TestCase):
             source=(FRONTEND / page).read_text(encoding="utf-8")
             self.assertNotRegex(source,r"(?<!BPVDialogs[.])\b(?:confirm|prompt|alert)\s*\(")
 
+    def test_shared_sitewide_interactions_are_present_without_bypassing_actions(self):
+        source=(FRONTEND / "bpv-themes.js").read_text(encoding="utf-8")
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertIn("window.BPVUI=BPVUI",source)
+        self.assertIn('window.addEventListener("online"',source)
+        self.assertIn('window.addEventListener("offline"',source)
+        self.assertIn('document.addEventListener("pointerdown"',source)
+        self.assertIn('document.addEventListener("input"',source)
+        self.assertIn('document.addEventListener("click"',source)
+        self.assertIn('target.classList.add("bpv-ripple-host")',source)
+        self.assertIn('textNode.textContent=text.slice(0,240)',source)
+        self.assertIn("if(event.defaultPrevented",source)
+        self.assertIn('url.origin===location.origin',source)
+        self.assertIn('event.target.closest("a[href]")',source)
+        self.assertIn('aria-invalid',source)
+        self.assertIn('bpv-back-to-top',source)
+        self.assertIn('bpv-live-toast[hidden]',css)
+        self.assertIn('bpv-navigation-progress.is-loading',css)
+        self.assertIn('@media(prefers-reduced-motion:reduce)',css)
+        self.assertIn('bpv-touch-ripple',css)
+        self.assertIn('bpv-field-touched:invalid',css)
+        self.assertNotIn('innerHTML=text',source)
+        self.assertNotIn('location.reload()',source)
+        for page,feedback in (
+            ("admin.html","BPVUI.toast(message"),
+            ("client.html","BPVUI.toast(message"),
+            ("picks.html","BPVUI.toast(msg"),
+            ("market.html","BPVUI.toast(selected"),
+            ("purchase.html","BPVUI.toast('Payment verification"),
+        ):
+            with self.subTest(page=page):
+                self.assertIn(feedback,(FRONTEND / page).read_text(encoding="utf-8"))
+
+    def test_shared_theme_scripts_parse(self):
+        for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
+            result=subprocess.run(["node","--check",str(FRONTEND / name)],
+                capture_output=True,text=True,timeout=15,check=False)
+            self.assertEqual(result.returncode,0,result.stderr)
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(

@@ -64,7 +64,11 @@ const requestedCategory=new URLSearchParams(location.search).get('category');
 if(['overs','unders','btts','wins'].includes(requestedCategory))state.category=requestedCategory;
 const fmt=n=>Number(n||0).toLocaleString('en-UG');
 const dateText=s=>s?String(s).slice(0,10):'—';
-const status=(msg,error=false)=>{const el=$('status');el.textContent=msg;el.className='status'+(error?' error':msg?' ok':'')};
+const status=(msg,error=false)=>{
+ const el=$('status');el.textContent=msg;el.className='status'+(error?' error':msg?' ok':'');
+ if(msg && (error || /(?:saved|removed|deleted|refreshed|recorded|graded)/i.test(msg)))
+  BPVUI.toast(msg,{kind:error?'error':'success'});
+};
 async function api(url,options){
   const response=await fetch(url,{credentials:'same-origin',...options});
   const data=await response.json().catch(()=>({}));
