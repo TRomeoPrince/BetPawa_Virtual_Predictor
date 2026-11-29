@@ -103,13 +103,27 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   "prediction": [], "current": None,
                   "best": best}
         if best:
-            outcomes = _successes(current, best["role"], best["market"])
-            recent = outcomes[-last_n:]
+            # Retain source matchday and followed fixture for an audit trail.
+            history = []
+            for group in current:
+                outcome = _successes([group], best["role"], best["market"])
+                if not outcome:
+                    continue
+                targets = group[best["role"]]
+                targets = targets if best["role"] == "both" else (targets,)
+                history.append({
+                    "source_matchday": group["day"], "target_matchday": group["day"] + 1,
+                    "trigger_fixture": group["trigger"], "trigger_score": group["score"],
+                    "followed_fixtures": [r["home"] + " vs " + r["away"] for r in targets],
+                    "selection": MARKET_LABELS[best["market"]], "success": bool(outcome[0]),
+                })
+            recent = history[-last_n:]
             record["current"] = {
-                "wins": sum(outcomes), "n": len(outcomes),
-                "rate": round(sum(outcomes)/len(outcomes), 4) if outcomes else None,
-                "recent_wins": sum(recent), "recent_n": len(recent),
-                "recent_rate": round(sum(recent)/len(recent), 4) if recent else None,
+                "wins": sum(item["success"] for item in history), "n": len(history),
+                "rate": round(sum(item["success"] for item in history)/len(history), 4) if history else None,
+                "recent_wins": sum(item["success"] for item in recent), "recent_n": len(recent),
+                "recent_rate": round(sum(item["success"] for item in recent)/len(recent), 4) if recent else None,
+                "recent_events": recent,
                 "recent_window": last_n,
                 "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
             }
