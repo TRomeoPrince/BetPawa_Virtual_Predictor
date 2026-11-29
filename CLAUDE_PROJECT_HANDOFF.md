@@ -12,6 +12,24 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Interactive controls, sidebar minimization and per-pick league labels
+
+**Owner requests:** Make BPV's shared site feel more live and responsive: all themes should highlight buttons on hover and show actual pressed/click feedback; Refresh buttons should animate **while their real requests are in flight**; the desktop side navigation should be minimizable without removing links; the VIP Picks table should show each pick's league rather than relying on an aggregate league count. The owner also plans to add more theme choices later, so avoid hardcoding feature behavior to particular theme names.
+
+**Implementation on `feature/ui-feedback-collapsible-sidebar`:**
+- `frontend/bpv-themes.css`: shared hover glow, pressed-scale feedback, keyboard focus outlines, spinner class and reduced-motion handling for controls on **every theme**. Effects use the current palette variables rather than forcing Stadium Neon colors on light themes.
+- `frontend/bpv-themes.js`: shared `window.BPVFeedback.run(button, asyncAction)` helper toggles `aria-busy`, disables duplicate refresh clicks, shows an animated spinner, and restores controls after the real asynchronous action settles, even after a request failure. Generic short-lived click feedback is also applied to buttons and sidebar links without changing what they do.
+- `frontend/client.html`, `admin.html`, `market.html`, `picks.html`: manual refresh actions (Premium Picks, recommendations, H2H research, referrals, analytics, admin premium list, win-proof list, pattern odds, market results and My Picks Hub) use shared refresh feedback. Existing background refreshes still run without artificial spinners.
+- `frontend/bpv-stadium-dashboard.js`: desktop `Minimize sidebar` / `Expand sidebar` button with accessible label, icon-rail mode and retained local preference under `bpv-sidebar-collapsed-v1`. The same actual navigation links, permissions and URLs remain in the DOM. Mobile keeps its existing accessible slide-in drawer (no cramped icon-only drawer on a small screen).
+- `frontend/client.html`: a **League** column in **both Latest Picks and Past Results** for each actual published row, using the source's persisted league metadata (or “Unspecified” for old entries lacking it), separate from the summary at the top.
+- `tests/test_frontend_js.py`: checks all four refresh page integrations, VIP league column, theme-independent sidebar collapse, spinner, `aria-busy` and reduced-motion styles.
+
+**Expected behavior:** A mouse hover shows a subtle color-coordinated light/glow; mouse/keyboard press provides instant feedback; Refresh spins until the request finishes, including proper failure cleanup. On desktop the left sidebar toggles between a full text sidebar and a narrow, fully navigable icon rail; the choice remains when opening another member page. On mobile the menu continues to slide in. Theme changes must never create, hide or authorize a feature. VIP predictions show a league label on every pick in Latest Picks and Past Results.
+
+**Release acceptance:** Check Chromium desktop, keyboard focus, reduced-motion preference, mobile sidebar, all theme variants and all refresh buttons. CI passing and Railway readiness do not replace this authenticated visual smoke test. Preserve existing admin processing, source odds, selection grading and subscriber data. **Release/commit state must be verified independently before claiming live deployment.**
+
+---
+
 ## Latest progress update — 29 November 2026: Pattern Test large-cache error and theme parity
 
 **Owner report:** The admin Pattern Test showed `ValueError: At most 50,000 historical fixtures per request.` after running Retrieve History & Hunt Patterns. The owner also reported that client features appeared/disappeared or changed position when selecting a different theme, and explicitly wants all themes to follow the same dashboard arrangement while retaining separate colors.
