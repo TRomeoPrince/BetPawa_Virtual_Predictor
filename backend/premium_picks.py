@@ -1,4 +1,4 @@
-"""Administrator-curated premium fixtures for 13 November 2026.
+"""Administrator-curated premium fixtures and results, with a Nov 13 legacy seed.
 
 These records are manually supplied research selections, not bookmaker offers,
 prediction-engine signals, verified odds, or automatically placed bets.
@@ -297,7 +297,7 @@ def toggle_entry(entry_id: int, admin_id: int, enabled: bool) -> dict:
 
 
 def snapshot(now: datetime | None = None) -> dict:
-    """Return current premium records; keep ended entries for one day."""
+    """Return current and recent premium records; retain outcomes for 30 days."""
     current=(now or datetime.now(EAT)).astimezone(EAT)
     output=[]
     for item in list_entries():
@@ -435,6 +435,9 @@ def attach_results(snapshot_payload: dict, feed, now: datetime | None = None) ->
         row for row in rows
         if row.get("status") == "closed" and not row.get("result_status")
         and current >= _datetime(row["window_close_eat"],row["date_eat"]) + timedelta(minutes=1)
+        # Preserve graded history for a month, but do not keep scraping
+        # source rounds that remained unverified for weeks.
+        and current < _datetime(row["window_close_eat"],row["date_eat"]) + timedelta(days=7)
     ]
     with _LOCK:
         # Throttle costly live browser-assisted reads across simultaneous users.
