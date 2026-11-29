@@ -263,7 +263,8 @@ function renderPatternSeasonReport(report){
   card.style.minWidth='0';
   const heading=document.createElement('h3');heading.textContent=league.league+' · '+league.summary;card.append(heading);
   const last=document.createElement('p');last.className='hint';
-  last.textContent='Current season '+league.current_season+' · Last recorded completed matchday: '+
+  last.textContent='Current season '+league.current_season+' · Last completed matchday reported by provider: '+
+    (league.actual_last_completed_matchday??'Unknown')+' · Last recorded with usable scores: '+
     (league.latest_settled_matchday??'No settled scores in cache');
   card.append(last);
   const selected=league.best;
