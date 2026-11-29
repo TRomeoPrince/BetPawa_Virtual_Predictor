@@ -171,3 +171,38 @@ def analyze(rows, trigger="total", ties="all", min_samples=20, window=8, minimum
             "rules": _aggregate(events, min_samples),
             "rotation": _walk_forward(events, window, minimum),
             "caution": "Research only. Data-mined apparent hit rates can be spurious; compare independently collected future seasons and bookmaker odds. No automatic VIP promotion."}
+
+
+def cached_settled_fixtures(limit_rounds=400):
+    """Read only completed rounds already cached by BPV's collector.
+
+    This never fetches unverified results and never updates the database.
+    """
+    import json
+    from .db import connect
+    from .providers.betpawa import BetPawaFeed
+
+    connection = connect()
+    try:
+        rounds = connection.execute(
+            "SELECT season_id, matchday, payload_json FROM round_cache "
+            "WHERE settled=1 ORDER BY CAST(season_id AS INTEGER) DESC, matchday DESC LIMIT ?",
+            (int(limit_rounds),),
+        ).fetchall()
+    finally:
+        connection.close()
+    fixtures = []
+    for season, matchday, payload_json in rounds:
+        try:
+            grouped = BetPawaFeed.normalize_round(json.loads(payload_json), include_scores=True)
+        except (ValueError, TypeError, KeyError):
+            continue
+        for league, matches in grouped.items():
+            for m in matches:
+                if not isinstance(m.get("ft_home"), int) or not isinstance(m.get("ft_away"), int):
+                    continue
+                fixtures.append({"season": str(season), "league": league,
+                                 "matchday": int(matchday), "position": int(m["position"]),
+                                 "home": m["home"], "away": m["away"],
+                                 "ft_home": m["ft_home"], "ft_away": m["ft_away"]})
+    return fixtures
