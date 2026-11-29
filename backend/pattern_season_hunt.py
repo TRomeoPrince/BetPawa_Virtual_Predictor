@@ -75,7 +75,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                     per_season.append({"season": sid, "wins": wins, "n": len(attempts),
                                        "rate": round(wins / len(attempts), 4),
                                        "successful": wins / len(attempts) >= threshold})
-                if len(per_season) < 3:
+                if not per_season:
                     continue
                 succeeded = sum(x["successful"] for x in per_season)
                 past_wins = sum(x["wins"] for x in per_season)
@@ -118,16 +118,36 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                     "selection": MARKET_LABELS[best["market"]], "success": bool(outcome[0]),
                 })
             recent = history[-last_n:]
+            # A matchday may have tied highest-scoring triggers. Count each
+            # source matchday ONCE when deciding whether current-season evidence
+            # is sufficient, to avoid three ties masquerading as three rounds.
+            day_records = {}
+            for item in history:
+                day_records.setdefault(item["source_matchday"], []).append(item)
+            distinct_days = sorted(day_records)
+            windows = []
+            for n_days in (3, 5, 10, 23):
+                selected_days = distinct_days[-n_days:]
+                outcomes = [item for day in selected_days for item in day_records[day]]
+                windows.append({"requested_matchdays": n_days,
+                                "actual_matchdays": len(selected_days),
+                                "wins": sum(item["success"] for item in outcomes),
+                                "n": len(outcomes),
+                                "rate": round(sum(item["success"] for item in outcomes)/len(outcomes), 4)
+                                        if outcomes else None})
+            enough_current = len(distinct_days) >= 3
             record["current"] = {
                 "wins": sum(item["success"] for item in history), "n": len(history),
                 "rate": round(sum(item["success"] for item in history)/len(history), 4) if history else None,
                 "recent_wins": sum(item["success"] for item in recent), "recent_n": len(recent),
                 "recent_rate": round(sum(item["success"] for item in recent)/len(recent), 4) if recent else None,
-                "recent_events": recent,
+                "recent_events": recent, "recent_windows": windows,
+                "distinct_matchdays_tested": len(distinct_days),
+                "minimum_matchdays_required": 3, "current_evidence_sufficient": enough_current,
                 "recent_window": last_n,
-                "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
+                "note": "Current validation requires at least 3 distinct source matchdays. Tied triggers do not count as multiple matchdays.",
             }
-            if (latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
+            if (enough_current and latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
                     and source_expected_fixture_counts is not None
                     and sum(1 for r in rows if r["league"] == lg and r["season"] == str(current_season)
                             and r["matchday"] == latest) == source_expected_fixture_counts.get(lg, 0)
@@ -147,8 +167,8 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
         "fixture_count": len(rows), "current_season": str(current_season),
         "leagues": results,
         "note": "Historical patterns are research candidates, not verified future advantages. "
-                "Season success counts eligible next-round triggers with >=60% hit rate; "
-                "past-season selection and current-season validation are kept separate.",
+                "The number of passing seasons is computed from available complete seasons, never a fixed 11/13 target. "
+                "Current-season selections require evidence from at least three distinct completed source matchdays.",
     }
 
 
@@ -264,7 +284,7 @@ _lock = Lock()
 _job = None
 
 
-def start_job(feed, league="all", trigger="total", ties="all"):
+def start_job(feed, league="all", trigger="total", ties="all", startup_run=False):
     """One bounded shared source-collection task; progress can be polled."""
     global _job
     if league != "all" and league not in rotation.LEAGUE_NAMES:
@@ -278,7 +298,8 @@ def start_job(feed, league="all", trigger="total", ties="all"):
             return {k:v for k,v in _job.items() if k != "report"}
         job = {"id": uuid4().hex, "status": "queued", "league": league,
                "trigger": trigger, "ties": ties, "completed": 0, "total": 0,
-               "message": "Finding available historical seasons", "report": None}
+               "message": "Finding available historical seasons", "report": None,
+               "startup_run": bool(startup_run)}
         _job = job
     Thread(target=_execute, args=(feed, job), daemon=True, name="bpv-pattern-history").start()
     return {k:v for k,v in job.items() if k != "report"}
@@ -294,6 +315,63 @@ def job_status():
 def _update(job, **fields):
     with _lock:
         job.update(fields)
+    if job.get("startup_run"):
+        # Intentionally print bounded non-secret diagnostics visible in Railway.
+        if fields.get("status") in ("complete", "failed"):
+            print("[BPV-HISTORY] "+fields["status"]+" "+str(fields.get("message", "")), flush=True)
+            if fields["status"] == "complete":
+                _save_startup_report(job.get("report"))
+        elif fields.get("completed") is not None:
+            checked, total = fields["completed"], max(job.get("total", 0), 1)
+            if checked == total or checked % 32 == 0:
+                print(f"[BPV-HISTORY] {checked}/{total} missing settled rounds checked", flush=True)
+
+
+def _report_path():
+    """The existing Railway volume persists history-run results across restarts."""
+    import os
+    from pathlib import Path
+    db = os.environ.get("PREDICTOR_DB_PATH", "/var/data/predictor.db")
+    return Path(db).parent / "pattern_history_live_run_20261129.json"
+
+
+def _save_startup_report(report):
+    if report is None:
+        return
+    import json
+    destination = _report_path()
+    # Never record credentials, cookies, user accounts or personal data.
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temp = destination.with_suffix(".tmp")
+        temp.write_text(json.dumps(report, separators=(",", ":")), encoding="utf-8")
+        temp.replace(destination)
+        summaries = [
+            f"{lg['league']}:{lg['summary']}:{lg.get('available_historical_seasons',0)}past"
+            for lg in report.get("leagues", [])
+        ]
+        print("[BPV-HISTORY] saved report "+str(destination), flush=True)
+        print("[BPV-HISTORY] summary "+"; ".join(summaries), flush=True)
+        print("[BPV-HISTORY] source_issues "+
+              str(len(report.get("source_errors", []))), flush=True)
+    except OSError as exc:
+        print("[BPV-HISTORY] report persistence failed: "+type(exc).__name__, flush=True)
+
+
+def start_production_history_once(feed):
+    """Explicit one-off live study for BPV's production service.
+
+    Does not run during local tests or other services. Only a completed report
+    suppresses repeated execution after restart; failures can be retried.
+    """
+    import os
+    if os.environ.get("RAILWAY_SERVICE_ID") != "6874e6bf-7138-47c5-b8b1-f2d66f12f1d8":
+        return None
+    if _report_path().exists():
+        print("[BPV-HISTORY] one-time historical run already recorded", flush=True)
+        return None
+    print("[BPV-HISTORY] starting authenticated-server-side live season study", flush=True)
+    return start_job(feed, league="all", trigger="total", ties="all", startup_run=True)
 
 
 def _execute(feed, job):
