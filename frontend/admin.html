@@ -283,6 +283,21 @@ function renderPatternSeasonReport(report){
     'Last '+stats.recent_n+' eligible events: '+stats.recent_wins+'/'+stats.recent_n+
     ' ('+patternPct(stats.recent_rate)+')';
    card.append(recent);
+   const minimum=document.createElement('p');minimum.className='hint';
+   minimum.textContent='Current season: '+stats.distinct_matchdays_tested+' distinct source matchdays tested (minimum 3 for a next-round research selection).';
+   card.append(minimum);
+   if(stats.recent_windows?.length){
+    const detail=document.createElement('details'),label=document.createElement('summary');
+    label.textContent='Current-season rolling tests (3 / 5 / 10 / 23 matchdays)';detail.append(label);
+    const ul=document.createElement('ul');
+    for(const window of stats.recent_windows){
+     const li=document.createElement('li');
+     li.textContent='Last '+window.actual_matchdays+' of '+window.requested_matchdays+
+       ' requested matchdays: '+window.wins+'/'+window.n+' ('+patternPct(window.rate)+')';
+     ul.append(li);
+    }
+    detail.append(ul);card.append(detail);
+   }
    if(stats?.recent_events?.length){
     const events=document.createElement('details'), label=document.createElement('summary');
     label.textContent='Inspect last '+stats.recent_n+' qualifying matchday tests';events.append(label);
@@ -308,7 +323,9 @@ function renderPatternSeasonReport(report){
     card.append(list);
    }else{
     const p=document.createElement('p');p.className='hint';
-    p.textContent='No next-round selection could be verified from the available upcoming fixtures and the latest completed matchday.';
+    p.textContent=!stats.current_evidence_sufficient
+     ? 'Research only: at least three distinct completed source matchdays are required before a next-matchday selection can be shown.'
+     : 'No next-round selection could be verified from the available upcoming fixtures and the latest completed matchday.';
     card.append(p);
    }
    const details=document.createElement('details');const summary=document.createElement('summary');
