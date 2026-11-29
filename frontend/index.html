@@ -39,6 +39,31 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 .winProofEmpty{margin-top:24px;padding:24px;border:1px dashed #b7d2b7;border-radius:16px;background:#fff;color:var(--muted);font-size:14px}
 .winProofFoot{font-size:12px;color:var(--muted);margin-top:17px;line-height:1.65}
 @media(prefers-reduced-motion:reduce){.proofTrack.moving{animation:none}.proofWindow{overflow-x:auto}}
+
+
+/* Interactive landing-page market tour: no invented fixtures or odds. */
+.preview .tiles button.tile{appearance:none;display:block;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .18s,border-color .18s,transform .18s}
+.preview .tiles button.tile:hover{background:#ffffff26;transform:translateY(-2px)}
+.preview .tiles button.tile.is-selected,.preview .tiles button.tile[aria-pressed="true"]{background:#ffffff30;border-color:#ccf2ad;box-shadow:0 0 0 1px #ccf2ad55 inset}
+.preview .tiles button.tile:focus-visible,.demoOpen:focus-visible{outline:3px solid #e2f69a;outline-offset:3px}
+.demoDetail{margin-top:14px;border:1px solid #ffffff3b;background:#103b31a6;border-radius:18px;padding:18px}
+.demoDetail .demoLabel{font-size:11px;color:#cde8d8;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin-bottom:8px}
+.demoDetail strong{font-size:20px}.demoDetail p{color:#e5f4eb;font-size:13px;line-height:1.6;margin:7px 0 12px}
+.demoDetail small{display:block;color:#cde8d8;font-size:11px;line-height:1.45;margin-top:12px}
+.demoSteps{display:flex;flex-wrap:wrap;gap:6px}
+.demoSteps span{font-size:11px;padding:6px 8px;border-radius:7px;border:1px solid #ffffff3b;color:#f5fff7}
+.demoOpen{font-size:12px;font-weight:800;color:#174f3a;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.previewBottom>div{display:grid;gap:5px}
+.planGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.planGrid .plan{display:grid;gap:9px;padding:19px 16px;border-radius:15px;min-width:0;font-weight:500;font-size:14px}
+.planGrid .plan span{font-weight:750;color:var(--bpv-text,var(--ink))}
+.planGrid .plan strong{font-size:clamp(16px,1.6vw,21px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.planGrid .plan small{font-size:12px;color:var(--bpv-muted,var(--muted));line-height:1.45}
+.proofWindow[hidden]{display:none!important}
+@media(max-width:1000px){.planGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.planGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview .tiles button.tile{min-height:110px}.demoOpen{white-space:normal}}
+@media(max-width:380px){.planGrid{grid-template-columns:1fr}.previewBottom{align-items:start}}
+@media(prefers-reduced-motion:reduce){.preview .tiles button.tile{transition:none}.preview .tiles button.tile:hover{transform:none}}
 </style>
 <link rel="stylesheet" href="/bpv-themes.css">
 </head>
@@ -46,16 +71,16 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 <header><div class="wrap nav"><a class="brand" href="/"><span class="mark" aria-hidden="true">BP</span><span>BetPawa Predictor</span></a><nav class="links" aria-label="Main navigation"><a href="#features">Features</a><a href="#how">How it works</a><a href="/purchase">Purchase access</a><a class="button small" href="/signup">Join free <span aria-hidden="true">→</span></a></nav></div></header>
 <main>
 <section class="wrap hero"><div><div class="eyebrow"><span class="dot"></span> Virtual football research dashboard</div><h1>Follow the patterns.<br><span>Track the results.</span></h1><p class="lead">Explore historical-pattern predictions across goal totals, BTTS and match outcomes. Build your own combo and follow what actually happened, all in one private dashboard.</p><div class="cta"><a class="button" href="/signup">Create free account <span aria-hidden="true">→</span></a><a class="button alt" href="/login">Sign in</a></div><p class="fine">Register for access to public previews whenever they're released, or choose a VIP plan and upload proof for manual payment verification. Historical performance does not guarantee future results.</p></div>
-<div class="preview" aria-label="Illustration of available dashboard sections"><div class="previewTop"><b>Prediction workspace</b><span>Interface preview</span></div><div class="mockTitle">Explore by market</div><div class="tiles"><div class="tile"><div class="symbol" aria-hidden="true">↗</div><strong>Overs</strong><small>Goal totals</small></div><div class="tile"><div class="symbol" aria-hidden="true">↘</div><strong>Unders</strong><small>Goal totals</small></div><div class="tile"><div class="symbol" aria-hidden="true">⇄</div><strong>BTTS</strong><small>Both teams score</small></div><div class="tile"><div class="symbol" aria-hidden="true">✓</div><strong>Wins</strong><small>Match outcomes</small></div></div><div class="previewBottom"><div><strong>My Combo</strong><br><span>Save picks and review outcomes</span></div><strong aria-hidden="true">↗</strong></div></div></section>
+<div class="preview" aria-label="Interactive illustration of the BPV market workspace"><div class="previewTop"><b>Prediction workspace</b><span>Interactive demo · illustrative</span></div><div class="mockTitle" id="demo-market-title">Select a market to explore</div><div class="tiles" role="group" aria-label="Explore prediction market types"><button class="tile is-selected" type="button" data-demo-market="overs" aria-pressed="true"><span class="symbol" aria-hidden="true">↗</span><strong>Overs</strong><small>Goal totals</small></button><button class="tile" type="button" data-demo-market="unders" aria-pressed="false"><span class="symbol" aria-hidden="true">↘</span><strong>Unders</strong><small>Goal totals</small></button><button class="tile" type="button" data-demo-market="btts" aria-pressed="false"><span class="symbol" aria-hidden="true">⇄</span><strong>BTTS</strong><small>Both teams score</small></button><button class="tile" type="button" data-demo-market="wins" aria-pressed="false"><span class="symbol" aria-hidden="true">✓</span><strong>1X2</strong><small>Match outcomes</small></button></div><div class="demoDetail" role="status" aria-live="polite" aria-atomic="true"><div class="demoLabel">Inside your dashboard</div><strong id="demo-heading">Over goal totals</strong><p id="demo-description">Study qualifying goal-total selections by league and matchday, then review completed outcomes.</p><div class="demoSteps"><span>Choose league</span><span>Review records</span><span>Track results</span></div><small>Feature illustration only · no live fixture or performance data shown.</small></div><div class="previewBottom"><div><strong>My Combo</strong><span>Save your selections and track their results.</span></div><a href="/signup" class="demoOpen" aria-label="Create account to open your dashboard">Open workspace →</a></div></div></section>
 <section id="features" class="section"><div class="wrap"><div class="sectionHead"><div class="kicker">Your workspace</div><h2>Useful insights, without the clutter.</h2><p>Predictions, matchday fixtures and your own tracked results stay organized by market.</p></div><div class="featureGrid"><article class="feature"><div class="symbol" aria-hidden="true">◈</div><h3>Market-specific picks</h3><p>View qualifying predictions by league and market. Some markets may have no picks when no rule qualifies.</p></article><article class="feature"><div class="symbol" aria-hidden="true">☷</div><h3>My Combo</h3><p>Select the predictions you want to follow and revisit their final results.</p></article><article class="feature"><div class="symbol" aria-hidden="true">◷</div><h3>Personal performance</h3><p>See won, lost and pending outcomes for your saved prediction history.</p></article></div></div></section>
 
 <section id="win-proof" class="winProofSection" aria-label="Win Proof">
  <div class="wrap winProofIntro"><div><div class="kicker">Our community</div><h2>Win Proof</h2><p>A moving gallery of screenshots shared by BPV members. Each post is reviewed for public display before appearing here.</p></div><a class="button alt" href="/client">Share your win</a></div>
- <div class="proofWindow" id="proofWindow"><div class="proofTrack" id="proofTrack"></div></div>
- <div class="wrap"><div id="winProofEmpty" class="winProofEmpty" hidden>No member screenshots have been approved yet. Signed-in members can submit their wins from the dashboard.</div><div class="winProofFoot">Member-submitted screenshots are not independent verification of a bet or payout. Results vary; historical wins do not guarantee future outcomes. Please hide personal and financial details before sharing.</div></div>
+ <div class="proofWindow" id="proofWindow" hidden><div class="proofTrack" id="proofTrack"></div></div>
+ <div class="wrap"><div id="winProofEmpty" class="winProofEmpty" hidden>No community screenshots have been approved yet. Members can submit screenshots for moderation from their dashboard. We never invent or substitute example wins.</div><div class="winProofFoot">Member-submitted screenshots are not independent verification of a bet or payout. Results vary; historical wins do not guarantee future outcomes. Please hide personal and financial details before sharing.</div></div>
 </section>
 <section id="how" class="section"><div class="wrap"><div class="sectionHead"><div class="kicker">Getting started</div><h2>Three steps to your dashboard.</h2></div><div class="steps"><div class="step"><div class="number">01 / INVITATION</div><h3>Receive your account</h3><p>Choose a subscription from the public purchase page.</p></div><div class="step"><div class="number">02 / SUBSCRIPTION</div><h3>Choose an access period</h3><p>Pay through the listed receiving account and upload your receipt.</p></div><div class="step"><div class="number">03 / EXPLORE</div><h3>Start tracking</h3><p>After approval, use your emailed activation link to access your private dashboard.</p></div></div></div></section>
-<section class="section plans"><div class="wrap"><div class="sectionHead"><div class="kicker">Flexible access</div><h2>Choose a duration that suits you.</h2><p>Available subscription periods are shown below. Pay using the listed instructions, upload proof, and await manual verification.</p></div><div class="planGrid"><span class="plan">Daily · UGX 5,000</span><span class="plan">Weekly · UGX 20,000</span><span class="plan">Monthly · UGX 60,000</span><span class="plan">Yearly · UGX 500,000</span><span class="plan">Lifetime · UGX 1,000,000</span></div><p class="planNote">All plans include morning, afternoon and evening sessions: 5 matchdays per session, 15 matchdays per day. Transfers require manual verification before access.</p><a class="button" href="/purchase">View prices &amp; payment methods →</a></div></section>
+<section class="section plans"><div class="wrap"><div class="sectionHead"><div class="kicker">Flexible access</div><h2>Choose a duration that suits you.</h2><p>Available subscription periods are shown below. Pay using the listed instructions, upload proof, and await manual verification.</p></div><div class="planGrid" aria-label="VIP subscription durations"><article class="plan"><span>Daily</span><strong>UGX 5,000</strong><small>1 day of access</small></article><article class="plan"><span>Weekly</span><strong>UGX 20,000</strong><small>7 days of access</small></article><article class="plan"><span>Monthly</span><strong>UGX 60,000</strong><small>1 month of access</small></article><article class="plan"><span>Yearly</span><strong>UGX 500,000</strong><small>1 year of access</small></article><article class="plan"><span>Lifetime</span><strong>UGX 1,000,000</strong><small>Lifetime access</small></article></div><p class="planNote">All plans include morning, afternoon and evening sessions: 5 matchdays per session, 15 matchdays per day. Transfers require manual verification before access.</p><a class="button" href="/purchase">View prices &amp; payment methods →</a></div></section>
 <section class="section"><div class="wrap">
 <div class="patternPartnerCall" aria-label="Call for virtual football pattern partners">
 <div><div class="kicker">Open call · Pattern Partners</div><h2>Found a pattern worth sharing?</h2>
@@ -68,6 +93,30 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 <footer><div class="wrap foot"><span>© BetPawa Predictor · Independent virtual-football analysis tool</span><span>Not affiliated with or endorsed by betPawa. Predictions are informational, not betting advice or guaranteed outcomes.</span></div><div class="wrap responsibleFooter" aria-label="Responsible betting and age warning"><strong>You have to be 25 years and above to bet.</strong><span>Betting is addictive and can be psychologically harmful.</span></div></footer>
 
 <script>
+
+(function initMarketTour(){
+ const entries={
+  overs:["Over goal totals","Study qualifying goal-total selections by league and matchday, then review completed outcomes."],
+  unders:["Under goal totals","Inspect historical Under-market selections and see whether each published prediction settled."],
+  btts:["Both teams to score","Explore BTTS Yes or No selections with their leagues, matchdays, and recorded outcomes."],
+  wins:["1X2 match outcomes","Review Home, Draw, and Away market selections where the platform has qualifying records."]
+ };
+ const buttons=Array.from(document.querySelectorAll('[data-demo-market]'));
+ const heading=document.getElementById('demo-heading');
+ const description=document.getElementById('demo-description');
+ function selectMarket(id){
+  const item=entries[id];if(!item)return;
+  heading.textContent=item[0];description.textContent=item[1];
+  buttons.forEach(button=>{
+   const active=button.dataset.demoMarket===id;
+   button.classList.toggle('is-selected',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+ }
+ buttons.forEach(button=>button.addEventListener('click',()=>selectMarket(button.dataset.demoMarket)));
+ selectMarket('overs');
+})();
+
 (async function loadWinProofGallery(){
  const track=document.getElementById('proofTrack'),empty=document.getElementById('winProofEmpty');
  try{
@@ -75,6 +124,7 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
   if(!res.ok)throw Error('gallery');
   const list=(await res.json()).items||[];
   if(!list.length){empty.hidden=false;return;}
+  document.getElementById('proofWindow').hidden=false;
   const makeGroup=(duplicated=false)=>{
    const group=document.createElement('div');group.className='proofGroup';
    if(duplicated)group.setAttribute('aria-hidden','true');
