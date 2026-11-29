@@ -272,6 +272,24 @@ $('refresh').addEventListener('click',async()=>{
   }catch(error){status(error.message,true)}
   finally{$('refresh').disabled=false}
 });
+// Check official results on the My Picks Hub after the published round closes.
+// One attempt per minute while the page is visible; unsettled picks stay PENDING.
+let lastAutomaticGrading=0, automaticGrading=false;
+async function autoGradeDuePicks(){
+ if(document.visibilityState!=='visible'||state.view==='journal'||state.loading||
+    automaticGrading||Date.now()-lastAutomaticGrading<60000)return;
+ const due=state.items.some(p=>p.outcome==='PENDING'&&p.round_close_utc&&
+   Date.now()>=Date.parse(p.round_close_utc)+60000);
+ if(!due)return;
+ automaticGrading=true;lastAutomaticGrading=Date.now();
+ try{
+  const result=await api('/api/client/picks/refresh',{method:'POST'});
+  if(result.graded_now>0){await load();status(result.graded_now+' official outcome(s) recorded.')}
+ }catch(error){/* Retain PENDING until a later verified settlement attempt. */}
+ finally{automaticGrading=false}
+}
+setInterval(autoGradeDuePicks,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoGradeDuePicks()});
 $('logout').addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST'})}finally{location.assign('/login')}});
 updateControls();load();
 
