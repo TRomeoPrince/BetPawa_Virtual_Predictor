@@ -162,12 +162,12 @@
 <h3>Promotions</h3><div style="overflow:auto"><table><thead><tr><th>Plan</th><th>Code</th><th>Price</th><th>Window</th><th>Status</th><th>Action</th></tr></thead><tbody id="promoRows"></tbody></table></div></section>
 <section id="pattern-test" class="tab panel hidden">
 <h2>Pattern Test · Inversion Hunter</h2>
-<p class="hint">One tap examines completed historical matchdays BPV has collected. Discover which team or position to follow after the highest-scoring non-draw match, then test Overs, Unders and BTTS independently for each league.</p>
+<p class="hint">Fetch completed matchdays from betPawa's past-season archive and current season, compare the same rule across individual seasons, then check its latest current-season results and identify the exact following fixtures. Historical research only; no picks are automatically published.</p>
 <div class="form">
 <label>Leagues <select id="patternTestLeague"><option value="all">All seven leagues</option><option value="English">English (EPL)</option><option value="Italian">Italian</option><option value="French">French</option><option value="German">German</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Spanish">Spanish</option></select></label>
 <label>Highest goals <select id="patternTestTrigger"><option value="total">Total goals in match</option><option value="winner">Goals scored by winner</option></select></label>
 <label>Equal highest <select id="patternTestTies"><option value="all">Test all tied matches</option><option value="first">First fixture position</option></select></label>
-<button class="btn primary" type="button" id="patternTestRun">Hunt Patterns</button>
+<button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
@@ -249,32 +249,101 @@ function td(text){const e=document.createElement('td');e.textContent=text;return
 function button(text,kind,callback){
  const e=document.createElement('button');e.type='button';e.className='btn '+(kind||'');e.textContent=text;e.addEventListener('click',callback);return e;
 }
+let patternPoll=null;
+const patternPct=v=>v==null?'Not enough records':(100*v).toFixed(1)+'%';
+function renderPatternSeasonReport(report){
+ const area=$('patternTestResults');area.replaceChildren();
+ const status=$('patternTestStatus');
+ status.textContent='Pattern: '+report.pattern+' · '+report.fixture_count+' recorded settled fixtures · current season '+report.current_season+
+  ' · next matchday '+(report.next_matchday||'not verified')+
+  ' · '+report.source_seasons_available+' previous seasons listed by source.'+
+  (report.source_errors?.length?' Some source rounds failed to load. Check coverage below.':'');
+ for(const league of report.leagues){
+  const card=document.createElement('article');card.className='strategy';
+  card.style.minWidth='0';
+  const heading=document.createElement('h3');heading.textContent=league.league+' · '+league.summary;card.append(heading);
+  const last=document.createElement('p');last.className='hint';
+  last.textContent='Current season '+league.current_season+' · Last recorded completed matchday: '+
+    (league.latest_settled_matchday??'No settled scores in cache');
+  card.append(last);
+  const selected=league.best;
+  if(selected){
+   const evidence=document.createElement('p');
+   evidence.textContent='Past seasons successful: '+selected.seasons_passed+'/'+selected.seasons_tested+
+    ' ('+patternPct(selected.season_consistency)+') · Past selections: '+selected.past_wins+'/'+selected.past_n+
+    ' ('+patternPct(selected.past_rate)+')';
+   card.append(evidence);
+   const recent=document.createElement('p');const stats=league.current;
+   recent.textContent='Current season: '+stats.wins+'/'+stats.n+' ('+patternPct(stats.rate)+') · '+
+    'Last '+stats.recent_n+' eligible events: '+stats.recent_wins+'/'+stats.recent_n+
+    ' ('+patternPct(stats.recent_rate)+')';
+   card.append(recent);
+   if(league.prediction?.length){
+    const title=document.createElement('strong');title.textContent='Next-round research selections';card.append(title);
+    const list=document.createElement('ul');
+    for(const item of league.prediction){
+     const li=document.createElement('li');
+     li.textContent=item.fixture+' (position '+item.position+'): '+item.selection+
+      ' · Source: '+item.trigger_fixture+' '+item.trigger_score+' (position '+item.trigger_position+')';
+     list.append(li);
+    }
+    card.append(list);
+   }else{
+    const p=document.createElement('p');p.className='hint';
+    p.textContent='No next-round selection could be verified from the available upcoming fixtures and the latest completed matchday.';
+    card.append(p);
+   }
+   const details=document.createElement('details');const summary=document.createElement('summary');
+   summary.textContent='Past-season breakdown ('+selected.past_seasons.length+' seasons)';details.append(summary);
+   const list=document.createElement('ul');
+   for(const season of selected.past_seasons){
+    const li=document.createElement('li');li.textContent='Season '+season.season+': '+season.wins+'/'+season.n+' ('+patternPct(season.rate)+')'+(season.successful?' · met threshold':' · below threshold');
+    list.append(li);
+   }
+   details.append(list);card.append(details);
+  }else{
+   const p=document.createElement('p');p.textContent='No variation has sufficient consistent evidence across at least three past seasons. No prediction issued.';card.append(p);
+  }
+  if(report.season_coverage?.length){
+   const cov=document.createElement('details');const h=document.createElement('summary');h.textContent='Source history coverage';cov.append(h);
+   const list=document.createElement('ul');
+   for(const season of report.season_coverage){
+    const li=document.createElement('li');li.textContent=season.season+': '+season.completed_rounds_cached+'/'+season.rounds_listed+' rounds cached';list.append(li)
+   }
+   cov.append(list);card.append(cov);
+  }
+  area.append(card);
+ }
+}
+async function pollPatternTest(){
+ try{
+  const data=await api('/api/admin/pattern-test/history/status',{cache:'no-store'});
+  if(data.status==='queued'||data.status==='running'){
+   $('patternTestStatus').textContent=data.message+' ('+data.completed+'/'+data.total+' missing rounds checked). Continue to keep this page open for the final results.';
+  }else{
+   if(patternPoll){clearInterval(patternPoll);patternPoll=null}
+   $('patternTestRun').disabled=false;
+   if(data.status==='complete'&&data.report)renderPatternSeasonReport(data.report);
+   else $('patternTestStatus').textContent=data.message||'No research job has run.';
+  }
+ }catch(error){
+  if(patternPoll){clearInterval(patternPoll);patternPoll=null}
+  $('patternTestRun').disabled=false;
+  $('patternTestStatus').textContent='Unable to load hunt status: '+error.message;
+ }
+}
 async function runPatternTest(){
- const btn=$('patternTestRun'), status=$('patternTestStatus'), area=$('patternTestResults');
- btn.disabled=true;status.textContent='Checking recorded completed rounds and testing inversions…';area.replaceChildren();
+ const btn=$('patternTestRun');btn.disabled=true;
+ $('patternTestResults').replaceChildren();
+ $('patternTestStatus').textContent='Requesting provider historical catalog…';
  try{
   const params=new URLSearchParams({league:$('patternTestLeague').value,trigger:$('patternTestTrigger').value,ties:$('patternTestTies').value});
-  const result=await api('/api/admin/pattern-test/hunt?'+params.toString(),{cache:'no-store'});
-  status.textContent='Pattern: '+result.pattern+' · '+result.fixture_count+' settled fixture records examined. '+(result.refresh?.message||'')+' These are exploratory findings, not verified future picks.';
-  for(const league of result.leagues){
-   const card=document.createElement('article');card.className='strategy';
-   const title=document.createElement('h4');title.textContent=league.league;card.append(title);
-   const chosen=document.createElement('p');chosen.textContent=league.summary;chosen.style.fontWeight='800';card.append(chosen);
-   const details=document.createElement('p');details.className='hint';
-   details.textContent=league.best?
-    'Earlier: '+league.best.train_wins+'/'+league.best.train_n+' ('+(100*league.best.train_rate).toFixed(1)+'%). Later: '+league.best.holdout_wins+'/'+league.best.holdout_n+' ('+(100*league.best.holdout_rate).toFixed(1)+'%). Baseline: '+(100*league.best.holdout_baseline).toFixed(1)+'%.':
-    'No qualifying rule. '+league.trigger_count+' eligible source matches across '+league.historical_rounds+' matchdays.';
-   card.append(details);
-   if(league.qualifying_variations.length>1){
-    const other=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Other passing variations ('+(league.qualifying_variations.length-1)+')';other.append(summary);
-    const list=document.createElement('ul');for(const rule of league.qualifying_variations.slice(1)){
-     const li=document.createElement('li');li.textContent=rule.role+' → '+rule.market+' · '+rule.holdout_wins+'/'+rule.holdout_n+' ('+(100*rule.holdout_rate).toFixed(1)+'%)';list.append(li)}
-    other.append(list);card.append(other);
-   }
-   area.append(card);
+  await api('/api/admin/pattern-test/history/start?'+params.toString(),{method:'POST'});
+  await pollPatternTest();
+  if(!patternPoll&&btn.disabled){
+   patternPoll=setInterval(pollPatternTest,2000);
   }
- }catch(e){status.textContent='Pattern Test failed: '+e.message;}
- finally{btn.disabled=false}
+ }catch(error){btn.disabled=false;$('patternTestStatus').textContent='Could not start historical hunt: '+error.message;}
 }
 $('patternTestRun').addEventListener('click',runPatternTest);
 function showTab(name){
