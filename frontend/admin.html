@@ -208,7 +208,7 @@
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
-<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><span class="hint">One market per match · Admin review required</span></div>
+<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">One market per match · Admin review required</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
 <p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
@@ -300,6 +300,7 @@ function updatePatternPublishCount(){
 }
 function renderPatternSeasonReport(report, jobId){
  patternPublishGroups=[];patternPublishJobId=jobId;
+ $('patternRefreshOdds').disabled=!report.next_matchday;
  window.patternLastReportSeason=report.current_season;
  window.patternLastReportMatchday=report.next_matchday;
  const area=$('patternTestResults');area.replaceChildren();
@@ -461,6 +462,32 @@ async function publishPatternSelections(){
  }catch(e){feedback('Publishing failed: '+e.message,true);updatePatternPublishCount();}
 }
 $('patternPublishButton').addEventListener('click',publishPatternSelections);
+$('patternRefreshOdds').addEventListener('click',async()=>{
+ const btn=$('patternRefreshOdds');btn.disabled=true;
+ try{
+  const result=await api('/api/admin/pattern-test/odds/refresh',{method:'POST'});
+  renderPatternSeasonReport(result.report,result.job_id);
+  const status=$('patternTestStatus');
+  status.textContent+=' · Live odds refreshed for '+result.matched_quote_fixtures+' fixtures.';
+  // For troubleshooting full-time O/U mapping, retain source market IDs and
+  // names only, never headers or credentials, in an optional disclosure.
+  let diag=$('patternOddsDiagnostic');
+  if(!diag){
+   diag=document.createElement('details');diag.id='patternOddsDiagnostic';
+   diag.className='patternMarketExtra';
+   $('patternTestResults').after(diag);
+  }
+  diag.replaceChildren();
+  const head=document.createElement('summary');head.textContent='Odds market diagnostics';diag.append(head);
+  const body=document.createElement('pre');body.style.whiteSpace='pre-wrap';
+  body.textContent=(result.market_diagnostics||[]).map(m=>
+   m.market_id+' · '+m.market_title+' · '+(m.recognized_as||'unmatched')+
+   ' · rows: '+m.row_labels.join('/')+' · options: '+m.selection_labels.join('/')).join('\n')||
+   'No matching market metadata returned for this round.';
+  diag.append(body);
+ }catch(error){feedback('Odds refresh failed: '+error.message,true)}
+ finally{btn.disabled=false}
+});
 async function pollPatternTest(){
  try{
   const data=await api('/api/admin/pattern-test/history/status',{cache:'no-store'});
