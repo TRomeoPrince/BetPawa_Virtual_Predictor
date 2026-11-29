@@ -1,0 +1,595 @@
+# BPV — Complete Project Handover for Claude
+**Repository:** https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor  
+**Product name:** BPV / BetPawa Virtual Predictor  
+**Handover prepared:** 29 November 2026 (Africa/Kampala, UTC+3)  
+**Source baseline reviewed:** main at 2772f838685ee60c711084a8eefc3e126d217274  
+**Canonical production website:** https://bpvirtual.cc.cd/  
+**Production administrator:** https://bpvirtual.cc.cd/admin  
+**Secondary Railway-generated domain:** https://bpvirtual.up.railway.app  
+**Audience:** Claude, the incoming lead implementation and investigation assistant, and any collaborating engineers or research assistants.
+
+> **Scope and provenance.** This document combines a direct review of the main branch, included research/policy documents, confirmed GitHub Actions and Railway deployment records, and product requirements the owner communicated during prior BPV development. Some older repository documents describe earlier releases and may conflict with current code. Treat CURRENT CODE, actual production configuration and recent verified provider responses as authoritative for behavior; treat product intentions and older notes as requirements or historical context, not necessarily implemented features. No passwords, API keys, session tokens, database exports, or customer information are included.
+
+---
+
+## 1. Executive orientation
+
+BPV is not simply a virtual-football prediction page. The owner's intended product is a full virtual-football research, verification, publishing, membership and business platform built around betPawa Uganda virtual football. It has several interconnected systems:
+
+1. **Real betPawa feed acquisition:** discover published and past seasons; collect fixtures, matchdays, results and, where available, real sportsbook market quotes.
+2. **Original private multi-market prediction system:** evaluate frozen historical strategies, group candidate markets under fixtures, provide limited public strategy evidence, save user-selected predictions and grade them after settlement.
+3. **Historical pattern discovery / Pattern Test:** look across past seasons and current-season completed matchdays, test concrete trigger → next-matchday behaviors, report rates by individual season and recent matchdays, and identify actual upcoming fixtures. Most recent work added alternative markets, real bookmaker odds retrieval, and manual bulk publishing to Premium Picks.
+4. **Subscriber-facing site:** public landing, registration, authentication, customer dashboard, market pages, recommendations, My Combo, personal results, betting journal, premium content and limited free access.
+5. **Commercial and administration layer:** VIP plans, promo codes, manual proof-backed payment requests, admin approval, referrals, commission wallet, withdrawals, win proof gallery, pattern contributions, analytics and security.
+6. **Production operations:** Python/FastAPI, Selenium/Chromium, SQLite on a persistent Railway volume, GitHub Actions, Railway deployments, backup and audit discipline.
+
+**Owner's direction:** perform concrete implementation, tests and deployment—not only give code or suggestions. Keep UI compact. Preserve unrelated navigation, payment settings, membership records, historical data and production databases. Do not claim research patterns are validated unless the evidence has actually been measured. AI collaborators (Claude, Gemini, ChatGPT) are peers; hypotheses should be tested rather than accepted on authority.
+
+**Critical distinction:** Pattern Test research findings, historically frozen predictor strategies, featured recommendations, and manually published Premium Picks are DIFFERENT systems. Do not silently mix their success rates or automatically publish a research lead.
+
+---
+
+## 2. Where everything lives and how to work
+
+### 2.1 GitHub and branches
+
+- Owner/repository: TRomeoPrince/BetPawa_Virtual_Predictor
+- Primary branch: main; Railway deploys main.
+- Branch workflow: new feature/fix branch → implement → tests → PR → merge when checks pass → verify Railway deployment and HTTP health.
+- CI workflow: .github/workflows/tests.yml, named **Predictor Tests**. It installs requirements-dev.txt, compiles backend, and runs Python unittest discovery over tests/.
+- A push to main, a feature branch or PR can trigger tests; older failed *intermediate* commits do not mean that the newest main commit failed.
+- Most recent merged feature work at handover: PR #55, main commit 2772f838. GitHub Actions main run 46265579740 succeeded. Railway deployment edfe163a-5554-4991-bf0d-55917e9ba01e showed SUCCESS with /api/status HTTP 200.
+- PR history relevant to the new research flow:
+  - PR #49: initial Pattern Rotation Lab and one-button Pattern Test, highest-goals trigger.
+  - PR #50: season-by-season historical research and next-round research watchlist.
+  - PR #51: one-time production history study and current-season 3+ distinct matchday gate.
+  - PR #52: compact Pattern Test cards with detailed evidence behind expansion.
+  - PR #53: alternative markets, actual live quoted odds and betPawa league order.
+  - PR #54: hide historically weak alternatives, improve goal-market label recognition.
+  - PR #55: manual bulk publishing to Premium Picks and live odds refresh/diagnostics.
+
+This documentation-only handoff is not a new prediction release. Always verify HEAD and production deployment again before a future code edit.
+
+### 2.2 Hosting
+
+- Canonical domain: https://bpvirtual.cc.cd (USE THIS in links to end users).
+- Secondary generated domain: https://bpvirtual.up.railway.app (not the primary public address).
+- Railway project: vigilant-enjoyment; project ID bf0109c8-1088-4eaf-96ae-d0c2a8261556.
+- Railway production environment ID 61a2e793-e18d-4dee-b75a-4b057631eb0b.
+- Railway service: betpawa-predictor; service ID 6874e6bf-7138-47c5-b8b1-f2d66f12f1d8.
+- Dockerfile uses Python 3.12 slim, Chromium, chromedriver, FastAPI, Uvicorn and Selenium. The exposed container port is determined by Railway PORT (local fallback 10000 in Docker CMD). Local Windows runner uses its own port; check run.bat.
+- Railway attached persistent volume: /var/data, expected DB /var/data/predictor.db. **Do not delete, detach, overwrite or reinitialize this volume.**
+- Production settings must be consulted within Railway, not copied as guessed values from old docs. Never print secret values to logs, GitHub, chat or handoff files.
+- Dockerfile requires the Railway preflight to pass before starting the server. backend/deployment_preflight.py refuses an unsafe Railway start if volume/mount/DB path or strong admin bootstrap secret is missing.
+- One service replica is currently the safe architecture for the SQLite database. Backup volume regularly, test restore off-service and preserve the integrity of WAL transactions.
+- A healthy Uvicorn startup or /api/status 200 proves application startup, **not** successful betPawa data retrieval, accurate prices, customer checkout, or end-to-end manual publishing. Independently test each critical workflow after deployment.
+
+### 2.3 Local developer workflow
+
+Historical local path supplied in repo README:
+C:\Users\USER\Desktop\Bots\Personal_AI\BetPawa Predictor
+
+The owner sometimes uses separate Windows working folders. Confirm the actual current clone before running destructive commands. Windows tooling includes PowerShell 5.1, which does not support chaining commands with && as in PowerShell 7 or bash.
+
+Basic workflow:
+1. Clone or pull the repository on the chosen feature branch.
+2. Use Python and dependencies in requirements.txt / requirements-dev.txt.
+3. Run Python compilation and the unittest suite (the GitHub workflow is the baseline).
+4. Run locally using run.bat where appropriate and smoke-test screens.
+5. Do not test a real payout, debit, or public publication unintentionally.
+6. Open a PR; preserve unrelated main branch files and production records.
+7. Inspect Railway logs and deployment status after merge.
+
+Run test suite:
+    python -m compileall backend
+    python -m unittest discover -s tests -v
+
+Full historical research may require Chromium, live betPawa access and source availability. Unit tests mock external interactions and should not make live bets.
+
+---
+
+## 3. Repository map — where to look first
+
+**Entrypoint, routes, HTTP and authorization**
+- backend/main.py — FastAPI app, frontend routes, 115+ route decorators, login/admin checks, request/response models, research endpoints, payment operations, public/client APIs, source prediction requests.
+- backend/deployment_preflight.py — Railway volume/secret safety checks.
+- backend/self_test.py — project internal checks.
+
+**BetPawa feed, prediction and results**
+- backend/providers/betpawa.py — live public virtual feed and same-origin browser retrieval; season catalog, completed rounds, target rounds, score normalization, cache interactions, capture handling and diagnostics.
+- backend/private_rules.py — frozen private strategy definitions and historical support.
+- backend/rules_engine.py — actual strategy evaluation, target identification, multi-market and Pattern 2 evaluation, grading.
+- backend/predictor.py — combines strategy support and creates candidate predictions; English highest-goals tracker.
+- backend/db.py — anonymous user prediction history, grading, support records, SQLite round_cache.
+- backend/time_windows.py — *estimated* EAT time confirmation layer; exact published round timestamps are preferred when available.
+- backend/current_seasons.py — published/current season status.
+- backend/h2h_markets.py — pair-based market research and evaluation.
+- backend/recommendation_quality.py — recommendation ranking and conservative featured/watch logic.
+- backend/double_chance_research.py — E011 real-quoted 1X/X2/12 research, separate from ordinary full-time 1X2.
+- backend/one_x_two_market.py — research-approved mapping of eligible Double Chance quotes into private market view, not a claim that DC and 1X2 are identical.
+
+**Historical research and publishing (latest major development)**
+- backend/pattern_rotation.py — raw normalization, next-round trigger and role logic, market grading, baseline and walk-forward analysis, cached data helper.
+- backend/pattern_season_hunt.py — background historical retrieval, per-season screening, current-season validation, 3+ matchday minimum, next-round watchlist, multi-market comparison and live-odds refresh.
+- backend/pattern_live_quotes.py — conservative betPawa BTTS and full-time total-goals quote extraction and non-sensitive label diagnostics.
+- backend/premium_picks.py — existing premium entries, schedule, edit/unpublish, settlement grading and atomic manually selected batch publishing.
+- frontend/rotation-lab.html — advanced research page.
+
+**Accounts, money, growth, moderation**
+- backend/access.py — users, password hashing, login sessions, bootstrap admin/recovery, client CRUD, subscriptions.
+- backend/access_links.py — invitation / activation links.
+- backend/growth.py — registration, referral visits, attribution, promo codes and pricing quotes.
+- backend/purchase_requests.py — manual payment proof, review, activation and email.
+- backend/free_access.py — manually configured free releases and allowed markets.
+- backend/referral_wallet.py — referral rates, immutable ledger, withdrawals, wallet-funded VIP.
+- backend/contributor_rewards.py — separate approved pattern-contributor share of externally verified subscription revenue.
+- backend/pattern_partners.py — public pattern contribution and admin acceptance.
+- backend/win_proofs.py — member-contributed moderated win screenshots/gallery.
+- backend/admin_analytics.py — login/activity, signup, VIP, sales and referral summaries.
+- backend/picks.py — member saved picks and manually recorded betting journal.
+
+**Frontend**
+- frontend/index.html — home/landing.
+- frontend/login.html, signup.html, activate.html, password-setup.html, access-link.html — account flows.
+- frontend/client.html — client dashboard and sections.
+- frontend/market.html — category-specific market presentation.
+- frontend/picks.html — saved choices/journal.
+- frontend/purchase.html — plan quotation and manual payment proof submission.
+- frontend/admin.html — complete multi-tab admin, including Pattern Test and Premium Publisher.
+- frontend/partners.html — pattern contribution page.
+- frontend/bpv-themes.css, bpv-themes.js, bpv-stadium-dashboard.js, bpv-round-times.js — shared styling, dashboard and round time presentation.
+- Other root documents hold launch checklists and historical research decisions. Some are older than current deployment; **do not treat old launch caveats as up-to-date implementation status without checking code**.
+
+**Tests**
+tests/ contains modules for account authentication, invites, permissions, plan quotes, promotional pricing, free release configurations, referral wallet, contributor awards, historical research, available markets, premium picks, bulk publishing, quote parsing, UI navigation, responsive dashboard, win proofs and deployment safety. Inspect tests before changing behavior; update the relevant tests when requirements change.
+
+---
+
+## 4. BetPawa source: exact data architecture
+
+### 4.1 Provider
+
+Base: https://www.betpawa.ug
+
+Observed application routes in backend/providers/betpawa.py:
+- GET /api/sportsbook/virtual/v2/seasons/list/actual — actual/published season catalog.
+- GET /api/sportsbook/virtual/v2/seasons/list/past — past season catalog.
+- GET /api/sportsbook/virtual/v3/events/list/by-round/{round_id} — a round's event payload (the web app may use query parameters such as page=matchups).
+- /virtual-sports?virtualTab=results&resultsTab=matches — results UI.
+- /virtual-sports/matchday/{season_id}?matchday={matchday}&leagueId={league_id} — matchday UI.
+
+These are observed application endpoints, **not a contractual stable public API**. If they change, inspect the betPawa browser's actual network requests. Never fabricate market IDs, fixture identity, prices, settlement state, historical scores, or success counts. Use the actual round ID from the season catalog. Avoid exposing session material in a bug report or repository.
+
+The provider first attempts direct JSON retrieval where possible; when necessary it uses a persistent Selenium/Chromium session and site-observed same-origin requests. It captures only a narrow allowlist of necessary header names. Follow the existing provider logic; do not create an unbounded scraper or copy credentials/cookies.
+
+Important source controls:
+- A settled round is only assumed final after the round's time end plus FINALITY_BUFFER_SECONDS (currently 60 seconds).
+- Settled payloads can be cached immutably; upcoming/live rounds use short TTL (30 seconds).
+- Score slugs include FULL_TIME_EXCLUDING_OVERTIME and FIRST_HALF.
+- normalize_round groups events by league, extracts home/away and period scores. It sorts fixture rows by fixture-name order to match the observed virtual UI position convention; always validate whether site ordering still matches.
+- A scoring or pattern trigger cannot be based on incomplete or future target results.
+- Preserve source season ID, round ID, matchday number, competition/league ID, team names, home/away orientation, fixture row position, scores, timestamp and market quote provenance.
+- 34 matchdays per published season are handled throughout the current app; do not assume a 38-game real-football round robin. Head-to-head pairs may not appear twice in a given season.
+
+### 4.2 League IDs and display order
+
+Use betPawa display order for Pattern Test / league select:
+1. English — 7794
+2. Spanish — 7795
+3. Italian — 7796
+4. German — 9184
+5. French — 9183
+6. Dutch — 13774
+7. Portuguese — 13773
+
+Do not accidentally revert to the older order in legacy research code.
+
+### 4.3 Most important source limitation today
+
+BTTS market quotes have been observed appearing while many total-goals Over/Under prices were absent in Pattern Test cards. The extractor backend/pattern_live_quotes.py has been broadened to recognize:
+- labels such as Total Goals, Over/Under, Over / Under, Goals, etc.;
+- line thresholds 2.5 and 3.5 from market title, row metadata, specifier, specialOddsValue or price metadata;
+- event-specific odds, checked against suspension flags, duplicate/conflicting prices and exact league/home/away.
+
+However **real live Over/Under prices are NOT fully proven end-to-end across all active betPawa market payloads**. On the new admin Pattern Test, use **Refresh live odds** and open **Odds market diagnostics** to see sanitized actual market IDs, titles, row labels, and selection labels. If the round-level matchups feed genuinely does not include totals, it may be necessary to discover the market-detail endpoint used by the real sportsbook UI. Preserve working BTTS behavior. Display **No quote** when a correct, fresh market price cannot be verified, never a synthetic odds value or another fixture's odds. Treat higher decimal odds as a price comparison, not automatic proof of value or superior predictive accuracy.
+
+### 4.4 Live times, source times and EAT
+
+Timezone is Africa/Kampala (EAT UTC+3), no DST. Published round tradingTime.start and tradingTime.end are authoritative for the round's betting window; they are not necessarily exact individual kickoff timestamps. The time_windows.py layer separately reconstructs *estimated* matchday times using anchor season 139222 MD33 at 2026-10-18 15:05 EAT and 5 minutes per matchday, 34 matchdays/season. Label estimates clearly and never silently replace provider time with an estimate.
+
+---
+
+## 5. Original predictor: frozen strategies and public output
+
+Legacy predictor flow: fetch completed source rounds and exact upcoming target fixtures → evaluate backend/private_rules.py and backend/rules_engine.py → combine valid support into market-specific picks → return sanitized public candidates → allow user to select My Combo → later grade against independently settled scores.
+
+Research versions referenced in the README:
+- Initial 7 frozen Over 2.5 rules.
+- Additional 37 multi-market strategies across Over 1.5, Under 3.5, Over 2.5 and BTTS YES.
+- Eight Pattern 2 transition/sequence rules or variants.
+- Relevant categories: Overs, Unders, BTTS, Wins, 1X2/Double Chance research, HT and HT/FT (some are research categories, not necessarily production-selected rules).
+- Same exact mechanics implemented as an alias must not count as independent support.
+- The private rules include source teams, previous fixtures, target position, highest source total, winner/loser/home/away role, score state and other parameters. Inspect code for exact rule implementations, not old narrative descriptions.
+
+The public client API must never reveal private rule IDs, trigger logic, source fixtures, detailed mechanics or internal sensitive strategy metadata. Admin > Strategies may expose private catalog details under authentication. Client-facing support can include market, historical wins/tests, best historical hit rate, baseline edge, count of supporting private rules and positive season summary, but do not fabricate a combined probability by averaging overlapping supporters.
+
+Ranking is descriptive historical evidence, NOT an insured winning probability. A negative ROI can coexist with a high win rate at short prices. Research should measure both if bookmaker quotes and settled outcomes permit, even if owner prioritizes hit rate for the Pattern Test display.
+
+My Combo is user's own chosen list and must remain separate from admin-published Premium Picks. Prediction grading is performed after settlement, not at selection time. Unknown markets remain pending rather than incorrectly graded.
+
+The English highest-goals → winner → Over 2.5 tracker has ACTIVE, RISKY and WATCHING states. A prior abandoned state was changed to recoverable WATCHING: wins can reactivate the tracker. Do not regress this without testing.
+
+---
+
+## 6. Pattern Test: owner's intended research model
+
+This is a **full historical investigator**. The owner explicitly rejected a simplistic “current betPawa fixture prediction app” that ignores prior seasons and matchdays.
+
+An example research question: For every league and completed matchday, find the non-draw fixture with the highest goal total. In next matchday, does the winner, loser, both teams, or same fixture row position consistently produce Over 2.5, Over 3.5, Under 2.5, Under 3.5, BTTS Yes or BTTS No? Also compare highest winning-team goal count versus total goals and retain ties rather than arbitrarily discarding them.
+
+Separate:
+- Discovery/training on old seasons.
+- Validation on untouched past seasons, **season by season**.
+- Current-season results over multiple **distinct** completed source matchdays, rather than only the latest or a pooled across-season rate.
+- Next matchday prediction based on the last complete source matchday and actual published upcoming fixture list.
+
+The owner once gave “11/13 successful seasons” **only as a formatting example**; it is NOT a fixed threshold, required denominator or target. Report actual counts from available fully covered seasons.
+
+Example desired report shape:
+- Pattern X: Follow loser → Over 2.5.
+- Historical seasons: succeeded in X/Y complete evaluated seasons; show which seasons individually passed.
+- Current season: season ID, most recently completed matchday, success over the last 3, 5, 10 and 23 distinct qualified source matchdays (where available), with numerator/denominator and HIT/MISS records.
+- Upcoming exact fixture: e.g. TEAM A vs TEAM B, eligible markets with each market's own past and current win rate and real decimal odds (or No quote).
+- Admin can choose any qualifying selection and publish selected picks manually.
+
+**Current implementation (as reviewed):**
+- backend/pattern_rotation.py provides historical event extraction/market validation and walk-forward support.
+- backend/pattern_season_hunt.py pulls historical round payloads, compiles fully-covered eligible historical seasons, ranks variations, evaluates current-season evidence separately and constructs next-round watchlist from actual source/target. It operates as an in-process threaded job with start/status APIs.
+- A current-season research recommendation requires at least **3 distinct completed source matchdays**. Three ties in one source MD count as ONE matchday for this gate.
+- Do not treat a missing latest fixture score as complete; the source round must have all expected fixture results before selecting the highest scorer.
+- Underlying variation selection has default thresholds; inspect season_report to see the actual threshold/minimum number of attempts in current code.
+- Additional displayed markets must have at least 50% historical hit rate AND 50% current-season hit rate, plus at least 60% in one of those periods (constants in pattern_season_hunt.py). These are screening heuristics, not proof of profitability.
+- The highest historical consistency result is marked Primary; other eligible markets on the same fixture remain visible. Avoid listing every weak alternative.
+- The compact admin UI shows league, pattern, past season summary, current and recent hit rates, actual upcoming fixture, alternate markets and odds; more historical detail is behind View details.
+- Display order follows English → Spanish → Italian → German → French → Dutch → Portuguese.
+- Readiness and error states should be explicit and concise, not long paragraphs.
+
+**Historical coverage caution:** A verified production source collection on 29 Nov 2026 checked 37 missing completed rounds and reported no source errors, but that research snapshot displayed only one fully qualifying historical season per league for the highlighted role/market. This is NOT an acceptable basis to claim reliability over many independent seasons. Need additional trustworthy full-season coverage and holdout tests before strong performance claims.
+
+**Historical archive:** NEW_PATTERNS/README.md documents a distinct older backtest: discovery season 139214 and validation seasons 139216–139226; archive described 12 seasons, seven leagues and ~26,928 fixtures. Some raw source documents are outside this GitHub repository. Do not pretend that this research archive has been fully imported into the current production round_cache. The one-time history report currently appears on persistent volume as /var/data/pattern_history_live_run_20261129.json; its file name is not a guarantee of current freshness.
+
+**Research safeguards:**
+- No lookahead: target MD score is never used to trigger its own pick.
+- Never mix a current fixture with a past season or cross a season boundary unless specifically testing an explicit cross-season hypothesis.
+- Compare home-away AND away-home directions when doing H2H research.
+- Preserve role-specific and market-specific rates; a high Under 3.5 rate says nothing automatically about Over 2.5.
+- Show historical losses, sample sizes, variance, ties, baselines, season coverage and walk-forward results; do not chase an arbitrary high hit-rate on a tiny sample.
+- Do not auto-promote new research ideas into frozen strategy production; admin review required.
+- A desired future AI Pattern Discovery Engine should require at least 30 tests, a minimum 60% hit-rate screening threshold and walk-forward validation. These are owner requirements, not evidence that every future candidate meets them.
+- Future variants requested in collaboration: full 1X2 / double chance, standings/rank-based triggers, pair-direction checks, transitions, loss/recovery behavior, HT/FT, goals thresholds, and position/row-based patterns. Test them objectively.
+
+---
+
+## 7. Pattern Test → Premium Picks publishing (latest deployed feature)
+
+**User goal:** In Pattern Test, tick one fixture or a list of upcoming fixtures; for each chosen fixture choose one specific offered market; press Publish selected to Premium Picks, confirm; the selected entries appear in existing VIP Premium Picks. No automatic publishing.
+
+Relevant files:
+- frontend/admin.html: the Pattern Test market radio buttons, fixture checkbox, selected counter, Publish selected to Premium Picks button, explicit browser confirmation and odds refresh.
+- backend/main.py: POST /api/admin/pattern-test/publish, POST /api/admin/pattern-test/odds/refresh and GET/POST history job routes. Both mutations require admin session and same-origin checks.
+- backend/pattern_season_hunt.py: current report/job identity; upcoming round open/close and round ID; exact confirmed market candidates; odds refresh.
+- backend/premium_picks.py: publish_pattern_batch; existing premium_pick_entries table; insert all or roll back all, including uniqueness errors.
+
+**Important implementation constraints:**
+1. User must select 1–30 fixtures; only **one market per fixture** is supported by the existing premium schema.
+2. Browser sends only season, MD, league, exact teams, position and market; backend re-resolves against the latest complete research report/job. Arbitrary client-supplied fixtures/odds must not bypass validation.
+3. Source-provided next-round window must exist, still be open, fit current premium schedule requirements and not cross EAT midnight under current backend policy; otherwise use the normal Premium Publisher editor or improve that policy safely.
+4. Existing premium entries uniquely identify date+season+matchday+fixture. Duplicate entries reject entire batch atomically; no half-published lists.
+5. Premium Picks records have dates, times, fixture and selection. The existing manual Premium Publisher also supports edit, visibility toggle, post-window edit disclosure and score grading.
+6. The premium backend's string validator accepts short team codes and specific market labels. **Potential limitation:** betPawa provider often uses full team names; for example “Manchester United” may not be accepted by the shortcode-only fixture validator, even if the Pattern Test option is legitimate. Explicitly test and fix this before claiming all seven leagues can be published with one click. If changing schema, migrate additively and preserve old entries, standings and grading.
+7. A quoted market odd is currently displayed in Pattern Test but is not necessarily saved as an immutable price snapshot in premium_pick_entries. If owner wants displayed odds/provenance on published picks, add quote-time/round ID and immutable decimal-odds metadata in a migration—never substitute today's odds for the publication-time price.
+8. Current publishing flow requires a browser confirm; do not silently publish merely by checking a box or by running a pattern hunt.
+9. No betting transaction is placed by BPV.
+
+**High-priority follow-up validation:** Test the actual authenticated /admin Pattern Test → select 2 separate fixture markets → confirm → inspect Premium Picks tab and VIP public endpoint → unpublish one → verify audit and visibility. Automated tests pass, but this particular live authenticated end-to-end workflow was not independently verified in the prior assistant session. Avoid experimenting with real customer-facing picks without owner's approval.
+
+---
+
+## 8. Premium Picks and featured recommendations are distinct
+
+**Premium Picks:** Admin-curated actual posted selections (one selection per fixture per round in current schema), accessible to eligible VIP and during appropriate Free access rules. frontend/admin.html > Premium Picks contains the manually editable publisher. backend/premium_picks.py manages schedule, enable/unpublish, finish grading and source match reconciliation. Seeded November 13 records were migrated once to SQLite; changes persist on volume. Do not reseed and overwrite them.
+
+**Top Recommended Picks / featured:** backend/recommendation_quality.py and NEW_PATTERNS/TESTS/FEATURED_RECOMMENDATION_REVIEW_2026-11-17.md describe a conservative H2H shortlist and exact fixture+market matching to currently offered predictions. Example provenance: TOT–CHE BTTS/Over, AST–CRY home win, weak BRE–SUN removed from *featured* in that research review. Those historical results belong to that exact research protocol and must not be generalized across league/season or reversed fixture direction.
+
+**Win Proof:** Separate moderated user-submitted screenshot gallery. Must not present unapproved member evidence as verified platform wins. Admin import requires redaction/consent; users can remove their own material.
+
+---
+
+## 9. Accounts, roles and access
+
+- Public / (home), /signup, /login, /purchase, /partners.
+- Authenticated /client and member market pages /client/overs, /client/unders, /client/btts, /client/wins, as well as navigation to 1X2 functionality where supported.
+- /admin is administrator-only.
+- Client accounts can be created by admin and invited through secure one-time links, with forced password setup and age attestation. Public signup exists and is controllable via environment flag.
+- Existing accounts, subscription timestamps, referral attribution, wallet liabilities, login sessions and evidence must survive deployments.
+- Admin > Clients & Invitations can create/manage clients, grant/extend/revoke subscriptions, set custom expiration, reset client password, issue/revoke links and delete eligible clients.
+- Never downgrade password or access checks to solve UI problems. Keep routes authenticated with the correct role and no-store headers.
+- The product uses an adult **25+** attestation in its current onboarding policy; this is not age/ID verification. Review with applicable legal requirements before broad advertising.
+
+**Security:** backend/access.py handles credentials, sessions and one-time admin bootstrap; backend/access_links.py handles activation tokens. The Railway PREDICTOR_ADMIN_PASSWORD is a bootstrap setting, not an automatically applied password on every start. A dedicated one-time recovery marker exists; see ADMIN_ANALYTICS_RECOVERY.md. Never log secrets or commit them.
+
+---
+
+## 10. VIP pricing, free access and subscription flow
+
+Product plans historically requested: Daily, Weekly, Monthly, Yearly, Lifetime; custom admin durations are also available. A standard schedule is 15 permitted virtual matchdays/day in 3 sessions of 5, although actual current policy must be read from current access/free_access modules and production settings.
+
+Historical base prices in FREE_VIP_PROMOS_REFERRALS.md and PURCHASE_REQUEST_SETUP.md:
+- Daily UGX 5,000
+- Weekly UGX 20,000
+- Monthly UGX 60,000
+- Annual UGX 500,000
+- Lifetime UGX 1,000,000
+
+Promo discounts can change active checkout prices, e.g. weekly UGX 5,000 promotional campaigns. Treat these as **base examples from policy docs**, NOT a guarantee of today's charged quote. Actual dynamic quote comes from backend/growth.py and GET /api/purchase/quote. Don't overwrite base prices while implementing promo codes.
+
+**Free Access** is admin-controlled; no need to assume it is always running or only offers Over markets. Owner explicitly requested BTTS, Overs, Unders and other permitted market categories be individually configurable and free-release end time editable. backend/free_access.py is the authority. Free membership must not gain all VIP history/permission merely by opening a released market.
+
+**Payments** are manually verified. The site accepts a customer claim/reference or receipt, but only admin approval after independent settlement grants access. The currently documented mobile-money receiving contact in PURCHASE_REQUEST_SETUP.md is Airtel Money number **0753208363, Norah Nagawa**, replacing an older number. **Check production payment configuration with the owner before changing any public receiving details.** Crypto/token-network options may exist in the purchase UI. Never assert a screenshot alone proves payment. SMTP delivery can be configured server-side; absent SMTP, admin-only activation links require private delivery.
+
+Production flags and security posture must be inspected live before any change. Purchase and signup settings have had different historical defaults across versions/docs; don't assume they match old descriptions.
+
+---
+
+## 11. Referrals, wallet and contributors
+
+**Referral funnel:** unique referral links (/r/{code}), visits/clicks, registrations and paying VIP conversions. The owner specifically wanted the referral page to distinguish link taps, registrations and paying referrals, and to see people referred. Current APIs include /api/referrals/me and /api/referrals/people.
+
+**Commission rule (documented policy):** 20% on verified paid VIP purchases within first 30 days of referred customer's first approved VIP payment; 15% thereafter. Calculate from actual locked approved UGX after promos, not list price. A wallet-funded VIP purchase is not external revenue and must not generate a second referral commission.
+
+**Wallet:** immutable append-only financial ledger, available vs reserved withdrawal funds, negative reversal adjustments, admin payouts with independently verified transfer reference, disabled withdrawal requests by default until configured. Minimum documented withdrawal 1,000 UGX. Wallet can pay the full cost of an eligible VIP plan; use atomic debit+subscription extension and idempotency keys. Do not double-spend withdrawal reservations.
+
+**Predictor Coins:** policy display denomination, 100 PC = UGX 1. It is not a blockchain token; UGX remains the accounting liability.
+
+**Pattern contributors:** people can propose rules and attach evidence on /partners; admin reviews, verifies and adopts if appropriate. IMPORTANT: earlier product discussions suggested “accepted pattern contributor gets lifetime VIP,” but the later written REFERRAL_WALLET_POLICY.md explicitly says approved contributions do NOT automatically grant Lifetime VIP. Instead there is a separate verified-contributor pool up to 5% of eligible externally funded subscription receipts (feature-flagged OFF by default). **Treat this as a policy conflict for the owner to resolve, not a license to grant lifetime VIP or accrue money silently.** Admin-only approved mappings are required; never leak private exact rule logic to public contributors.
+
+**Financial preservation:** no deleting financial audit trails, retroactive revaluation of wallet balances, automatic payout disbursements, or toggling reward withdrawal flags without explicit authorization.
+
+---
+
+## 12. Admin console: full feature inventory
+
+Current frontend/admin.html tabs, in displayed navigation order:
+- Overview — owner analytics, users online/active, signups, VIP membership, revenue/referrals.
+- Clients & Invitations — client registration, password resets, subscription/expiry management and links.
+- Requests — subscription requests and admin decisions.
+- Payment Requests — proof review and verification.
+- Free Access — release setup, enabled markets, windows, toggles.
+- Referral Wallets — balances and manually verified withdrawals.
+- Promotions — plan discounts and promo codes.
+- Strategies — private strategies and archived success evidence.
+- Pattern Partners — submitted pattern ideas/review and contributor lifecycle.
+- Pattern Test — historical investigation, ranked league cards, target selections, odds refresh, manual bulk publisher.
+- Win Proof — review and manage gallery content.
+- Premium Picks — schedule, publish, edit, unpublish/republish.
+- Security — admin password change.
+
+**Admin analytics definitions** are in ADMIN_ANALYTICS_RECOVERY.md. “Online now” means distinct authenticated active clients with request/heartbeat within five minutes, NOT anonymous page visitors. Verified external revenue is gross approved payment claims, not net income. Do not disclose email addresses or financial individual records to public APIs.
+
+---
+
+## 13. API orientation
+
+The full route list lives in backend/main.py. Examples by purpose (authorization varies):
+
+**Public/navigation:**
+- GET /, /signup, /login, /purchase, /partners.
+- GET /api/status; GET /api/virtual/season-status.
+- GET /api/purchase/catalog; GET /api/purchase/quote.
+- POST /api/auth/signup; POST /api/auth/login; POST /api/auth/logout.
+
+**Member:**
+- GET /api/auth/me; GET /api/client/picks; POST /api/client/picks/refresh.
+- GET /api/referrals/me; GET /api/referrals/people; GET /api/referrals/wallet.
+- POST /api/referrals/wallet/purchase-vip.
+- POST /api/client/bet-journal; GET /api/client/bet-journal and update/delete versions.
+- GET /api/premium-picks requires authorized VIP or qualifying Free release.
+- POST /api/predict/{category}; POST /api/selection; GET /api/history/{category}.
+
+**Research admin:**
+- POST /api/admin/pattern-test/history/start (accepts league, trigger and ties query parameters).
+- GET /api/admin/pattern-test/history/status (returns job status and completed report).
+- POST /api/admin/pattern-test/odds/refresh (fetch current matchday quotes).
+- POST /api/admin/pattern-test/publish (latest report/job-bound selected fixtures).
+- GET /api/admin/pattern-test/hunt (older pooled engine).
+- GET /admin/rotation-lab, POST /api/admin/rotation-lab/analyze, GET /api/admin/rotation-lab/cached.
+
+**Premium admin:**
+- GET/POST /api/admin/premium-picks.
+- PUT /api/admin/premium-picks/{entry_id}.
+- POST /api/admin/premium-picks/{entry_id}/visibility.
+
+**Business admin:**
+- /api/admin/clients, /api/admin/payment-requests, /api/admin/free-releases, /api/admin/promotions, /api/admin/analytics, /api/admin/referral-wallets, /api/admin/referral-withdrawals, /api/admin/contributor-rewards and /api/admin/win-proofs.
+
+Use backend/main.py to verify exact schemas, HTTP verbs, role checks, and write-origin validation before calling or modifying any endpoint. Never infer an undocumented route from these examples.
+
+---
+
+## 14. Persisted state and data-integrity requirements
+
+Main storage is SQLite with a persistent Railway volume. backend/access.py, backend/db.py, backend/premium_picks.py and related modules create tables/migrate additively as needed; verify actual DB path and migrations before changing schema.
+
+Important classes of records:
+- account IDs, username/email, password hash, sessions, subscription dates and expiry.
+- customer payment requests and uploaded evidence, manual approval record and activation links.
+- referral source attribution, clicks/signups/paid conversions.
+- commission wallet ledger, pending withdrawals, reversals and wallet VIP redemptions.
+- contributor reward settlements and period attribution.
+- free releases and enabled markets.
+- promotions and locked checkout pricing.
+- cached betPawa round payloads with settlement flags and timestamps.
+- personal prediction batches, selections, frozen supports and grading results.
+- premium pick entries including enabled/edited after open/revised_from audit fields.
+- win proof consent/moderation and image files in controlled storage.
+- background historical research reports and cache.
+
+Rules:
+- NEVER delete the Railway volume to “fix” a migration or login.
+- NEVER overwrite existing production records with local fixture/test data.
+- Retain transactionality for batch publication, wallet debits and approval.
+- If a new schema is needed, add columns and backfill carefully; test migration against copies of real schema, not only an empty database.
+- Maintain a single source of truth for actual quoted odds and distinguish recorded-at timestamp from current price.
+- Prefer UTC in persisted timestamps, EAT for user display and applicable local window rules.
+- Back up via consistent SQLite snapshot; do not copy only the active DB file if WAL is present.
+- Logs/reports must never leak payment proofs, secrets, account identifiers or private rule IDs to public views.
+
+---
+
+## 15. CI, deployment and known recent failure email
+
+A set of GitHub email notifications reported “all jobs failed” during the November 29 Pattern Test publishing work. **The failures were from intermediate feature-branch commits, not from final deployed main.**
+
+Specific failing test:
+test_rejects_fabricated_or_stale_selections (tests/test_pattern_publish.py)
+
+Cause: the test constructed an expired closing timestamp that crossed an EAT date boundary relative to its opening timestamp. The validator returned “Round crosses EAT midnight” instead of the test's expected “expired” message. The test was corrected to use an expired window entirely on the same EAT date. Both subsequent feature checks and main commit 2772f838 passed.
+
+At last verification:
+- Main CI run: https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/actions/runs/46265579740 — SUCCESS.
+- Main SHA: 2772f838685ee60c711084a8eefc3e126d217274.
+- Railway deployment: edfe163a-5554-4991-bf0d-55917e9ba01e — SUCCESS, /api/status 200.
+- This is a **historical snapshot**: check the newest CI and Railway status afresh before future claims.
+
+If future GitHub notification says failed, inspect its specific run ID, commit SHA, branch and job logs. Intermediate PR commits failing do not override a successful newer main build. A CI green check does not substitute for authorized live browser/business-flow verification.
+
+---
+
+## 16. Product and presentation preferences (owner requirements)
+
+1. Clean, readable, compact cards. The Pattern Test page became excessively wordy and was simplified: main league card should show rule, past-season count, current/recent hit rates, upcoming fixtures, eligible selections and genuine odds, with historical details tucked under View details.
+2. Preserve client navigation bar and overall visual behavior. The owner explicitly complained when unrelated updates changed it. Do not redesign it while editing research or payments.
+3. Market result list should use betPawa league order: English, Spanish, Italian, German, French, Dutch, Portuguese.
+4. Only show qualified patterns; historical rates under 50% should not appear as recommended markets. Current implementation also requires 50%+ current and 60%+ in past or current, and applies sample minimum.
+5. Multiple possible markets under the SAME fixture are useful, especially when Over 2.5 has a higher quoted price than Under 3.5. Show each market's own past and current sample rate and actual bookmaker odd. Do not claim a higher odd is inherently a better bet. Keep “primary” as a clearly identified rule choice, not the only visible market.
+6. Admin selects and publishes one or multiple matches deliberately. No auto-promotion. One market per fixture is today's premium storage constraint.
+7. Full research must evaluate complete betPawa history, season coverage and multiple current matchdays, not only the current fixture page.
+8. Past season success format is not a fixed “11/13”; this was an example. Use actual denominators.
+9. Owner favors concrete results, executed tests and deployment, and expects factual change reports with commit SHA and failed/unresolved checks. No speculative “done” claims.
+10. Work with Claude, Gemini and other AIs cooperatively. No participant's hypothesis is authoritative until tested.
+11. Keep version strings and commit identifiers out of client UI; use Git and internal documentation for change tracing.
+12. Natural prose, clear evidence, no synthetic marketing hype, avoid cluttering screens with extensive warnings.
+13. Ethical/legal compliance: adult betting risks should be communicated honestly. A high hit rate is not a guarantee and short odds can still produce poor/negative returns.
+
+---
+
+## 17. Outstanding problems, investigations and priorities for Claude
+
+### P0 — protect data, access and payments
+- Confirm current Railway backup schedule and tested restore method. Do not manipulate attached production SQLite without snapshot.
+- Confirm production variables and public canonical domain, but don't expose secret values.
+- Verify authenticated Pattern Test → multi-select → publish → Premium Picks → unpublish end-to-end with reversible/safe test data. Prior session verified CI and deployment, **not the entire live browser path**.
+- Address possible fixture-name mismatch between full betPawa source names and premium publisher's strict short-code fixture regex across non-English leagues. This may block publication even when UI shows a valid pick. Confirm using actual fixture schema.
+- Premium schema allows only one market per fixture; if owner later wants both BTTS and Over 2.5 published separately for one fixture, design a migration and ensure grading/duplicate handling are revised. Do not silently combine incompatible products.
+- Confirm present referral wallet, payment and payout toggles and accounting before anything commercial.
+
+### P1 — source and live odds reliability
+- Confirm the exact live betPawa full-time Overs/Unders market structure using authorized Network requests in the same site's session. It is not sufficient that unit fixtures with mocked data pass.
+- If total-goals market IDs or full quote data live behind another event-detail endpoint, add a bounded reader with appropriate freshness and source identity. Preserve source event/round ID, market ID, line, selection, odd and timestamp. No fake odds or mixing from other games.
+- Keep currently working BTTS quote mapping intact. Explain why a market shows No quote; record incomplete/closed/source-unavailable states.
+- Consider a safe live odds history/snapshot for post-publication transparency; distinguish fixed published odds from subsequent price changes.
+- Improve source retrieval and fully covered historical seasons; earlier production research only qualified one past season per league. Add explicit coverage completeness and settled-score checks.
+
+### P1 — strengthen true pattern research
+- Import missing older archived results only with correct provenance, source IDs and independent validation. Some older research files are external to the repo and need the owner's actual copy for reproduction.
+- Use held-out seasons or walk-forward, not just cherry-picked historical peak rates. Respect target-score no-lookahead and role-specific fixture orientation.
+- Support broader market families: 1X2, DC, rankings/table-position, HT/FT, score transition and same-position patterns, with proper independent validation and real offered-market verification.
+- Admin should be able to filter/query a particular season and matchday, see losses/denominators and compare historical vs current windows. Avoid implying one pooled percentage represents every season.
+- Ensure next-round picks use the latest fully settled MD and the *actual* following published round, including season rollover decisions.
+
+### P2 — product and user experience
+- Keep cards succinct; use useful filtering, sorting and a simple publish confirmation review of selected fixtures/markets.
+- Show a clear selection count and publish outcome; avoid accidental duplicate publishing or mismatched premium schedules.
+- Verify Premium Picks visibility, status and grading for all selected leagues and market labels.
+- Recheck free access permitted-market controls, end times and VIP boundaries.
+- Review referral funnel accuracy and client dashboard responsiveness on mobile.
+- Preserve payment contact unless owner explicitly changes it; reflect promotions without overwriting plan defaults.
+- Resolve pattern-partner rewards policy conflict (old lifetime VIP offer vs later contributor revenue pool) with owner.
+
+### P3 — maintainability / operational quality
+- The historical job is in-process and keeps one report/job in memory. A restart loses in-memory status; historical completion snapshot on volume is separate. Consider a persisted job/lock and cleanup strategy, but do not make long source calls on every unrelated request.
+- Review the one-time production startup history job and its fixed report filename. It is intended as a one-off audit, not an always-fresh permanent collector. Avoid resetting/repeating it unnecessarily on new deployments.
+- Add structured admin diagnostics for API response version, quote coverage and provider endpoint failures without logging user data or request authentication.
+- Update README to current architecture; current README heading still says v0.4.0 and contains older changelog text, so it is not a complete current operational guide.
+- Keep tests and CI fast and deterministic; live provider checks should be opt-in and distinguish external failures from code failures.
+
+---
+
+## 18. Suggested takeover sequence
+
+**First session**
+1. Read this document, README.md, RAILWAY_DEPLOY.md, NEW_PATTERNS/README.md, REFERRAL_WALLET_POLICY.md, PURCHASE_REQUEST_SETUP.md and NEW_PATTERNS/TESTS/FEATURED_RECOMMENDATION_REVIEW_2026-11-17.md.
+2. Inspect backend/main.py, providers/betpawa.py, private_rules.py, rules_engine.py, predictor.py, pattern_rotation.py, pattern_season_hunt.py, pattern_live_quotes.py, premium_picks.py and frontend/admin.html.
+3. Confirm main HEAD, most recent GitHub Actions run and Railway SUCCESS status. Check /api/status. Review production variables **by name/status only** and attached volume/backups; do not dump secret values.
+4. Run compile and full unit tests on a branch. Fix independent failures before adding features.
+5. With the owner, identify one current production issue to reproduce, then trace it end-to-end with data rather than guessing.
+
+**When making any change**
+1. Write the exact observed problem and current expected behavior.
+2. Identify the source of truth (betPawa response, server DB, actual existing route).
+3. Make the smallest scoped fix. Avoid modifying client navigation or payment handling if task is source research.
+4. Add test demonstrating the old failure and new behavior, including negative/failure paths.
+5. Show owner what changed, untouched areas, test result, unresolved limitations and rollout impact.
+6. Merge and verify that exact commit's Railway production health. For features requiring an authenticated operator, note if real manual smoke test is still pending.
+
+**Collaboration protocol**
+- Treat the owner as product decision-maker, AI assistants as peers, verified source data and reproducible tests as evidence.
+- Clearly label observations, hypotheses, completed changes and unresolved tests.
+- Don't claim a betPawa historical record, win rate, real-time odds or deployed feature was personally verified without checking the appropriate source/tool.
+- If another agent proposes a new trading rule, first freeze the definition, ensure independent seasons and test counts, then backtest/forward-test before calling it a recommendation.
+- Never place bets or move customer funds; BPV is an information, analysis, recordkeeping and manual publishing platform.
+
+---
+
+## 19. Index of primary historical documents
+
+- README.md — older application releases and original strategy architecture.
+- RAILWAY_DEPLOY.md — Railway volume, safety flags, backup and deployment.
+- ADMIN_ANALYTICS_RECOVERY.md — private analytics definitions and one-time administrator recovery.
+- FREE_VIP_PROMOS_REFERRALS.md — legacy Free/VIP/promos/referrals overview.
+- PURCHASE_REQUEST_SETUP.md — manual payment, proof and activation workflow.
+- REFERRAL_WALLET_POLICY.md — financial referral ledger, wallet, contributor payments and audit.
+- NEW_PATTERNS/README.md — pattern notebook, archived seasons and provider routes.
+- NEW_PATTERNS/Wins/PATTERNS.md; OVERS/PATTERNS.md; UNDERS/PATTERNS.md; BTTS/PATTERNS.md; HT_FT/PATTERNS.md — domain-specific historical experiments.
+- NEW_PATTERNS/TESTS/FEATURED_RECOMMENDATION_REVIEW_2026-11-17.md — specific conservative featured picks and failures.
+- NEW_PATTERNS/TESTS/PAIR_MARKET_INTERSECTIONS_2026-11-13.md — market intersections.
+- NEW_PATTERNS/TESTS/PAIR_RESULTS_ARCHIVE_2026-11-13.csv and PAIR_RESULTS_RECENT_2026-11-13.csv — historical evidence for specific pair analyses.
+- CLIENT_LAUNCH_CHECKLIST.md — older client release checklist (dated status; verify current code).
+- Tests under tests/ — authoritative executable behavior examples.
+
+---
+
+## 20. What is verified versus unverified at handover
+
+**Verified directly against repository and tool records**
+- The files and route families described above exist on main at the stated handover baseline.
+- GitHub Actions main 2772f838 passed after prior temporary test-branch failures were fixed.
+- Railway service for that same commit reported SUCCESS and /api/status HTTP 200.
+- Pattern Test current code has season job, alternative market quotes, a 3+ distinct-current-MD gate, low-rate candidate filters, manual bulk publishing endpoint and live-odds refresh.
+- Existing Premium Picks, referral, wallet, commercial, security, access and moderated win-proof modules exist.
+
+**Not independently verified by the previous assistant**
+- Whether the newest betPawa live response currently exposes every Overs/Unders market/line or requires a detail endpoint.
+- Every league's current-season empirical predictive quality.
+- Sufficient multi-season historical coverage to justify a broadly validated edge.
+- Live authenticated manual bulk publication and all fixture-name formats end-to-end.
+- Exact currently active production plan rates, payout flags, user counts, finance balances and subscriber data.
+- Full external archived historical files that are not committed here.
+
+**Never assume** all past failures are current; never assume all tests imply live functionality; never invent results to fill missing source data.
+
+---
+
+## 21. Direct instruction to Claude
+
+You are taking responsibility for this BPV project. Read the repository, verify the current branch and deployment, and continue development from the real code rather than restarting the project. Preserve production data, customer subscriptions, wallet balances, payment evidence, account security, private rule definitions and the site's existing navigation. Use historical, season-aware research with independent checks; distinguish historical success from real-money profitability and never fabricate betPawa odds or outcomes. When the owner requests implementation, execute tests and make the actual repository/deployment changes available through the normal PR/CI/Railway flow. Report exact completed work and what still needs verification. This handover provides context; the repository, production state and the owner remain the final sources of truth.
