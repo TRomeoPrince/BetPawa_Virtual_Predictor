@@ -65,6 +65,8 @@
     vip:["m2 8 5 4 5-7 5 7 5-4-2 11H4L2 8Z","M4 19h16"],
     admin:["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.94 1.94-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V21h-2.74v-.05a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.94-1.94.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.52-1H5v-2.74h.05a1.65 1.65 0 0 0 1.52-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.94-1.94.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.52V5h2.74v.05a1.65 1.65 0 0 0 1 1.52 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.94 1.94-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.52 1H20v2.74h-.05a1.65 1.65 0 0 0-1.52 1Z"],
     account:["M20 21a8 8 0 0 0-16 0","M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
+    profile:["M20 21a8 8 0 0 0-16 0","M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
+    palette:["M12 3a9 9 0 1 0 9 9c0-1.1-.9-2-2-2h-2a2 2 0 0 1-2-2V6a3 3 0 0 0-3-3Z","M7.5 11h.01","M9 7h.01","M15 7h.01","M17 12h.01"],
     logout:["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4","M16 17l5-5-5-5","M21 12H9"]
   });
   function navIcon(name){
@@ -123,26 +125,37 @@
   const accountMenu=el("details","bpv-account-menu");
   accountMenu.id="bpv-account-menu";
   const accountTrigger=el("summary","bpv-account-trigger");
-  accountTrigger.append(navIcon("account"));
+  const accountAvatar=el("span","bpv-account-avatar");
+  const accountInitial=el("span","bpv-account-initial","?");
+  const accountVipDot=el("span","bpv-account-status-dot");
+  accountVipDot.setAttribute("aria-hidden","true");
+  accountAvatar.append(accountInitial,accountVipDot);
+  accountTrigger.append(accountAvatar);
   const accountLabel=el("span","bpv-account-name","My Account");
   const accountMeta=el("small","bpv-account-meta","Account & settings");
   const accountCopy=el("span","bpv-account-copy");
   accountCopy.append(accountLabel,accountMeta);
-  accountTrigger.append(accountCopy,el("span","bpv-account-chevron","⌄"));
+  accountTrigger.append(accountCopy);
   accountTrigger.setAttribute("aria-label","My Account menu");
+  accountTrigger.setAttribute("aria-controls","bpv-account-links");
+  accountTrigger.setAttribute("aria-expanded","false");
   accountTrigger.title="My Account";
-  const accountLinks=el("div","bpv-account-links");
+  const accountLinks=el("div","bpv-account-links bpv-floating-account");
   accountLinks.id="bpv-account-links";
+  accountLinks.hidden=true;
+  accountLinks.setAttribute("aria-label","Account options");
   function accountLink(label,href){
-    const anchor=el("a","bpv-account-link",label);
+    const anchor=el("a","bpv-account-link");
     anchor.href=href;
+    anchor.append(navIcon(label==="My subscription"?"vip":"profile"),el("span","",label));
     return anchor;
   }
   accountLinks.append(
     accountLink("Profile & security","/client#accountSecurity"),
     accountLink("My subscription","/client#subscriptionPlans")
   );
-  const appearance=el("button","bpv-account-link","Appearance & themes");
+  const appearance=el("button","bpv-account-link");
+  appearance.append(navIcon("palette"),el("span","","Appearance & themes"));
   appearance.type="button";
   appearance.addEventListener("click",()=>{
     accountMenu.open=false;
@@ -153,22 +166,55 @@
   });
   accountLinks.append(appearance);
   const logOut=el("button","bpv-account-link bpv-account-logout","Sign Out");
+  logOut.replaceChildren(navIcon("logout"),el("span","","Sign Out"));
   logOut.type="button";
   accountLinks.append(logOut);
-  accountMenu.append(accountTrigger,accountLinks);
-  accountMenu.addEventListener("click",event=>{
+  // The options are portaled to <body> so the scrolling sidebar cannot clip
+  // the bubble or its downward-pointing triangle on narrow screens.
+  accountMenu.append(accountTrigger);
+  document.body.append(accountLinks);
+  function positionAccountPopover(){
+    if(!accountMenu.open)return;
+    const rect=accountTrigger.getBoundingClientRect();
+    const margin=12,gap=14,viewportW=window.innerWidth,viewportH=window.innerHeight;
+    const width=Math.min(Math.max(rect.width,196),viewportW-margin*2);
+    const left=Math.min(Math.max(margin,rect.left),Math.max(margin,viewportW-width-margin));
+    accountLinks.style.width=width+"px";
+    accountLinks.style.left=left+"px";
+    accountLinks.style.maxHeight=Math.max(100,viewportH-margin*2)+"px";
+    const desiredHeight=accountLinks.scrollHeight;
+    const spaceAbove=rect.top-gap-margin,spaceBelow=viewportH-rect.bottom-gap-margin;
+    const placeAbove=spaceAbove>=desiredHeight || spaceAbove>=spaceBelow;
+    const available=Math.max(96,placeAbove?spaceAbove:spaceBelow);
+    const height=Math.min(desiredHeight,available);
+    const top=placeAbove?rect.top-gap-height:rect.bottom+gap;
+    accountLinks.style.maxHeight=height+"px";
+    accountLinks.style.top=Math.max(margin,Math.min(top,viewportH-height-margin))+"px";
+    accountLinks.dataset.placement=placeAbove?"top":"bottom";
+    const center=rect.left+rect.width/2-left;
+    accountLinks.style.setProperty("--bpv-arrow-left",Math.max(19,Math.min(width-19,center))+"px");
+  }
+  function syncAccountPopover(){
+    if(!accountMenu.open){accountLinks.hidden=true;return;}
+    accountLinks.hidden=false;
+    requestAnimationFrame(positionAccountPopover);
+  }
+  accountLinks.addEventListener("click",event=>{
     if(event.target.closest("a")){accountMenu.open=false;closeMenu();}
   });
   accountMenu.addEventListener("toggle",()=>{
-    // A collapsed icon rail expands before displaying the account options.
+    accountTrigger.setAttribute("aria-expanded",String(accountMenu.open));
+    // The collapsed desktop rail opens before measuring the floating card.
     if(accountMenu.open&&collapsed){
       collapsed=false;
       try{localStorage.setItem(collapseKey,"no")}catch(_){}
       syncSidebar();
     }
+    syncAccountPopover();
   });
-  document.addEventListener("click",event=>{
-    if(accountMenu.open&&!accountMenu.contains(event.target))accountMenu.open=false;
+  document.addEventListener("pointerdown",event=>{
+    if(accountMenu.open&&!accountMenu.contains(event.target)&&!accountLinks.contains(event.target))
+      accountMenu.open=false;
   });
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape"&&accountMenu.open){
@@ -177,6 +223,8 @@
       accountTrigger.focus();
     }
   });
+  window.addEventListener("resize",positionAccountPopover);
+  window.addEventListener("scroll",positionAccountPopover,true);
   const navNotice=el("span","bpv-side-notice","");
   navNotice.setAttribute("role","status");
   navNotice.setAttribute("aria-live","polite");
@@ -538,6 +586,8 @@
       const vip=admin||!!account.subscription?.is_active;
       tier.textContent=admin?"ADMIN":vip?"VIP":"FREE";
       accountLabel.textContent=String(account.display_name||account.username||"My Account").slice(0,48);
+      accountInitial.textContent=(accountLabel.textContent.trim().charAt(0)||"?").toUpperCase();
+      accountMenu.dataset.access=vip?"vip":"free";
       accountMeta.textContent=admin?"Administrator":vip?"VIP member":"Free member";
       tier.title=admin?"Administrator access":vip?"Your VIP subscription is active":"Free membership";
       adminConsole.hidden=!admin;
@@ -560,6 +610,8 @@
     }catch(_){
       tier.textContent="Account unavailable";
       accountLabel.textContent="My Account";
+      accountInitial.textContent="?";
+      accountMenu.dataset.access="free";
       accountMeta.textContent="Account details unavailable";
     }
   }
