@@ -147,6 +147,7 @@
   appearance.addEventListener("click",()=>{
     accountMenu.open=false;
     const picker=document.getElementById("bpv-theme-toggle");
+    closeMenu();
     if(picker)picker.click();
     else location.assign("/client");
   });
@@ -156,7 +157,15 @@
   accountLinks.append(logOut);
   accountMenu.append(accountTrigger,accountLinks);
   accountMenu.addEventListener("click",event=>{
-    if(event.target.closest("a"))accountMenu.open=false;
+    if(event.target.closest("a")){accountMenu.open=false;closeMenu();}
+  });
+  accountMenu.addEventListener("toggle",()=>{
+    // A collapsed icon rail expands before displaying the account options.
+    if(accountMenu.open&&collapsed){
+      collapsed=false;
+      try{localStorage.setItem(collapseKey,"no")}catch(_){}
+      syncSidebar();
+    }
   });
   document.addEventListener("click",event=>{
     if(accountMenu.open&&!accountMenu.contains(event.target))accountMenu.open=false;
@@ -411,7 +420,7 @@
 
   // On same-document hashes, scroll after layout creation; on a later page
   // navigation a delayed VIP section may become visible after API hydration.
-  const scrollTargets = new Set(["winProofSubmit","premiumPicksSection"]);
+  const scrollTargets = new Set(["winProofSubmit","premiumPicksSection","subscriptionPlans","accountSecurity"]);
   function jumpToSection(){
     syncNav();
     const targetName=location.hash.slice(1);
