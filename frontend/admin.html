@@ -27,6 +27,24 @@
 .premiumAdminWrap table{min-width:780px}
 .premiumAdminWrap td{font-size:12px}
 .premiumChange{font-size:11px;color:#90600c;font-weight:800;display:block;margin-top:5px}
+
+/* Compact, scannable Pattern Test cards; extended evidence stays in details. */
+.patternCompactCard{padding:17px!important;margin:0!important;min-width:0}
+.patternCompactCard h3{font-size:17px;line-height:1.3;margin:0 0 7px}
+.patternCompactRule{font-weight:800;font-size:14px;line-height:1.35;margin:0 0 13px;min-height:38px}
+.patternCompactGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.patternCompactMetric{background:var(--soft);border:1px solid var(--line);padding:9px 5px;border-radius:9px;text-align:center;min-width:0}
+.patternCompactMetric span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
+.patternCompactMetric b{display:block;font-size:16px;white-space:nowrap}
+.patternCompactPicks{margin-top:12px;padding:10px;background:var(--soft);border-radius:9px;font-size:12px}
+.patternCompactLine{margin:6px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.patternCompactNoPick{margin:12px 0 0}
+.patternCompactDetails{margin-top:11px;border-top:1px solid var(--line);padding-top:9px;font-size:12px}
+.patternCompactDetails>summary{cursor:pointer;font-weight:750;color:var(--green)}
+.patternCompactInner{padding-top:12px;overflow-wrap:anywhere}
+.patternCompactInner h4{margin:14px 0 6px}
+.patternCompactInner li{font-size:12px;margin:5px 0}
+@media(max-width:520px){.patternCompactMetric b{font-size:14px}}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -254,100 +272,95 @@ const patternPct=v=>v==null?'Not enough records':(100*v).toFixed(1)+'%';
 function renderPatternSeasonReport(report){
  const area=$('patternTestResults');area.replaceChildren();
  const status=$('patternTestStatus');
- status.textContent='Pattern: '+report.pattern+' · '+report.fixture_count+' recorded settled fixtures · current season '+report.current_season+
-  ' · next matchday '+(report.next_matchday||'not verified')+
-  ' · '+report.source_seasons_available+' previous seasons listed by source (only fully covered seasons count toward consistency).'+
-  (report.source_errors?.length?' Some source rounds failed to load. Check coverage below.':'');
+ status.textContent='Season '+report.current_season+' · Last MD '+(report.leagues?.[0]?.actual_last_completed_matchday??'—')+
+  ' · Next MD '+(report.next_matchday??'—')+
+  ' · '+report.source_seasons_available+' past season(s) found'+
+  (report.source_errors?.length?' · Some history unavailable':'');
+ const pct=patternPct;
+ const metric=(label,value)=>{
+  const b=document.createElement('div');b.className='patternCompactMetric';
+  const name=document.createElement('span');name.textContent=label;
+  const count=document.createElement('b');count.textContent=value;
+  b.append(name,count);return b;
+ };
+ const line=(label,value)=>{
+  const p=document.createElement('p');p.className='patternCompactLine';
+  const strong=document.createElement('strong');strong.textContent=label+' ';
+  p.append(strong,document.createTextNode(value));return p;
+ };
  for(const league of report.leagues){
-  const card=document.createElement('article');card.className='strategy';
-  card.style.minWidth='0';
-  const heading=document.createElement('h3');heading.textContent=league.league+' · '+league.summary;card.append(heading);
-  const count=document.createElement('p');count.className='hint';
-  count.textContent='Fully covered past seasons: '+(report.fully_covered_historical_seasons?.[league.league]||0)+
-   ' / '+report.source_seasons_available+' available. Incomplete seasons are excluded from the season success rate.';
-  card.append(count);
-  const last=document.createElement('p');last.className='hint';
-  last.textContent='Current season '+league.current_season+' · Last completed matchday reported by provider: '+
-    (league.actual_last_completed_matchday??'Unknown')+' · Last recorded with usable scores: '+
-    (league.latest_settled_matchday??'No settled scores in cache');
-  card.append(last);
-  const selected=league.best;
-  if(selected){
-   const evidence=document.createElement('p');
-   evidence.textContent='Past seasons successful: '+selected.seasons_passed+'/'+selected.seasons_tested+
-    ' ('+patternPct(selected.season_consistency)+') · Past selections: '+selected.past_wins+'/'+selected.past_n+
-    ' ('+patternPct(selected.past_rate)+')';
-   card.append(evidence);
-   const recent=document.createElement('p');const stats=league.current;
-   recent.textContent='Current season: '+stats.wins+'/'+stats.n+' ('+patternPct(stats.rate)+') · '+
-    'Last '+stats.recent_n+' eligible events: '+stats.recent_wins+'/'+stats.recent_n+
-    ' ('+patternPct(stats.recent_rate)+')';
-   card.append(recent);
-   const minimum=document.createElement('p');minimum.className='hint';
-   minimum.textContent='Current season: '+stats.distinct_matchdays_tested+' distinct source matchdays tested (minimum 3 for a next-round research selection).';
-   card.append(minimum);
-   if(stats.recent_windows?.length){
-    const detail=document.createElement('details'),label=document.createElement('summary');
-    label.textContent='Current-season rolling tests (3 / 5 / 10 / 23 matchdays)';detail.append(label);
-    const ul=document.createElement('ul');
-    for(const window of stats.recent_windows){
-     const li=document.createElement('li');
-     li.textContent='Last '+window.actual_matchdays+' of '+window.requested_matchdays+
-       ' requested matchdays: '+window.wins+'/'+window.n+' ('+patternPct(window.rate)+')';
-     ul.append(li);
-    }
-    detail.append(ul);card.append(detail);
+  const card=document.createElement('article');card.className='strategy patternCompactCard';
+  const title=document.createElement('h3');title.textContent=league.league;card.append(title);
+  const rule=document.createElement('p');rule.className='patternCompactRule';rule.textContent=league.summary;card.append(rule);
+  const chosen=league.best,stats=league.current;
+  const metrics=document.createElement('div');metrics.className='patternCompactGrid';
+  if(chosen){
+   metrics.append(
+    metric('Past seasons',chosen.seasons_passed+'/'+chosen.seasons_tested),
+    metric('Current',pct(stats?.rate)),
+    metric('Recent '+(stats?.recent_n||0),pct(stats?.recent_rate))
+   );
+  }else{
+   metrics.append(metric('Past seasons',league.available_historical_seasons+' checked'),
+                  metric('Pattern','None'));
+  }
+  card.append(metrics);
+  if(league.prediction?.length){
+   const pick=document.createElement('div');pick.className='patternCompactPicks';
+   const heading=document.createElement('strong');heading.textContent='Next picks · MD '+(report.next_matchday||'—');pick.append(heading);
+   for(const item of league.prediction){
+    pick.append(line(item.fixture,item.selection));
    }
-   if(stats?.recent_events?.length){
-    const events=document.createElement('details'), label=document.createElement('summary');
-    label.textContent='Inspect last '+stats.recent_n+' qualifying matchday tests';events.append(label);
-    const history=document.createElement('ol');
+   card.append(pick);
+  }else{
+   const missing=document.createElement('p');missing.className='hint patternCompactNoPick';
+   missing.textContent='Next pick: '+(!chosen?'No qualifying rule':!stats?.current_evidence_sufficient?'Need 3+ tested matchdays':'Not verified');
+   card.append(missing);
+  }
+  const details=document.createElement('details');details.className='patternCompactDetails';
+  const summary=document.createElement('summary');summary.textContent='View details';details.append(summary);
+  const inner=document.createElement('div');inner.className='patternCompactInner';
+  inner.append(line('Current season',String(league.current_season)),
+   line('Last completed MD',String(league.actual_last_completed_matchday??'—')),
+   line('MDs tested',String(stats?.distinct_matchdays_tested??0)),
+   line('Past seasons covered',(report.fully_covered_historical_seasons?.[league.league]||0)+'/'+report.source_seasons_available));
+  if(chosen){
+   inner.append(line('Historical selections',chosen.past_wins+'/'+chosen.past_n+' · '+pct(chosen.past_rate)),
+    line('Current selections',stats.wins+'/'+stats.n+' · '+pct(stats.rate)),
+    line('Recent selections',stats.recent_wins+'/'+stats.recent_n+' · '+pct(stats.recent_rate)));
+   if(stats.recent_windows?.length){
+    const h=document.createElement('h4');h.textContent='Recent matchday windows';inner.append(h);
+    for(const window of stats.recent_windows){
+     inner.append(line('Last '+window.actual_matchdays+' MDs',window.wins+'/'+window.n+' · '+pct(window.rate)));
+    }
+   }
+   if(stats.recent_events?.length){
+    const h=document.createElement('h4');h.textContent='Matchday results';inner.append(h);
+    const list=document.createElement('ol');
     for(const ev of stats.recent_events){
      const li=document.createElement('li');
-     li.textContent='MD '+ev.source_matchday+' → '+ev.target_matchday+': '+ev.trigger_fixture+
-       ' '+ev.trigger_score+' → '+ev.followed_fixtures.join(' + ')+' · '+ev.selection+
-       ' · '+(ev.success?'HIT':'MISS');
-     history.append(li);
-    }
-    events.append(history);card.append(events);
-   }
-   if(league.prediction?.length){
-    const title=document.createElement('strong');title.textContent='Next-round research selections';card.append(title);
-    const list=document.createElement('ul');
-    for(const item of league.prediction){
-     const li=document.createElement('li');
-     li.textContent=item.fixture+' (position '+item.position+'): '+item.selection+
-      ' · Source: '+item.trigger_fixture+' '+item.trigger_score+' (position '+item.trigger_position+')';
+     li.textContent='MD '+ev.source_matchday+' → '+ev.target_matchday+' · '+ev.trigger_fixture+
+      ' '+ev.trigger_score+' · '+ev.followed_fixtures.join(' + ')+' · '+(ev.success?'HIT':'MISS');
      list.append(li);
-    }
-    card.append(list);
-   }else{
-    const p=document.createElement('p');p.className='hint';
-    p.textContent=!stats.current_evidence_sufficient
-     ? 'Research only: at least three distinct completed source matchdays are required before a next-matchday selection can be shown.'
-     : 'No next-round selection could be verified from the available upcoming fixtures and the latest completed matchday.';
-    card.append(p);
+    }inner.append(list);
    }
-   const details=document.createElement('details');const summary=document.createElement('summary');
-   summary.textContent='Past-season breakdown ('+selected.past_seasons.length+' seasons)';details.append(summary);
+   const h=document.createElement('h4');h.textContent='Past seasons';inner.append(h);
    const list=document.createElement('ul');
-   for(const season of selected.past_seasons){
-    const li=document.createElement('li');li.textContent='Season '+season.season+': '+season.wins+'/'+season.n+' ('+patternPct(season.rate)+')'+(season.successful?' · met threshold':' · below threshold');
+   for(const season of chosen.past_seasons){
+    const li=document.createElement('li');li.textContent=season.season+': '+season.wins+'/'+season.n+' · '+pct(season.rate);
     list.append(li);
-   }
-   details.append(list);card.append(details);
-  }else{
-   const p=document.createElement('p');p.textContent='No variation has sufficient consistent evidence across at least three past seasons. No prediction issued.';card.append(p);
+   }inner.append(list);
   }
   if(report.season_coverage?.length){
-   const cov=document.createElement('details');const h=document.createElement('summary');h.textContent='Source history coverage';cov.append(h);
-   const list=document.createElement('ul');
-   for(const season of report.season_coverage){
-    const li=document.createElement('li');li.textContent=season.season+': '+season.completed_rounds_cached+'/'+season.rounds_listed+' rounds cached';list.append(li)
-   }
-   cov.append(list);card.append(cov);
+   const cover=document.createElement('details');const label=document.createElement('summary');
+   label.textContent='Historical coverage';cover.append(label);
+   const ul=document.createElement('ul');
+   for(const sc of report.season_coverage){
+    const li=document.createElement('li');li.textContent=sc.season+': '+sc.completed_rounds_cached+'/'+sc.rounds_listed+' rounds';
+    ul.append(li);
+   }cover.append(ul);inner.append(cover);
   }
-  area.append(card);
+  details.append(inner);card.append(details);area.append(card);
  }
 }
 async function pollPatternTest(){
