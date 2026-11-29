@@ -34,13 +34,18 @@
   brandText.append(el("b","","Predictor"));
   brand.append(brandText);
 
+  const collapseSidebar=el("button","bpv-sidebar-collapse","❮");
+  collapseSidebar.type="button";
+  collapseSidebar.setAttribute("aria-controls","bpv-client-sidebar");
+  collapseSidebar.setAttribute("aria-label","Minimize sidebar");
+  collapseSidebar.title="Minimize sidebar";
   const closeSidebar=el("button","bpv-sidebar-close","✕");
   closeSidebar.type="button";
   closeSidebar.setAttribute("aria-label","Close navigation");
   closeSidebar.setAttribute("aria-controls","bpv-client-sidebar");
 
   const sideHeading=el("div","bpv-sidebar-heading");
-  sideHeading.append(brand,closeSidebar);
+  sideHeading.append(brand,collapseSidebar,closeSidebar);
 
   const tier=el("span","bpv-sidebar-tier","Checking access…");
   tier.setAttribute("aria-live","polite");
@@ -98,7 +103,8 @@
     anchor.dataset.section=key;
     if(key==="vip")anchor.title="VIP predictions or subscription plans";
     const glyph=navIcon(icon);
-    anchor.append(glyph,document.createTextNode(label));
+    anchor.append(glyph,el("span","bpv-side-label",label));
+    anchor.title=label;
     nav.append(anchor);
     navAnchors.set(key,anchor);
   }
@@ -107,13 +113,14 @@
   adminConsole.hidden=true;
   adminConsole.append(
     navIcon("admin"),
-    document.createTextNode("Admin console")
+    el("span","bpv-side-label","Admin console")
   );
   nav.append(adminConsole);
 
   const logOut=el("button","bpv-side-link bpv-side-logout","Sign out");
   logOut.type="button";
-  logOut.prepend(navIcon("logout"));
+  logOut.replaceChildren(navIcon("logout"),el("span","bpv-side-label","Sign out"));
+  logOut.title="Sign out";
   nav.append(logOut);
   const navNotice=el("span","bpv-side-notice","");
   navNotice.setAttribute("role","status");
@@ -122,6 +129,26 @@
   const sideFooter=el("p","bpv-sidebar-footer",
     "25+ only · Independent virtual-football analysis. Betting can be psychologically harmful.");
   sidebar.append(sideHeading,tier,nav,sideFooter);
+  // Desktop icon rail is a presentation choice, not a change to access,
+  // navigation, session state or feature availability.
+  const collapseKey="bpv-sidebar-collapsed-v1";
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(collapseKey)==="yes"}catch(_){}
+  function syncSidebar(){
+    const compact=collapsed&&window.matchMedia("(min-width: 761px)").matches;
+    shell.classList.toggle("bpv-collapsed",compact);
+    collapseSidebar.textContent=compact?"❯":"❮";
+    collapseSidebar.setAttribute("aria-label",compact?"Expand sidebar":"Minimize sidebar");
+    collapseSidebar.setAttribute("aria-expanded",String(!compact));
+    collapseSidebar.title=compact?"Expand sidebar":"Minimize sidebar";
+  }
+  collapseSidebar.addEventListener("click",()=>{
+    collapsed=!collapsed;
+    try{localStorage.setItem(collapseKey,collapsed?"yes":"no")}catch(_){}
+    syncSidebar();
+  });
+  window.addEventListener("resize",syncSidebar);
+  syncSidebar();
 
   // On phones, navigation is an accessible slide-in drawer instead of an
   // overflowing top bar. Desktop users see the full-height sticky sidebar.
