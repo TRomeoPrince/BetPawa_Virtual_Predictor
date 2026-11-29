@@ -255,7 +255,7 @@ async function runPatternTest(){
  try{
   const params=new URLSearchParams({league:$('patternTestLeague').value,trigger:$('patternTestTrigger').value,ties:$('patternTestTies').value});
   const result=await api('/api/admin/pattern-test/hunt?'+params.toString(),{cache:'no-store'});
-  status.textContent='Pattern: '+result.pattern+' · '+result.fixture_count+' settled fixture records examined. These are exploratory findings, not verified future picks.';
+  status.textContent='Pattern: '+result.pattern+' · '+result.fixture_count+' settled fixture records examined. '+(result.refresh?.message||'')+' These are exploratory findings, not verified future picks.';
   for(const league of result.leagues){
    const card=document.createElement('article');card.className='strategy';
    const title=document.createElement('h4');title.textContent=league.league;card.append(title);
