@@ -36,6 +36,7 @@
 <button type="button" class="btn" data-tab="clients">Clients &amp; Invitations</button>
 <button type="button" class="btn" data-tab="requests">Requests</button><button type="button" class="btn" data-tab="purchases">Payment Requests</button>
 <button type="button" class="btn" data-tab="free-releases">Free Access</button><button type="button" class="btn" data-tab="referral-wallets">Referral Wallets</button><button type="button" class="btn" data-tab="promotions">Promotions</button><button type="button" class="btn" data-tab="strategies">Strategies</button><button type="button" class="btn" data-tab="pattern-partners">Pattern Partners</button>
+<button type="button" class="btn" data-tab="pattern-test">Pattern Test</button>
 <button type="button" class="btn" data-tab="win-proofs">Win Proof</button>
 <button type="button" class="btn" data-tab="premium-picks">Premium Picks</button>
 <button type="button" class="btn" data-tab="security">Security</button>
@@ -159,8 +160,23 @@
 <label>End (optional) <input id="promoEnds" type="datetime-local"></label>
 <button class="btn primary" type="submit">Create promotion</button></form>
 <h3>Promotions</h3><div style="overflow:auto"><table><thead><tr><th>Plan</th><th>Code</th><th>Price</th><th>Window</th><th>Status</th><th>Action</th></tr></thead><tbody id="promoRows"></tbody></table></div></section>
+<section id="pattern-test" class="tab panel hidden">
+<h2>Pattern Test · Inversion Hunter</h2>
+<p class="hint">One tap examines completed historical matchdays BPV has collected. Discover which team or position to follow after the highest-scoring non-draw match, then test Overs, Unders and BTTS independently for each league.</p>
+<div class="form">
+<label>Leagues <select id="patternTestLeague"><option value="all">All seven leagues</option><option value="English">English (EPL)</option><option value="Italian">Italian</option><option value="French">French</option><option value="German">German</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Spanish">Spanish</option></select></label>
+<label>Highest goals <select id="patternTestTrigger"><option value="total">Total goals in match</option><option value="winner">Goals scored by winner</option></select></label>
+<label>Equal highest <select id="patternTestTies"><option value="all">Test all tied matches</option><option value="first">First fixture position</option></select></label>
+<button class="btn primary" type="button" id="patternTestRun">Hunt Patterns</button>
+</div>
+<p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
+<div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
+<p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
+<p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
+</section>
 <section id="pattern-partners" class="tab panel hidden">
 <h2>Pattern Partners · Contributor applications</h2>
+<p><a class="btn" href="/admin/rotation-lab">Open Pattern Rotation Lab (research only)</a></p>
 <p class="hint">Review submitted patterns, independently test their rules and evidence, and accept only those you actually adopt. Once accepted, link the verified contributor to a deployed private strategy. Earnings will activate only when the capped Predictor Coins reward service is enabled. No Lifetime VIP is granted.</p>
 <div id="partnerReviewList" class="grid" aria-live="polite">Loading pattern applications…</div>
 </section>
@@ -233,6 +249,34 @@ function td(text){const e=document.createElement('td');e.textContent=text;return
 function button(text,kind,callback){
  const e=document.createElement('button');e.type='button';e.className='btn '+(kind||'');e.textContent=text;e.addEventListener('click',callback);return e;
 }
+async function runPatternTest(){
+ const btn=$('patternTestRun'), status=$('patternTestStatus'), area=$('patternTestResults');
+ btn.disabled=true;status.textContent='Checking recorded completed rounds and testing inversions…';area.replaceChildren();
+ try{
+  const params=new URLSearchParams({league:$('patternTestLeague').value,trigger:$('patternTestTrigger').value,ties:$('patternTestTies').value});
+  const result=await api('/api/admin/pattern-test/hunt?'+params.toString(),{cache:'no-store'});
+  status.textContent='Pattern: '+result.pattern+' · '+result.fixture_count+' settled fixture records examined. '+(result.refresh?.message||'')+' These are exploratory findings, not verified future picks.';
+  for(const league of result.leagues){
+   const card=document.createElement('article');card.className='strategy';
+   const title=document.createElement('h4');title.textContent=league.league;card.append(title);
+   const chosen=document.createElement('p');chosen.textContent=league.summary;chosen.style.fontWeight='800';card.append(chosen);
+   const details=document.createElement('p');details.className='hint';
+   details.textContent=league.best?
+    'Earlier: '+league.best.train_wins+'/'+league.best.train_n+' ('+(100*league.best.train_rate).toFixed(1)+'%). Later: '+league.best.holdout_wins+'/'+league.best.holdout_n+' ('+(100*league.best.holdout_rate).toFixed(1)+'%). Baseline: '+(100*league.best.holdout_baseline).toFixed(1)+'%.':
+    'No qualifying rule. '+league.trigger_count+' eligible source matches across '+league.historical_rounds+' matchdays.';
+   card.append(details);
+   if(league.qualifying_variations.length>1){
+    const other=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Other passing variations ('+(league.qualifying_variations.length-1)+')';other.append(summary);
+    const list=document.createElement('ul');for(const rule of league.qualifying_variations.slice(1)){
+     const li=document.createElement('li');li.textContent=rule.role+' → '+rule.market+' · '+rule.holdout_wins+'/'+rule.holdout_n+' ('+(100*rule.holdout_rate).toFixed(1)+'%)';list.append(li)}
+    other.append(list);card.append(other);
+   }
+   area.append(card);
+  }
+ }catch(e){status.textContent='Pattern Test failed: '+e.message;}
+ finally{btn.disabled=false}
+}
+$('patternTestRun').addEventListener('click',runPatternTest);
 function showTab(name){
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('hidden',el.id!==name));

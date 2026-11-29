@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotation Lab · BPV Admin</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f5f9f1;color:#183129}
+*{box-sizing:border-box}body{max-width:1140px;margin:0 auto;padding:24px 16px}
+a{color:#176b51}header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin-bottom:4px}.sub{color:#516b61;font-size:14px}
+.panel{background:white;border:1px solid #d9e7dd;border-radius:13px;padding:18px;margin:16px 0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+label{font-weight:600;font-size:13px}input,select{width:100%;padding:10px;border:1px solid #b9cec1;border-radius:7px;margin-top:6px;background:white}
+button{padding:10px 18px;background:#176b51;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;min-width:730px}th,td{padding:9px;text-align:left;border-bottom:1px solid #e1eae4;font-size:13px}th{background:#edf5ed}
+.tablewrap{overflow:auto}#status{white-space:pre-wrap} .caution{border-left:4px solid #ba8740;padding:10px 12px;background:#fff8ec}
+</style></head><body>
+<header><div><h1>Pattern Rotation Lab</h1><div class="sub">Private historical research · no automatic VIP picks</div></div><a href="/admin">Back to admin</a></header>
+<section class="panel">
+<h2>Load match history</h2>
+<p class="sub">Upload a CSV containing season, league, matchday, position, home, away, ft_home and ft_away. Results must be completed fixtures only. No data is stored by this research endpoint. Alternatively, inspect completed rounds already in the BPV cache.</p>
+<input id="csv" type="file" accept=".csv,text/csv">
+<div class="controls" style="margin-top:16px">
+<label>Highest-score definition<select id="trigger"><option value="total">Combined match goals</option><option value="winner">Winner's goals</option></select></label>
+<label>Equal-highest matches<select id="ties"><option value="all">Include all ties</option><option value="first">First fixture position only</option></select></label>
+<label>Minimum results per rule<input id="samples" type="number" value="30" min="5" max="10000"></label>
+<label>Rotation lookback (matchdays)<input id="window" type="number" value="8" min="2" max="34"></label>
+<label>Min prior samples<input id="minimum" type="number" value="12" min="2" max="100"></label>
+</div><p><button id="analyze" type="button">Analyze uploaded CSV</button> <button id="cached" type="button">Analyze collected settled rounds</button></p>
+<div id="status" role="status"></div></section>
+<section class="panel"><h2>Inverted rules by league</h2><p class="sub">Winner, loser and both teams × Over/Under, BTTS and 1X2 variants. Uplift measures difference from the event-fixture baseline, not a proven bookmaker edge.</p>
+<div class="tablewrap"><table><thead><tr><th>League</th><th>Target team</th><th>Market</th><th>Wins / n</th><th>Hit rate</th><th>Event baseline</th><th>Difference</th></tr></thead><tbody id="rules"></tbody></table></div></section>
+<section class="panel"><h2>Rolling pattern rotation</h2>
+<p class="sub">For each completed round, the algorithm chooses the previous window's best-performing variation, then applies it to the following round. Earlier and later matches never share information in reverse.</p>
+<div class="tablewrap"><table><thead><tr><th>League</th><th>Correct</th><th>Selections</th><th>Hit rate</th></tr></thead><tbody id="rotation"></tbody></table></div>
+<p class="caution">Selecting many strategies and many leagues can manufacture impressive historical percentages. These results are not automatically promoted to picks. Validate on unseen future seasons, with recorded odds and settlement before considering production use.</p></section>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const addCells=(parent,values)=>{const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td)}parent.appendChild(tr)};
+function parseCSV(text){
+ const rows=[];let cell='',record=[],quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
+  else if(ch===','&&!quoted){record.push(cell);cell=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;record.push(cell);cell='';if(record.some(x=>x.trim()))rows.push(record);record=[]}
+  else cell+=ch;
+ }
+ if(quoted)throw Error('CSV has unmatched quote');
+ record.push(cell);if(record.some(x=>x.trim()))rows.push(record);
+ if(!rows.length)throw Error('Empty CSV');
+ const headers=rows.shift().map(h=>h.trim().replace(/^\uFEFF/,''));
+ const required=['season','league','matchday','position','home','away','ft_home','ft_away'];
+ for(const field of required)if(!headers.includes(field))throw Error('Missing CSV column '+field);
+ return rows.map((cells,i)=>{const obj={};headers.forEach((h,j)=>obj[h]=(cells[j]||'').trim());return obj});
+}
+async function renderAnalysis(useCache){
+ const button=useCache?el('cached'):el('analyze');button.disabled=true;el('status').textContent='Reading fixtures and running tests…';
+ try{
+  const inputs={trigger:el('trigger').value,ties:el('ties').value,min_samples:Number(el('samples').value),window:Number(el('window').value),minimum:Number(el('minimum').value)};
+  let response;
+  if(useCache){
+   const query=new URLSearchParams(inputs);
+   response=await fetch('/api/admin/rotation-lab/cached?'+query,{credentials:'same-origin',cache:'no-store'});
+  }else{
+   const file=el('csv').files[0];if(!file)throw Error('Choose a historical CSV first.');
+   const fixtures=parseCSV(await file.text());
+   response=await fetch('/api/admin/rotation-lab/analyze',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...inputs,fixtures})});
+  }
+  const data=await response.json();if(!response.ok)throw Error(data.detail||'Analysis failed');
+  el('rules').replaceChildren();el('rotation').replaceChildren();
+  const pct=v=>(100*v).toFixed(1)+'%';
+  for(const r of data.rules)addCells(el('rules'),[r.league,r.role,r.market,r.wins+' / '+r.n,pct(r.hit_rate),pct(r.baseline),(r.uplift_pp>0?'+':'')+r.uplift_pp+' pp']);
+  for(const r of data.rotation.summaries)addCells(el('rotation'),[r.league,r.wins,r.n,pct(r.hit_rate)]);
+  el('status').textContent=(useCache?'BPV cache: ':'Uploaded archive: ')+data.fixture_count+' fixtures · '+data.event_count+' next-round targets · '+data.rules.length+' rules with enough samples · '+data.rotation.total_predictions+' simulated rolling selections.';
+ }catch(error){el('status').textContent='Error: '+error.message}
+ finally{button.disabled=false}
+}
+el('analyze').addEventListener('click',()=>renderAnalysis(false));
+el('cached').addEventListener('click',()=>renderAnalysis(true));
+</script></body></html>
