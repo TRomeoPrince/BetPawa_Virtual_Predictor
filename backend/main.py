@@ -798,6 +798,46 @@ def api_admin_pattern_history_start(request: Request, league: str = "all",
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
+class PatternPublishChoice(BaseModel):
+    season: str
+    matchday: int
+    league: str
+    home: str
+    away: str
+    position: int
+    market: str
+
+
+class PatternPublishBatch(BaseModel):
+    job_id: str
+    choices: list[PatternPublishChoice]
+
+
+@app.post("/api/admin/pattern-test/odds/refresh")
+def api_admin_pattern_odds_refresh(request: Request):
+    _require_admin(request)
+    _verify_write_origin(request)
+    try:
+        return pattern_season_hunt.refresh_current_market_odds(feed)
+    except ValueError as exc:
+        raise HTTPException(409,str(exc)) from exc
+
+
+@app.post("/api/admin/pattern-test/publish")
+def api_admin_pattern_publish(payload: PatternPublishBatch, request: Request):
+    admin=_require_admin(request)
+    _verify_write_origin(request)
+    status=pattern_season_hunt.job_status()
+    if status.get("status")!="complete" or status.get("id")!=payload.job_id:
+        raise HTTPException(409,"Pattern Test has changed. Run the hunt again.")
+    report=status.get("report")
+    try:
+        saved=premium_picks.publish_pattern_batch(report,[x.model_dump() for x in payload.choices],int(admin["id"]))
+    except ValueError as exc:
+        raise HTTPException(400,str(exc)) from exc
+    return {"ok":True,"published":len(saved),"items":saved}
+
+
 @app.get("/api/admin/pattern-test/history/status")
 def api_admin_pattern_history_status(request: Request):
     _require_admin(request)

@@ -384,6 +384,44 @@ def job_status():
         return dict(_job)
 
 
+def refresh_current_market_odds(feed):
+    """Recheck only the exact current provider round; never infer prices."""
+    from .db import get_cached_round
+    from .pattern_live_quotes import market_label_diagnostics
+    with _lock:
+        if _job is None or _job.get("status")!="complete" or not _job.get("report"):
+            raise ValueError("Run a Pattern Test before refreshing market odds.")
+        job=_job
+        report=job["report"]
+    current, _ = catalog_scope(feed)
+    if str(current["id"])!=str(report["current_season"]):
+        raise ValueError("The virtual season has changed; run Pattern Test again.")
+    target_md=report.get("next_matchday")
+    expected_round_id=report.get("next_round_id")
+    if not target_md or not expected_round_id:
+        raise ValueError("No upcoming provider round to price.")
+    rounds=feed._season_rounds(current)
+    if target_md<1 or target_md>len(rounds) or str(rounds[target_md-1]["id"])!=expected_round_id:
+        raise ValueError("Provider round has changed; refresh the history first.")
+    fixtures, md, quote_map=fetch_watchlist(feed,current,target_md-1)
+    if md!=target_md:
+        raise ValueError("Provider round no longer matches the current selection.")
+    for lg in report.get("leagues",[]):
+        for p in lg.get("prediction",[]):
+            live=quote_map.get((lg["league"],p["home"].casefold(),p["away"].casefold()),{})
+            for market in p.get("markets",[]):
+                market["decimal_odds"]=live.get(market["market"])
+                market["quote_status"]="live" if market["market"] in live else "unavailable"
+    now_str=str(int(time()))
+    report["odds_refreshed_unix"]=now_str
+    payload=get_cached_round(expected_round_id,max_age_seconds=30)
+    diagnostic=market_label_diagnostics(payload) if payload else []
+    _update(job,report=report)
+    return {"ok":True,"report":report,"job_id":job["id"],
+            "matched_quote_fixtures":len(quote_map),
+            "market_diagnostics":diagnostic}
+
+
 def _update(job, **fields):
     with _lock:
         job.update(fields)
@@ -521,7 +559,16 @@ def _execute(feed, job):
                                eligible_past_seasons_by_league=eligible,
                                source_expected_fixture_counts=expected_source_counts,
                                next_quotes=next_quotes)
-        report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
+        from datetime import datetime, timezone
+        next_spec=rounds[latest+1] if next_md is not None and latest+1<len(rounds) else None
+        next_times=(next_spec or {}).get("tradingTime") or {}
+        open_ts=_parse_ts(next_times.get("start"))
+        close_ts=_parse_ts(next_times.get("end"))
+        report.update({"next_matchday": next_md,
+                       "next_round_open_utc": datetime.fromtimestamp(open_ts,timezone.utc).isoformat() if open_ts else None,
+                       "next_round_close_utc": datetime.fromtimestamp(close_ts,timezone.utc).isoformat() if close_ts else None,
+                       "next_round_id": str(next_spec["id"]) if next_spec else None,
+                       "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16,
                        "fully_covered_historical_seasons": {k: len(v) for k,v in eligible.items()}})

@@ -58,6 +58,13 @@
 .patternMarketOdds{font-size:13px;white-space:nowrap;text-align:right}
 .patternMarketExtra{padding:7px 0}.patternMarketExtra summary{cursor:pointer;color:var(--green);font-size:12px}
 @media(max-width:520px){.patternMarketRow{grid-template-columns:1fr auto}.patternMarketProof{grid-row:2;grid-column:1/3}.patternMarketOdds{grid-row:1;grid-column:2}}
+
+.patternPublishToolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.patternPublishFixture{display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer}
+.patternPublishFixture input,.patternPublishMarket input{width:16px;height:16px;flex:none;accent-color:#00c98c}
+.patternPublishMarket{cursor:pointer;grid-template-columns:16px minmax(75px,1.2fr) minmax(85px,1.5fr) auto}
+.patternPublishMarket .patternMarketSelection{font-size:11px}
+@media(max-width:520px){.patternPublishMarket{grid-template-columns:16px minmax(70px,1fr) auto}.patternPublishMarket .patternMarketProof{grid-column:2/4;grid-row:2}}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -201,6 +208,7 @@
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
+<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">One market per match · Admin review required</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
 <p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
@@ -282,7 +290,19 @@ function button(text,kind,callback){
 }
 let patternPoll=null;
 const patternPct=v=>v==null?'Not enough records':(100*v).toFixed(1)+'%';
-function renderPatternSeasonReport(report){
+let patternPublishGroups=[];
+let patternPublishJobId=null;
+function updatePatternPublishCount(){
+ const count=patternPublishGroups.filter(x=>x.checkbox.checked).length;
+ const button=$('patternPublishButton');
+ if(button){button.disabled=!count;button.textContent='Publish '+count+' selected to Premium Picks'}
+ const label=$('patternPublishCount');if(label)label.textContent=count+' selected';
+}
+function renderPatternSeasonReport(report, jobId){
+ patternPublishGroups=[];patternPublishJobId=jobId;
+ $('patternRefreshOdds').disabled=!report.next_matchday;
+ window.patternLastReportSeason=report.current_season;
+ window.patternLastReportMatchday=report.next_matchday;
  const area=$('patternTestResults');area.replaceChildren();
  const status=$('patternTestStatus');
  status.textContent='Season '+report.current_season+' · Last MD '+(report.leagues?.[0]?.actual_last_completed_matchday??'—')+
@@ -323,48 +343,47 @@ function renderPatternSeasonReport(report){
    const heading=document.createElement('strong');heading.textContent='Next picks · MD '+(report.next_matchday||'—');pick.append(heading);
    for(const item of league.prediction){
     const fixture=document.createElement('div');fixture.className='patternMarketFixture';
-    const heading=document.createElement('strong');heading.textContent=item.fixture;fixture.append(heading);
+    const choice=document.createElement('label');choice.className='patternPublishFixture';
+    const tick=document.createElement('input');tick.type='checkbox';tick.className='patternPublishTick';
+    const text=document.createElement('strong');text.textContent=item.fixture;
+    choice.append(tick,text);fixture.append(choice);
+    const group='patternPick'+(patternPublishGroups.length+1);
     const marketRows=document.createElement('div');marketRows.className='patternMarketRows';
-    const addMarket=market=>{
-     const row=document.createElement('div');row.className='patternMarketRow';
+    const markets=(Array.isArray(item.markets)?item.markets:[])
+     .filter(m=>m.past_rate>=.50&&m.current_rate>=.50&&(m.past_rate>=.60||m.current_rate>=.60));
+    const preferred=markets.filter(m=>m.primary);
+    const other=markets.filter(m=>!m.primary).sort((a,b)=>
+      Number(b.decimal_odds!=null)-Number(a.decimal_odds!=null)||
+      Math.max(b.past_rate,b.current_rate)-Math.max(a.past_rate,a.current_rate)||
+      (b.decimal_odds||0)-(a.decimal_odds||0));
+    const ordered=[...preferred,...other];
+    const addMarket=(market,parent,index)=>{
+     const row=document.createElement('label');row.className='patternMarketRow patternPublishMarket';
      if(market.primary)row.classList.add('patternMarketPrimary');
+     const radio=document.createElement('input');radio.type='radio';radio.name=group;radio.value=market.market;
+     radio.checked=index===0;
+     radio.addEventListener('change',()=>{tick.checked=true;updatePatternPublishCount()});
      const title=document.createElement('span');title.className='patternMarketSelection';
      title.textContent=market.selection+(market.primary?' · Primary':'');
      const proof=document.createElement('span');proof.className='patternMarketProof';
      proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
      const price=document.createElement('b');price.className='patternMarketOdds';
      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'No quote';
-     price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'No valid live betPawa quote was matched for this market and fixture';
-     row.append(title,proof,price);marketRows.append(row);
+     price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'Live quote unavailable';
+     row.append(radio,title,proof,price);parent.append(row);
     };
-    const markets=(Array.isArray(item.markets)?item.markets:[])
-      .filter(m=>m.past_rate>=0.50&&m.current_rate>=0.50&&
-        (m.past_rate>=0.60||m.current_rate>=0.60));
-    const preferred=markets.filter(m=>m.primary);
-    const other=markets.filter(m=>!m.primary).sort((a,b)=>
-      Number(b.decimal_odds!=null)-Number(a.decimal_odds!=null)||
-      Math.max(b.past_rate,b.current_rate)-Math.max(a.past_rate,a.current_rate)||
-      (b.decimal_odds||0)-(a.decimal_odds||0));
-    const featured=[...preferred,...other].slice(0,3);
-    featured.forEach(addMarket);
-    if(markets.length>featured.length){
+    ordered.slice(0,3).forEach((m,i)=>addMarket(m,marketRows,i));
+    fixture.append(marketRows);
+    if(ordered.length>3){
      const extra=document.createElement('details');extra.className='patternMarketExtra';
-     const label=document.createElement('summary');label.textContent='More qualifying markets ('+(markets.length-featured.length)+')';extra.append(label);
-     const hiddenRows=document.createElement('div');hiddenRows.className='patternMarketRows';
-     const mainRows=marketRows;
-     // Reuse the same row renderer but append hidden items to the disclosure.
-     const hidden=markets.filter(m=>!featured.includes(m));
-     for(const market of hidden){
-      const row=document.createElement('div');row.className='patternMarketRow';
-      const title=document.createElement('span');title.className='patternMarketSelection';title.textContent=market.selection;
-      const proof=document.createElement('span');proof.className='patternMarketProof';
-      proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
-      const price=document.createElement('b');price.className='patternMarketOdds';
-      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'No quote';
-      row.append(title,proof,price);hiddenRows.append(row);
-     }
-     extra.append(hiddenRows);fixture.append(marketRows,extra);
-    }else fixture.append(marketRows);
+     const label=document.createElement('summary');label.textContent='More markets ('+(ordered.length-3)+')';extra.append(label);
+     const rest=document.createElement('div');rest.className='patternMarketRows';
+     ordered.slice(3).forEach((m,i)=>addMarket(m,rest,i+3));
+     extra.append(rest);fixture.append(extra);
+    }
+    if(!ordered.length){tick.disabled=true;const note=document.createElement('p');note.textContent='No qualifying markets';fixture.append(note)}
+    tick.addEventListener('change',updatePatternPublishCount);
+    patternPublishGroups.push({checkbox:tick,fixture,marketGroup:group,item,league:league.league});
     pick.append(fixture);
    }
    card.append(pick);
@@ -418,7 +437,57 @@ function renderPatternSeasonReport(report){
   }
   details.append(inner);card.append(details);area.append(card);
  }
+ updatePatternPublishCount();
 }
+async function publishPatternSelections(){
+ const selected=patternPublishGroups.filter(x=>x.checkbox.checked);
+ if(!selected.length||!patternPublishJobId)return;
+ const choices=selected.map(x=>{
+  const radio=Array.from(x.fixture.querySelectorAll('input[type=radio]')).find(r=>r.checked);
+  return {season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
+          league:x.league,home:x.item.home,away:x.item.away,
+          position:x.item.position,market:radio?.value};
+ });
+ if(choices.some(x=>!x.market)){feedback('Choose one market for each selected fixture.',true);return}
+ if(!confirm('Publish '+choices.length+' selected match(es) to Premium Picks? This makes them visible to eligible subscribers.'))return;
+ const btn=$('patternPublishButton');btn.disabled=true;
+ try{
+  const result=await api('/api/admin/pattern-test/publish',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({job_id:patternPublishJobId,choices})});
+  feedback(result.published+' premium pick(s) published.');
+  for(const x of selected){x.checkbox.checked=false;x.checkbox.disabled=true}
+  updatePatternPublishCount();
+  await loadPremiumAdminPicks();
+ }catch(e){feedback('Publishing failed: '+e.message,true);updatePatternPublishCount();}
+}
+$('patternPublishButton').addEventListener('click',publishPatternSelections);
+$('patternRefreshOdds').addEventListener('click',async()=>{
+ const btn=$('patternRefreshOdds');btn.disabled=true;
+ try{
+  const result=await api('/api/admin/pattern-test/odds/refresh',{method:'POST'});
+  renderPatternSeasonReport(result.report,result.job_id);
+  const status=$('patternTestStatus');
+  status.textContent+=' · Live odds refreshed for '+result.matched_quote_fixtures+' fixtures.';
+  // For troubleshooting full-time O/U mapping, retain source market IDs and
+  // names only, never headers or credentials, in an optional disclosure.
+  let diag=$('patternOddsDiagnostic');
+  if(!diag){
+   diag=document.createElement('details');diag.id='patternOddsDiagnostic';
+   diag.className='patternMarketExtra';
+   $('patternTestResults').after(diag);
+  }
+  diag.replaceChildren();
+  const head=document.createElement('summary');head.textContent='Odds market diagnostics';diag.append(head);
+  const body=document.createElement('pre');body.style.whiteSpace='pre-wrap';
+  body.textContent=(result.market_diagnostics||[]).map(m=>
+   m.market_id+' · '+m.market_title+' · '+(m.recognized_as||'unmatched')+
+   ' · rows: '+m.row_labels.join('/')+' · options: '+m.selection_labels.join('/')).join('\n')||
+   'No matching market metadata returned for this round.';
+  diag.append(body);
+ }catch(error){feedback('Odds refresh failed: '+error.message,true)}
+ finally{btn.disabled=false}
+});
 async function pollPatternTest(){
  try{
   const data=await api('/api/admin/pattern-test/history/status',{cache:'no-store'});
@@ -427,7 +496,7 @@ async function pollPatternTest(){
   }else{
    if(patternPoll){clearInterval(patternPoll);patternPoll=null}
    $('patternTestRun').disabled=false;
-   if(data.status==='complete'&&data.report)renderPatternSeasonReport(data.report);
+   if(data.status==='complete'&&data.report)renderPatternSeasonReport(data.report,data.id);
    else $('patternTestStatus').textContent=data.message||'No research job has run.';
   }
  }catch(error){
