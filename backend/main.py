@@ -1567,18 +1567,16 @@ def api_client_picks_refresh(request: Request):
     account = _require_active_access(request)
     try:
         user_id=account["user_key"]
+        context=feed.prediction_context()
+        graded=grade_user_predictions(user_id,context["completed_rounds_for_grading"])
+        # Separately fetch explicit settled rounds for newly selected Pattern
+        # Test entries; legacy predictor grading and client tests stay intact.
         pending=pending_pattern_combo_rounds(user_id)
-        completed=[]
         if pending:
-            settled=feed.completed_premium_rounds(pending, all_leagues=True)
+            settled=feed.completed_premium_rounds(pending,all_leagues=True)
             completed=[{"season":sid,"matchday":md,"leagues":leagues}
                        for (sid,md),leagues in settled.items()]
-        # The existing predictor history may have its own pending rounds;
-        # preserve normal grading while adding explicit selected-round lookup.
-        if not pending:
-            context=feed.prediction_context()
-            completed.extend(context["completed_rounds_for_grading"])
-        graded=grade_user_predictions(user_id,completed)
+            graded+=grade_user_predictions(user_id,completed)
         return {"graded_now":graded}
     except Exception as exc:
         print("Picks refresh error:", repr(exc))
