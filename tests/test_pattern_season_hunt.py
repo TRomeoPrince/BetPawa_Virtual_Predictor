@@ -8,6 +8,31 @@ def row(season, day, pos, home, away, h, a, league="French"):
 
 
 class PatternSeasonHistoryTests(unittest.TestCase):
+    def test_multiple_leagues_only_in_provider_order(self):
+        fixtures=[
+            row("101",1,1,"AAA","BBB",4,1,league="English"),
+            row("101",1,1,"CCC","DDD",3,1,league="Spanish"),
+            row("101",1,1,"EEE","FFF",3,0,league="Italian"),
+        ]
+        report=season_report(fixtures,"104",league="Italian,English",min_tests=5)
+        self.assertEqual(report["selected_leagues"],["English","Italian"])
+        self.assertEqual([r["league"] for r in report["leagues"]],["English","Italian"])
+        all_report=season_report([], "104", league="all", min_tests=5)
+        self.assertEqual(len(all_report["leagues"]),7)
+
+    def test_multi_league_validation_and_normalization(self):
+        from backend.pattern_season_hunt import selected_leagues,canonical_league_selection
+        self.assertEqual(selected_leagues("Portuguese,English,English"),
+                         ("English","Portuguese"))
+        self.assertEqual(canonical_league_selection("Portuguese,English,English"),
+                         "English,Portuguese")
+        self.assertEqual(canonical_league_selection("English,Spanish,Italian,German,French,Dutch,Portuguese"),
+                         "all")
+        for invalid in ("",",","English,","English,Unknown","all,English","English,,Spanish"):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    selected_leagues(invalid)
+
     def test_season_history_and_current_are_separate(self):
         fixtures=[]
         for season in ("101", "102", "103", "104"):
