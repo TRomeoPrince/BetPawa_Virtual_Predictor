@@ -340,7 +340,7 @@ function updatePatternPublishCount(){
   group.checkbox.indeterminate=checked>0&&checked<group.marketChoices.length;
  }
  const button=$('patternPublishButton');
- if(button){button.disabled=!count;button.textContent='Publish '+count+' markets to Premium Picks'}
+ if(button){button.disabled=!count;button.textContent='Publish '+count+' market'+(count===1?'':'s')+' to Premium Picks'}
  const combo=$('patternComboButton');
  if(combo){combo.disabled=!count;combo.textContent='Add '+count+' markets to My Combo'}
  const label=$('patternPublishCount');if(label)label.textContent=count+' selected';
@@ -504,6 +504,7 @@ async function publishPatternSelections(){
  if(choices.some(x=>!x.market)){feedback('Select at least one market.',true);return}
  // Publishing is the explicit admin action. Server retains atomic validation.
  const btn=$('patternPublishButton');btn.disabled=true;
+ btn.classList.add('bpv-refreshing');btn.setAttribute('aria-busy','true');
  try{
   const result=await api('/api/admin/pattern-test/publish',{method:'POST',
    headers:{'Content-Type':'application/json'},
@@ -512,7 +513,12 @@ async function publishPatternSelections(){
   for(const x of selected){x.checkbox.checked=false;x.checkbox.disabled=true}
   updatePatternPublishCount();
   await loadPremiumAdminPicks();
- }catch(e){feedback('Publishing failed: '+e.message,true);updatePatternPublishCount();}
+ }catch(e){feedback('Publishing failed: '+e.message,true)}
+ finally{
+  btn.classList.remove('bpv-refreshing');
+  btn.removeAttribute('aria-busy');
+  updatePatternPublishCount();
+ }
 }
 $('patternPublishButton').addEventListener('click',publishPatternSelections);
 $('patternComboButton').addEventListener('click',async()=>{
