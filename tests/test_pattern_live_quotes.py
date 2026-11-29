@@ -100,7 +100,8 @@ class OddsExtractorTests(unittest.TestCase):
         self.assertNotIn("under35", choices)
         self.assertNotIn("under25", choices)
         self.assertNotIn("btts_no", choices)
-        self.assertNotIn("over35", choices)
+        self.assertIn("over35", choices)
+        self.assertEqual(choices["over35"]["quote_status"],"unavailable")
 
 
 if __name__ == "__main__":
