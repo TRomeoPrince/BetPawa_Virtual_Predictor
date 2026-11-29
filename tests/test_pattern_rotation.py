@@ -1,6 +1,6 @@
 import unittest
 
-from backend.pattern_rotation import _events, analyze
+from backend.pattern_rotation import _events, _candidate_results, _grouped_targets, hunt_summary, analyze
 
 
 def row(day, position, home, away, h, a, season="139214", league="French"):
@@ -51,6 +51,36 @@ class RotationResearchTests(unittest.TestCase):
     def test_validate_limits(self):
         with self.assertRaises(ValueError):
             analyze([], window=0)
+
+    def test_both_means_both_teams_hit_market(self):
+        rows = [row(1, 1, "AAA", "BBB", 5, 1),
+                row(1, 2, "CCC", "DDD", 1, 0),
+                row(2, 1, "AAA", "CCC", 3, 1),
+                row(2, 2, "BBB", "DDD", 0, 1)]
+        groups = [g for g in _grouped_targets(rows) if g["day"] == 1]
+        self.assertEqual(_candidate_results(groups, "winner", "over25"), [True])
+        self.assertEqual(_candidate_results(groups, "loser", "over25"), [False])
+        self.assertEqual(_candidate_results(groups, "both", "over25"), [False])
+
+    def test_no_unearned_recommendation_for_small_archive(self):
+        rows = [row(1, 1, "AAA", "BBB", 5, 1),
+                row(2, 1, "AAA", "CCC", 3, 1)]
+        report = hunt_summary(rows, league="French")
+        self.assertEqual(len(report["leagues"]), 1)
+        self.assertEqual(report["leagues"][0]["status"], "none")
+        self.assertEqual(report["leagues"][0]["tested_variations"], 24)
+
+    def test_all_leagues_or_individual_league(self):
+        rows = [row(1, 1, "AAA", "BBB", 5, 1),
+                row(2, 1, "AAA", "CCC", 3, 1)]
+        entire = hunt_summary(rows)
+        self.assertEqual(len(entire["leagues"]), 7)
+        italian = hunt_summary(rows, league="Italian")
+        self.assertEqual([x["league"] for x in italian["leagues"]], ["Italian"])
+
+    def test_reject_unknown_league(self):
+        with self.assertRaises(ValueError):
+            hunt_summary([], league="Atlantis")
 
 
 if __name__ == "__main__":
