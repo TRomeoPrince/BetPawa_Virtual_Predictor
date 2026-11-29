@@ -335,8 +335,8 @@ def save_pattern_combo(user_id: str, report: dict, choices: list[dict]) -> int:
                 INSERT INTO user_predictions
                 (user_id,season,matchday,target_round_id,prediction_key,
                  league,target_position,target_home,target_away,expected,
-                 outcome,selected,selected_at,created_at)
-                VALUES(?,?,?,?,?,?,?,?,?,?,'PENDING',1,?,?)
+                 alignment,outcome,selected,selected_at,created_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,'PATTERN_TEST','PENDING',1,?,?)
                 ON CONFLICT(user_id,season,matchday,prediction_key)
                 DO UPDATE SET selected=1,
                   selected_at=COALESCE(user_predictions.selected_at,excluded.selected_at)
@@ -359,6 +359,7 @@ def pending_pattern_combo_rounds(user_id: str) -> list[tuple[str, int]]:
         return [(str(r["season"]),int(r["matchday"])) for r in con.execute("""
             SELECT DISTINCT season,matchday FROM user_predictions
             WHERE user_id=? AND selected=1 AND outcome='PENDING'
+              AND alignment='PATTERN_TEST'
             ORDER BY id DESC LIMIT 20
         """,(user_id,)).fetchall()]
     finally: con.close()
