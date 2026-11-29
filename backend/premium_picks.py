@@ -119,6 +119,12 @@ def _connect():
         con.execute("ALTER TABLE premium_pick_entries ADD COLUMN league TEXT NOT NULL DEFAULT ''")
     if "target_position" not in columns:
         con.execute("ALTER TABLE premium_pick_entries ADD COLUMN target_position INTEGER")
+    for name, definition in (
+        ("result_status", "TEXT"), ("ft_score", "TEXT"),
+        ("result_summary", "TEXT"), ("graded_at", "TEXT"),
+    ):
+        if name not in columns:
+            con.execute(f"ALTER TABLE premium_pick_entries ADD COLUMN {name} {definition}")
     if not con.execute("SELECT 1 FROM premium_pick_metadata WHERE key='seed_v1'").fetchone():
         stamp=datetime.now(timezone.utc).isoformat()
         for season, md, fixture, selection, alarm, opened, closed, kind in PICKS:
@@ -145,6 +151,8 @@ def _dict(row):
         "window_close_eat":row["window_close_eat"],"enabled":bool(row["enabled"]),
         "edited_after_open":bool(row["edited_after_open"]),
         "revised_from":row["revised_from"],"updated_at":row["updated_at"],
+        "ft_score":row["ft_score"],"result_summary":row["result_summary"],
+        "result_status":row["result_status"],"graded_at":row["graded_at"],
     }
 
 
@@ -282,11 +290,13 @@ def snapshot(now: datetime | None = None) -> dict:
     output=[]
     for item in list_entries():
         close_at=_datetime(item["window_close_eat"],item["date_eat"])
-        if current>=close_at+timedelta(days=1):
+        if current>=close_at+timedelta(days=30):
             continue
         alarm_at=_datetime(item["alarm_eat"],item["date_eat"])
         open_at=_datetime(item["window_open_eat"],item["date_eat"])
-        if current>=close_at:
+        if item.get("result_status"):
+            item["status"]=item["result_status"]
+        elif current>=close_at:
             item["status"]="closed"
         elif current>=open_at:
             item["status"]="window"
@@ -354,9 +364,19 @@ def _grade(item: dict, league_fixtures: list[dict]) -> dict | None:
         if _team_matches(home_code, x.get("home", ""))
         and _team_matches(away_code, x.get("away", ""))
     ]
-    if len(matches) != 1:
+    if len(matches) == 1:
+        match=matches[0]
+    elif not matches and item.get("target_position") and item.get("league"):
+        # Position is pinned to the same verified source round AND league by
+        # Pattern Test; useful where provider uses a full name rather than
+        # the abbreviated team codes in the published pick.
+        by_position=[x for x in league_fixtures if
+                     int(x.get("position") or 0)==int(item["target_position"])]
+        if len(by_position)!=1:
+            return None
+        match=by_position[0]
+    else:
         return None
-    match = matches[0]
     h, a = match.get("ft_home"), match.get("ft_away")
     if not isinstance(h, int) or not isinstance(a, int) or min(h, a) < 0:
         return None
@@ -402,7 +422,7 @@ def attach_results(snapshot_payload: dict, feed, now: datetime | None = None) ->
     rows = snapshot_payload.get("items") or []
     eligible = [
         row for row in rows
-        if row.get("status") == "closed"
+        if row.get("status") == "closed" and not row.get("result_status")
         and current >= _datetime(row["window_close_eat"],row["date_eat"]) + timedelta(minutes=1)
     ]
     with _LOCK:
@@ -417,21 +437,49 @@ def attach_results(snapshot_payload: dict, feed, now: datetime | None = None) ->
             for key in due:
                 _ATTEMPTS[key] = current.timestamp()
             try:
-                completed = feed.completed_premium_rounds(due)
+                completed = feed.completed_premium_rounds(due, all_leagues=True)
             except Exception:
                 completed = {}
             for row in eligible:
                 key = (row["season"], int(row["matchday"]))
                 cache_key = (row["date_eat"],) + key + (row["fixture"], row["selection"])
                 if cache_key not in _RESULTS and key in completed:
-                    grade = _grade(row, completed[key])
+                    fixture_source=completed[key]
+                    if isinstance(fixture_source, dict):
+                        if row.get("league"):
+                            candidates=fixture_source.get(row["league"]) or []
+                        else:
+                            # Pre-upgrade historical rows have no league; grade
+                            # only if exactly one league resolves the fixture.
+                            candidate_matches=[]
+                            for league_rows in fixture_source.values():
+                                grade=_grade(row,league_rows)
+                                if grade: candidate_matches.append(grade)
+                            grade=candidate_matches[0] if len(candidate_matches)==1 else None
+                            candidates=[]
+                    else:
+                        candidates=fixture_source  # legacy English-only mocked feeds
+                    if row.get("league") or not isinstance(fixture_source,dict):
+                        grade=_grade(row,candidates)
                     if grade:
-                        _RESULTS[cache_key] = grade
+                        _RESULTS[cache_key]=grade
+                        con=_connect()
+                        try:
+                            con.execute("""
+                                UPDATE premium_pick_entries
+                                SET result_status=?,ft_score=?,result_summary=?,graded_at=?
+                                WHERE id=? AND result_status IS NULL
+                            """,(grade["status"],grade.get("ft_score"),
+                                 grade.get("result_summary"),
+                                 datetime.now(timezone.utc).isoformat(),row["id"]))
+                            con.commit()
+                        finally:
+                            con.close()
         for row in eligible:
             grade = _RESULTS.get((row["date_eat"],row["season"], int(row["matchday"]), row["fixture"],row["selection"]))
             if grade:
                 row.update(grade)
-            else:
+            elif not row.get("result_status"):
                 row["status"] = "awaiting"
                 row["result_summary"] = "Awaiting official FT score"
     return snapshot_payload
