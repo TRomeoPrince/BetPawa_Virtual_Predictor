@@ -3,7 +3,7 @@
 <head>
 <script src="/bpv-themes.js"></script>
 <script src="/bpv-round-times.js"></script>
-<script defer src="/bpv-stadium-dashboard.js?v=sidebar-1x2-20261121"></script>
+<script defer src="/bpv-stadium-dashboard.js?v=account-menu-20261129"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f9f1">
@@ -75,14 +75,14 @@
 .premiumViewTab.active{background:var(--green,#07845d);color:#fff;border-color:var(--green,#07845d)}
 .premiumViewTab:focus-visible{outline:3px solid #09bd87;outline-offset:2px}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css">
+<link rel="stylesheet" href="/bpv-themes.css?v=account-menu-20261129">
 </head>
 <body>
-<header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a><button class="btn" id="logout" type="button">Sign out</button></div></div></header>
+<header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a></div></div></header>
 <main class="wrap main">
 <div class="eyebrow">Client workspace</div><h1 class="title">Your prediction dashboard</h1><div id="welcome" class="muted">Loading your account…</div>
 <div id="preview" class="preview" hidden>Admin preview — you are viewing the same workspace clients use. Your admin account has full access.</div>
-<section class="statusCard" aria-label="Subscription status"><div><div class="eyebrow" style="color:#c6eacb">Your access</div><h2 id="planTitle">Checking subscription…</h2><p id="subText" class="muted"></p></div><span id="subPill" class="pill inactive">CHECKING</span></section>
+<section class="statusCard membershipCard" aria-label="Subscription status"><div><div class="eyebrow" style="color:#c6eacb">Your access</div><h2 id="planTitle">Checking subscription…</h2><p id="subText" class="muted"></p></div><div class="membershipActions"><span id="subPill" class="pill inactive">CHECKING</span><a class="membershipManage" href="#subscriptionPlans">Manage subscription →</a></div></section>
 
 <section id="premiumPicksSection" class="premiumSection" aria-label="VIP Top Recommended Premium Picks" hidden>
  <div class="premiumHeader"><div>
@@ -147,7 +147,7 @@
 <a class="market" href="/client/btts"><span class="symbol" aria-hidden="true">⇄</span><h3>BTTS</h3><p>Both Teams To Score patterns.</p><span class="open">Explore BTTS →</span></a>
 <a class="market" href="/client/1x2"><span class="symbol" aria-hidden="true">✓</span><h3>1X2</h3><p>Full-time results (1 / X / 2) and Double Chance (1X / X2 / 12) when qualified.</p><span class="open">Explore 1X2 →</span></a>
 </div></section>
-<section class="section panel"><div class="sectionHead"><div><h2>Subscription plans</h2><p>Choose an access period. Requests are reviewed by the administrator; this site does not charge you automatically.</p></div></div><div id="plans" class="plans"><div class="muted">Loading plans…</div></div><div id="requestMessage" class="feedback" role="status" aria-live="polite"></div><div id="requestHistory" class="requestList"></div></section>
+<section class="section panel" id="subscriptionPlans"><div class="sectionHead"><div><h2>Subscription plans</h2><p>Choose an access period. Requests are reviewed by the administrator; this site does not charge you automatically.</p></div></div><div id="plans" class="plans"><div class="muted">Loading plans…</div></div><div id="requestMessage" class="feedback" role="status" aria-live="polite"></div><div id="requestHistory" class="requestList"></div></section>
 <section class="section panel" id="referrals">
 <div class="sectionHead"><div><h2>Predictor Coins wallet</h2><p>Earn 20% referral commission during a member's first 30 days after their first verified VIP payment, then 15% on later verified purchases. Rewards display as Predictor Coins at a fixed <strong>100 PC = UGX 1</strong>; the UGX equivalent is always shown. Verified pattern-contributor rewards are planned separately.</p></div></div>
 <div class="walletGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0">
@@ -185,7 +185,7 @@
 <div class="sectionHead"><h3>Wallet activity</h3></div>
 <div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status / note</th></tr></thead><tbody id="walletActivity"></tbody></table></div>
 </section>
-<section class="section panel"><div class="sectionHead"><div><h2>Account security</h2><p>Change your temporary password before using your account regularly.</p></div></div><div id="passNotice" class="notice"></div><form id="passwordForm" class="securityForm"><div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required></div><div class="field"><label for="newPassword">New password (8+ characters)</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><button class="btn primary" type="submit">Update password</button></form><div id="passwordMessage" class="feedback" role="status" aria-live="polite"></div></section>
+<section class="section panel" id="accountSecurity"><div class="sectionHead"><div><h2>Account security</h2><p>Change your temporary password before using your account regularly.</p></div></div><div id="passNotice" class="notice"></div><form id="passwordForm" class="securityForm"><div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required></div><div class="field"><label for="newPassword">New password (8+ characters)</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><button class="btn primary" type="submit">Update password</button></form><div id="passwordMessage" class="feedback" role="status" aria-live="polite"></div></section>
 </main>
 <footer><div class="wrap">Independent virtual-football research tool, not affiliated with betPawa. Historical patterns are not guarantees.<div class="responsibleFooter" aria-label="Responsible betting and age warning"><strong>You have to be 25 years and above to bet.</strong><span>Betting is addictive and can be psychologically harmful.</span></div></div></footer>
 <script>
@@ -683,7 +683,6 @@ $('passwordForm').addEventListener('submit',async event=>{
     location.assign('/login?password=updated');
   }catch(error){showFeedback('passwordMessage',error.message,true)}
 });
-$('logout').addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST'})}finally{location.assign('/login')}});
 $('premiumLatestTab').addEventListener('click',()=>selectPremiumView('latest'));
 $('premiumPastTab').addEventListener('click',()=>selectPremiumView('past'));
 $('refreshPremiumPicks').addEventListener('click',()=>BPVFeedback.run($('refreshPremiumPicks'),loadPremiumPicks));

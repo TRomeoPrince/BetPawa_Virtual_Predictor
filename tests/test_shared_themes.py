@@ -23,17 +23,20 @@ class SharedThemesTests(unittest.TestCase):
             with self.subTest(page=name):
                 text = (FRONTEND / (name + ".html")).read_text(encoding="utf-8")
                 self.assertEqual(text.count('<script src="/bpv-themes.js"></script>'), 1)
-                self.assertEqual(text.count('<link rel="stylesheet" href="/bpv-themes.css">'), 1)
+                links = [line for line in text.splitlines() if '<link rel="stylesheet" href="/bpv-themes.css' in line]
+                self.assertEqual(len(links), 1)
+                stylesheet = '<link rel="stylesheet" href="/bpv-themes.css'
+
                 self.assertLess(
                     text.index('<script src="/bpv-themes.js"></script>'),
                     text.index("<style>"),
                 )
                 self.assertLess(
                     text.rfind("</style>"),
-                    text.index('<link rel="stylesheet" href="/bpv-themes.css">'),
+                    text.index(stylesheet),
                 )
                 self.assertLess(
-                    text.index('<link rel="stylesheet" href="/bpv-themes.css">'),
+                    text.index(stylesheet),
                     text.index("</head>"),
                 )
 

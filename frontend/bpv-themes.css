@@ -2561,3 +2561,100 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
   font-synthesis:none;
   letter-spacing:-.025em;
 }
+
+
+/* User account disclosure and membership shortcut — shared by every theme. */
+:root[data-bpv-theme] .bpv-account-menu {
+  margin-top:auto;
+  min-width:0;
+  border:1px solid var(--bpv-border);
+  border-radius:12px;
+  background:var(--bpv-surface);
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme] .bpv-account-trigger {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  padding:10px 12px;
+  cursor:pointer;
+  list-style:none;
+  border-radius:11px;
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme] .bpv-account-trigger::-webkit-details-marker{display:none}
+:root[data-bpv-theme] .bpv-account-trigger::marker{content:""}
+:root[data-bpv-theme] .bpv-account-trigger:hover,
+:root[data-bpv-theme] .bpv-account-menu[open] .bpv-account-trigger {
+  background:var(--bpv-raised);
+}
+:root[data-bpv-theme] .bpv-account-trigger .bpv-side-icon {
+  flex:none;width:20px;height:20px;stroke:var(--bpv-link);fill:none;
+}
+:root[data-bpv-theme] .bpv-account-copy {
+  display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;
+}
+:root[data-bpv-theme] .bpv-account-name {
+  font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+:root[data-bpv-theme] .bpv-account-meta {
+  font-size:11px;color:var(--bpv-muted);font-weight:450;
+}
+:root[data-bpv-theme] .bpv-account-chevron {
+  font-size:17px;color:var(--bpv-muted);transition:transform .18s ease;
+}
+:root[data-bpv-theme] .bpv-account-menu[open] .bpv-account-chevron{transform:rotate(180deg)}
+:root[data-bpv-theme] .bpv-account-links {
+  display:grid;gap:3px;padding:7px;border-top:1px solid var(--bpv-border);
+}
+:root[data-bpv-theme] .bpv-account-link {
+  display:flex;align-items:center;width:100%;min-height:44px;
+  padding:10px 12px;border:0;border-radius:8px;
+  background:transparent;color:var(--bpv-text);
+  font:600 13px/1.4 var(--bpv-font-sans,Inter,system-ui,sans-serif);
+  text-decoration:none;text-align:left;cursor:pointer;
+}
+:root[data-bpv-theme] .bpv-account-link:hover {
+  background:var(--bpv-raised);color:var(--bpv-link);
+}
+:root[data-bpv-theme] .bpv-account-logout {
+  border-top:1px solid var(--bpv-border);
+  border-radius:0 0 8px 8px;
+  color:var(--bpv-danger);
+}
+:root[data-bpv-theme] .bpv-account-menu .bpv-side-notice {
+  display:block;color:var(--bpv-danger);font-size:12px;
+  line-height:1.4;padding:0 8px;overflow-wrap:anywhere;
+}
+:root[data-bpv-theme] .bpv-account-menu .bpv-side-notice:empty{display:none}
+:root[data-bpv-theme] .bpv-account-menu + .bpv-sidebar-footer{margin-top:0}
+:root[data-bpv-theme] .bpv-account-trigger:focus-visible,
+:root[data-bpv-theme] .bpv-account-link:focus-visible,
+:root[data-bpv-theme] .membershipManage:focus-visible {
+  outline:2px solid var(--bpv-primary);outline-offset:2px;
+}
+:root[data-bpv-theme] .membershipActions {
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;
+}
+:root[data-bpv-theme] .membershipManage {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;padding:10px 14px;border-radius:10px;
+  border:1px solid currentColor;color:inherit;
+  font-size:13px;font-weight:700;text-decoration:none;
+}
+:root[data-bpv-theme] .membershipManage:hover {
+  background:color-mix(in srgb,currentColor 12%,transparent);
+}
+:root[data-bpv-theme] :is(#subscriptionPlans,#accountSecurity){scroll-margin-top:20px}
+@media(min-width:761px){
+ :root[data-bpv-theme] .stadium-shell.bpv-collapsed .bpv-account-menu{width:100%}
+ :root[data-bpv-theme] .stadium-shell.bpv-collapsed .bpv-account-trigger{
+   justify-content:center;padding:10px 7px;
+ }
+ :root[data-bpv-theme] .stadium-shell.bpv-collapsed .bpv-account-copy,
+ :root[data-bpv-theme] .stadium-shell.bpv-collapsed .bpv-account-chevron{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-bpv-theme] .bpv-account-chevron{transition:none}
+}

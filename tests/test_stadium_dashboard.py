@@ -16,7 +16,7 @@ class StadiumDashboardTests(unittest.TestCase):
     def test_only_client_pages_load_dashboard_shell(self):
         for page in ("client", "picks", "market"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
-            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v=sidebar-1x2-20261121"></script>'), 1)
+            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v=account-menu-20261129"></script>'), 1)
         for page in ("index", "signup", "login", "admin"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
             self.assertNotIn('src="/bpv-stadium-dashboard.js"', html)
@@ -124,14 +124,15 @@ class StadiumDashboardTests(unittest.TestCase):
         self.assertIn('svg.setAttribute("stroke-width","1.85")', script)
         self.assertIn('svg.setAttribute("aria-hidden","true")', script)
         for key in ("dashboard", "picks", "overs", "unders", "btts",
-                    "wins", "proof", "vip", "admin", "logout"):
+                    "wins", "proof", "vip", "admin", "account", "logout"):
             self.assertIn(key + ':[', script)
         # Labels stay in the DOM for accessibility while desktop icon-rail
         # mode may visually collapse them.
         self.assertIn('anchor.append(glyph,el("span","bpv-side-label",label))', script)
         self.assertIn('anchor.title=label', script)
         self.assertIn('navIcon("admin")', script)
-        self.assertIn('navIcon("logout")', script)
+        self.assertIn('navIcon("account")', script)
+        self.assertIn('el("details","bpv-account-menu")', script)
         self.assertIn("BPV Sidebar Refresh", css)
         self.assertIn('font:560 15.5px/1.4 Inter', css)
         self.assertIn('font-weight:650', css)
