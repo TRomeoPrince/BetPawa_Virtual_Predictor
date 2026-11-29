@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;min-width:730px}th,td{padding:9px;text
 <header><div><h1>Pattern Rotation Lab</h1><div class="sub">Private historical research · no automatic VIP picks</div></div><a href="/admin">Back to admin</a></header>
 <section class="panel">
 <h2>Load match history</h2>
-<p class="sub">Upload a CSV containing season, league, matchday, position, home, away, ft_home and ft_away. Results must be completed fixtures only. No data is stored by this research endpoint.</p>
+<p class="sub">Upload a CSV containing season, league, matchday, position, home, away, ft_home and ft_away. Results must be completed fixtures only. No data is stored by this research endpoint. Alternatively, inspect completed rounds already in the BPV cache.</p>
 <input id="csv" type="file" accept=".csv,text/csv">
 <div class="controls" style="margin-top:16px">
 <label>Highest-score definition<select id="trigger"><option value="total">Combined match goals</option><option value="winner">Winner's goals</option></select></label>
@@ -25,7 +25,7 @@ table{border-collapse:collapse;width:100%;min-width:730px}th,td{padding:9px;text
 <label>Minimum results per rule<input id="samples" type="number" value="30" min="5" max="10000"></label>
 <label>Rotation lookback (matchdays)<input id="window" type="number" value="8" min="2" max="34"></label>
 <label>Min prior samples<input id="minimum" type="number" value="12" min="2" max="100"></label>
-</div><p><button id="analyze" type="button">Run inversions and walk-forward test</button></p>
+</div><p><button id="analyze" type="button">Analyze uploaded CSV</button> <button id="cached" type="button">Analyze collected settled rounds</button></p>
 <div id="status" role="status"></div></section>
 <section class="panel"><h2>Inverted rules by league</h2><p class="sub">Winner, loser and both teams × Over/Under, BTTS and 1X2 variants. Uplift measures difference from the event-fixture baseline, not a proven bookmaker edge.</p>
 <div class="tablewrap"><table><thead><tr><th>League</th><th>Target team</th><th>Market</th><th>Wins / n</th><th>Hit rate</th><th>Event baseline</th><th>Difference</th></tr></thead><tbody id="rules"></tbody></table></div></section>
@@ -54,20 +54,29 @@ function parseCSV(text){
  for(const field of required)if(!headers.includes(field))throw Error('Missing CSV column '+field);
  return rows.map((cells,i)=>{const obj={};headers.forEach((h,j)=>obj[h]=(cells[j]||'').trim());return obj});
 }
-el('analyze').addEventListener('click',async()=>{
- const button=el('analyze');button.disabled=true;el('status').textContent='Reading fixtures and running tests…';
+async function renderAnalysis(useCache){
+ const button=useCache?el('cached'):el('analyze');button.disabled=true;el('status').textContent='Reading fixtures and running tests…';
  try{
-  const file=el('csv').files[0];if(!file)throw Error('Choose a historical CSV first.');
-  const fixtures=parseCSV(await file.text());
-  const response=await fetch('/api/admin/rotation-lab/analyze',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({fixtures,trigger:el('trigger').value,ties:el('ties').value,min_samples:Number(el('samples').value),window:Number(el('window').value),minimum:Number(el('minimum').value)})});
+  const inputs={trigger:el('trigger').value,ties:el('ties').value,min_samples:Number(el('samples').value),window:Number(el('window').value),minimum:Number(el('minimum').value)};
+  let response;
+  if(useCache){
+   const query=new URLSearchParams(inputs);
+   response=await fetch('/api/admin/rotation-lab/cached?'+query,{credentials:'same-origin',cache:'no-store'});
+  }else{
+   const file=el('csv').files[0];if(!file)throw Error('Choose a historical CSV first.');
+   const fixtures=parseCSV(await file.text());
+   response=await fetch('/api/admin/rotation-lab/analyze',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...inputs,fixtures})});
+  }
   const data=await response.json();if(!response.ok)throw Error(data.detail||'Analysis failed');
   el('rules').replaceChildren();el('rotation').replaceChildren();
   const pct=v=>(100*v).toFixed(1)+'%';
   for(const r of data.rules)addCells(el('rules'),[r.league,r.role,r.market,r.wins+' / '+r.n,pct(r.hit_rate),pct(r.baseline),(r.uplift_pp>0?'+':'')+r.uplift_pp+' pp']);
   for(const r of data.rotation.summaries)addCells(el('rotation'),[r.league,r.wins,r.n,pct(r.hit_rate)]);
-  el('status').textContent=data.fixture_count+' fixtures · '+data.event_count+' next-round targets · '+data.rules.length+' rules with enough samples · '+data.rotation.total_predictions+' simulated rolling selections.';
+  el('status').textContent=(useCache?'BPV cache: ':'Uploaded archive: ')+data.fixture_count+' fixtures · '+data.event_count+' next-round targets · '+data.rules.length+' rules with enough samples · '+data.rotation.total_predictions+' simulated rolling selections.';
  }catch(error){el('status').textContent='Error: '+error.message}
  finally{button.disabled=false}
-});
+}
+el('analyze').addEventListener('click',()=>renderAnalysis(false));
+el('cached').addEventListener('click',()=>renderAnalysis(true));
 </script></body></html>
