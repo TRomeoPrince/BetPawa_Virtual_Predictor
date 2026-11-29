@@ -79,6 +79,27 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("makeCell(item.league||'Unspecified')",client)
         self.assertIn("td.colSpan=10",client)
 
+    def test_theme_dialogs_and_direct_premium_publish(self):
+        admin=(FRONTEND / "admin.html").read_text(encoding="utf-8")
+        themes=(FRONTEND / "bpv-themes.js").read_text(encoding="utf-8")
+        styles=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertIn("window.BPVDialogs=Object.freeze",themes)
+        self.assertIn('dialog.showModal()',themes)
+        self.assertIn('dialog.addEventListener("cancel"',themes)
+        self.assertIn('field.required=true',themes)
+        self.assertIn(".bpv-dialog::backdrop",styles)
+        self.assertIn("@media(prefers-reduced-motion:reduce)",styles)
+        publish=admin.split("async function publishPatternSelections(){",1)[1].split(
+            "$('patternPublishButton').addEventListener",1)[0]
+        self.assertNotIn("BPVDialogs.confirm",publish)
+        self.assertIn("'/api/admin/pattern-test/publish'",publish)
+        self.assertIn("BPVDialogs.confirm",admin)
+        self.assertIn("BPVDialogs.prompt",admin)
+        self.assertIn("BPVDialogs.alert",admin)
+        for page in ("admin.html","client.html","market.html","picks.html"):
+            source=(FRONTEND / page).read_text(encoding="utf-8")
+            self.assertNotRegex(source,r"(?<!BPVDialogs[.])\\b(?:confirm|prompt|alert)\\s*\\(")
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(
