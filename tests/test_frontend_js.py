@@ -39,6 +39,18 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("displayPremiumPicks(data.items||[])",source)
         self.assertNotIn('id="premiumHistoryToggle"',source)
 
+    def test_dashboard_structure_does_not_depend_on_theme(self):
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        js=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        self.assertIn('Shared BPV workspace layout',css)
+        self.assertIn(':root[data-bpv-theme] .stadium-shell .stadium-rail{',css)
+        self.assertIn(':root[data-bpv-theme] .stadium-shell .stadium-overview{',css)
+        self.assertIn(':root[data-bpv-theme]:not([data-bpv-theme="stadium"])',css)
+        self.assertIn('Every theme uses the SAME navigation',js)
+        self.assertIn('loadSaved();',js)
+        self.assertIn('loadRecommended();',js)
+        self.assertIn('loadJournal();',js)
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(
