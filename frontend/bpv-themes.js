@@ -178,6 +178,81 @@
     button.classList.add("bpv-clicked");
     setTimeout(function(){button.classList.remove("bpv-clicked")},150);
   },true);
+  // Shared, theme-aware native <dialog> experience. Keep an explicit second
+  // step for money movements, irreversible deletes, and public moderation.
+  // No automatic acceptance on Escape/backdrop; these resolve as cancelled.
+  var bpvDialogQueue=Promise.resolve();
+  function bpvAsk(message,options){
+    options=options||{};
+    var task=function(){return new Promise(function(resolve){
+      var dialog=document.createElement("dialog");
+      dialog.className="bpv-dialog";
+      dialog.setAttribute("aria-label",options.title||"Confirm action");
+      var form=document.createElement("form");
+      form.method="dialog";
+      form.className="bpv-dialog-content";
+      var symbol=document.createElement("span");
+      symbol.className="bpv-dialog-icon"+(options.danger?" is-danger":"");
+      symbol.textContent=options.danger?"!":options.input?"✎":"✓";
+      symbol.setAttribute("aria-hidden","true");
+      var heading=document.createElement("h2");
+      heading.textContent=options.title||(options.input?"Enter details":options.danger?"Please confirm":"Confirm action");
+      var details=document.createElement("p");
+      details.className="bpv-dialog-message";
+      details.textContent=String(message);
+      var controls=document.createElement("div");
+      controls.className="bpv-dialog-actions";
+      var cancel=document.createElement("button");
+      cancel.type="button";cancel.className="bpv-dialog-cancel";cancel.textContent="Cancel";
+      var okay=document.createElement("button");
+      okay.type="submit";okay.className="bpv-dialog-okay";
+      if(options.danger)okay.classList.add("is-danger");
+      okay.textContent=options.okLabel||(options.input?"Continue":options.notice?"Got it":"Confirm");
+      var field=null;
+      form.append(symbol,heading,details);
+      if(options.input){
+        field=options.multiline?document.createElement("textarea"):document.createElement("input");
+        field.className="bpv-dialog-field";
+        if(!options.multiline)field.type="text";
+        field.value=String(options.defaultValue||"");
+        field.placeholder=options.placeholder||"Enter details";
+        field.autocomplete="off";
+        if(options.required)field.required=true;
+        form.append(field);
+      }
+      if(!options.notice)controls.append(cancel);
+      controls.append(okay);form.append(controls);dialog.append(form);
+      document.body.append(dialog);
+      var done=false;
+      function finish(value){
+        if(done)return;
+        done=true;
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      }
+      cancel.addEventListener("click",function(){finish(null)});
+      dialog.addEventListener("cancel",function(event){event.preventDefault();finish(null)});
+      dialog.addEventListener("click",function(event){if(event.target===dialog&&!options.notice)finish(null)});
+      form.addEventListener("submit",function(event){
+        event.preventDefault();
+        if(field&&options.required&&!field.value.trim()){field.focus();return}
+        finish(options.input?field.value:true);
+      });
+      try{dialog.showModal();(field||okay).focus()}
+      catch(error){dialog.remove();resolve(null)}
+    })};
+    var answer=bpvDialogQueue.then(task,task);
+    bpvDialogQueue=answer.then(function(){},function(){});
+    return answer;
+  }
+  window.BPVDialogs=Object.freeze({
+    confirm:function(message,options){return bpvAsk(message,options).then(function(v){return v===true})},
+    prompt:function(message,defaultValue,options){
+      return bpvAsk(message,Object.assign({input:true,defaultValue:defaultValue||""},options||{}))
+    },
+    alert:function(message,options){return bpvAsk(message,Object.assign({notice:true},options||{}))}
+  });
   window.BPVThemes = Object.freeze({
     getChoice:function(){return selected;},
     getActive:function(){return current;},
