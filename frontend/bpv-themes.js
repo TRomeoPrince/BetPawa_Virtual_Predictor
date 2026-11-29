@@ -253,6 +253,154 @@
     },
     alert:function(message,options){return bpvAsk(message,Object.assign({notice:true},options||{}))}
   });
+  // One interaction layer for every page and every theme. It never changes
+  // account privileges, market results, backend data or financial actions.
+  var uiRoot=null, uiToast=null, toastTimer=null, navigationBar=null;
+  var uiOnline=true;
+  function ensureUI(){
+    if(!document.body)return false;
+    if(uiRoot)return true;
+    uiRoot=document.createElement("div");
+    uiRoot.id="bpv-ui-root";
+    uiRoot.setAttribute("aria-label","BPV interaction messages");
+    uiToast=document.createElement("div");
+    uiToast.id="bpv-live-toast";
+    uiToast.className="bpv-toast";
+    uiToast.hidden=true;
+    uiToast.setAttribute("role","status");
+    uiToast.setAttribute("aria-live","polite");
+    var content=document.createElement("span");
+    content.className="bpv-toast-text";
+    var dismiss=document.createElement("button");
+    dismiss.className="bpv-toast-dismiss";
+    dismiss.type="button";
+    dismiss.textContent="×";
+    dismiss.setAttribute("aria-label","Dismiss message");
+    dismiss.addEventListener("click",function(){hideToast()});
+    uiToast.append(content,dismiss);
+    var back=document.createElement("button");
+    back.type="button";
+    back.id="bpv-back-to-top";
+    back.textContent="↑";
+    back.title="Back to top";
+    back.setAttribute("aria-label","Scroll back to top");
+    back.addEventListener("click",function(){
+      window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    });
+    navigationBar=document.createElement("div");
+    navigationBar.id="bpv-navigation-progress";
+    navigationBar.setAttribute("aria-hidden","true");
+    uiRoot.append(navigationBar,uiToast,back);
+    document.body.append(uiRoot);
+    function onScroll(){back.classList.toggle("is-visible",window.scrollY>550)}
+    window.addEventListener("scroll",onScroll,{passive:true});
+    onScroll();
+    return true;
+  }
+  function hideToast(){
+    if(!uiToast)return;
+    uiToast.hidden=true;
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=null;
+  }
+  function showToast(message,options){
+    options=options||{};
+    if(!ensureUI())return;
+    var text=String(message||"").trim();
+    if(!text)return;
+    // Display only explicit public-facing feedback; never scrape form values,
+    // activation tokens, credentials or private page content.
+    var textNode=uiToast.querySelector(".bpv-toast-text");
+    if(!textNode)return;
+    textNode.textContent=text.slice(0,240);
+    uiToast.dataset.kind=options.kind==="error"?"error":options.kind==="info"?"info":"success";
+    uiToast.hidden=false;
+    uiToast.setAttribute("role",options.kind==="error"?"alert":"status");
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(hideToast,options.kind==="error"?6500:4200);
+  }
+  function progressStart(){
+    if(!ensureUI())return;
+    navigationBar.classList.add("is-loading");
+  }
+  function progressStop(){
+    if(navigationBar)navigationBar.classList.remove("is-loading");
+  }
+  function setOnlineState(online){
+    if(uiOnline===online)return;
+    uiOnline=online;
+    if(online)showToast("Connection restored. You can refresh your results.",{kind:"success"});
+    else showToast("You're offline. Saved pages remain visible, but updates need a connection.",{kind:"error"});
+  }
+  var BPVUI=Object.freeze({toast:showToast,progressStart:progressStart,progressStop:progressStop});
+  window.BPVUI=BPVUI;
+  function initInteractions(){
+    ensureUI();
+    // Show only true route transitions. In-page tabs and submit actions are
+    // not navigation and must not produce fake network progress.
+    document.addEventListener("click",function(event){
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      var a=event.target.closest("a[href]");
+      if(!a||a.target==="_blank"||a.hasAttribute("download"))return;
+      try{
+        var url=new URL(a.href,location.href);
+        if(url.origin===location.origin&&
+          (url.pathname!==location.pathname||url.search!==location.search))progressStart();
+      }catch(_){}
+    });
+    window.addEventListener("pageshow",progressStop);
+    window.addEventListener("pagehide",progressStop);
+    window.addEventListener("online",function(){setOnlineState(true)});
+    window.addEventListener("offline",function(){setOnlineState(false)});
+    if(!navigator.onLine){uiOnline=false;showToast("You're offline. Live data is unavailable until your connection returns.",{kind:"error"})}
+    // Animate buttons and tappable action surfaces only on a deliberate
+    // pointer press, never on passive load or repeated background updates.
+    document.addEventListener("pointerdown",function(event){
+      if(event.button!==0||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      var target=event.target.closest("button,.btn,[role='button']");
+      if(!target||target.disabled||target.getAttribute("aria-disabled")==="true")return;
+      var bounds=target.getBoundingClientRect();
+      if(!bounds.width||!bounds.height)return;
+      var diameter=Math.max(bounds.width,bounds.height)*1.7;
+      var ripple=document.createElement("span");
+      ripple.className="bpv-touch-ripple";
+      ripple.setAttribute("aria-hidden","true");
+      ripple.style.width=diameter+"px";
+      ripple.style.height=diameter+"px";
+      ripple.style.left=event.clientX-bounds.left-diameter/2+"px";
+      ripple.style.top=event.clientY-bounds.top-diameter/2+"px";
+      target.classList.add("bpv-ripple-host");
+      target.append(ripple);
+      ripple.addEventListener("animationend",function(){ripple.remove()},{once:true});
+    },{passive:true});
+    // Useful immediate input feedback without forcing a form to submit.
+    document.addEventListener("input",function(event){
+      var control=event.target;
+      if(!control.matches||!control.matches("input,textarea,select"))return;
+      if(control.type==="password"||control.type==="hidden")return;
+      if(control.required&&control.willValidate){
+        control.classList.add("bpv-field-touched");
+        control.setAttribute("aria-invalid",String(!control.checkValidity()));
+      }
+    });
+    document.addEventListener("change",function(event){
+      var el=event.target;
+      if(!el.matches||!el.matches("select, input[type=checkbox], input[type=radio]"))return;
+      var card=el.closest(".strategy,.card,.patternMarketRow,.plan,.premiumViewTabs");
+      if(card){
+        card.classList.remove("bpv-just-changed");
+        void card.offsetWidth;
+        card.classList.add("bpv-just-changed");
+      }
+    });
+    document.addEventListener("animationend",function(event){
+      if(event.target.classList&&event.target.classList.contains("bpv-just-changed"))
+        event.target.classList.remove("bpv-just-changed");
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initInteractions,{once:true});
+  else initInteractions();
+
   window.BPVThemes = Object.freeze({
     getChoice:function(){return selected;},
     getActive:function(){return current;},
