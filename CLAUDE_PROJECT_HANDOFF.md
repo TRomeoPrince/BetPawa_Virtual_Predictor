@@ -12,6 +12,21 @@
 
 ---
 
+## Latest progress update — 29 November 2026: VIP Latest Picks vs Past Results
+
+**Owner clarification:** The VIP dashboard should not mix older matchdays into the live recommendations. Instead, show only the **latest published virtual matchday** in **Latest Picks**, including its FT score and WON/LOST status once officially settled. Older published matchdays and results belong in a separate **Past Results** tab within the existing VIP Predictions section.
+
+**Implemented on `feature/vip-latest-picks-history-tabs`:**
+- `frontend/client.html` now has two accessible tabs (`Latest Picks`, `Past Results`) under VIP Top Recommended Premium Picks; the previous `View older picks` toggle is removed.
+- Group published rows by exact date, season ID, matchday and betting window. The latest display includes **only one most recently scheduled published round**, with all independently selected fixture/markets in that round. All other rows go to Past Results. A matchday whose betting window closed more than 24 hours ago cannot appear as **live/latest** just because no newer picks were published. Its retained history remains visible under Past Results.
+- The latest round **remains visible after the betting window closes** (within the recency window) to show source-confirmed FT scores and independent market WON/LOST; when source settlement is unavailable, it explicitly remains PENDING. Never prefill scores or fabricate grading.
+- Both views use the same existing authenticated `/api/premium-picks` endpoint, whose server-side result tracking persists grades and retains past records for 30 days. No second database or duplicate settlement method.
+- Frontend regression checks protect the tab structure and newest-round partition. This changes only VIP Picks presentation: **not** My Combo, subscription permissions, finance, admin publishing, research engine or main navigation.
+
+**Validation:** Check on desktop and mobile with several published rounds on the same day. Latest Picks must display only the newest source matchday (but all its markets and leagues). Past Results must display earlier round picks and their results. After official score settlement, Latest Picks should show the score and market-specific WON/LOST without moving immediately to Past Results; it moves out of latest once a newer round is published or after the 24-hour recency window. Old 13 November seeded picks must **not** appear as live latest recommendations. The 30-day retention window applies to the API, and should not imply indefinite history. Verify a fresh main GitHub CI run and Railway release before describing this as deployed.
+
+---
+
 ## Latest progress update — 29 November 2026: Premium Picks stale heading and settlement repair
 
 **Live user report:** Client dashboard at `/client#premiumPicksSection` still displayed “Friday, 13 November 2026 · English Virtual League” while presenting newly published matchday selections from other leagues (Spanish, German, French, Dutch, Portuguese). Their status remained “Awaiting official FT score” after settlement.
