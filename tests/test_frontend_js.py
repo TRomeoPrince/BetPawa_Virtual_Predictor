@@ -143,6 +143,19 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.bpv-file-selection{',styles)
         self.assertIn('input[type="file"]:focus-visible',styles)
 
+    def test_shared_typography_is_loaded_and_theme_independent(self):
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertTrue(css.startswith("/* Load one consistent type system"))
+        self.assertIn('family=Inter:wght@400;500;600;700;800',css)
+        self.assertIn('family=Geist+Mono:wght@400;500;600;700',css)
+        self.assertIn('--bpv-font-sans:"Inter"',css)
+        self.assertIn('--bpv-font-mono:"Geist Mono"',css)
+        self.assertIn('font-family:var(--bpv-font-sans)',css)
+        self.assertIn('font-family:var(--bpv-font-mono)',css)
+        self.assertIn('font-variant-numeric:tabular-nums',css)
+        self.assertIn('.bpv-dialog-actions button',css)
+        self.assertNotIn('font-family:"Times New Roman"',css)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],

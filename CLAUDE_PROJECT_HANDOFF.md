@@ -875,3 +875,15 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Next development opportunities:** Real filter and retry interaction improvements in admin tables and market/history views; keyboard chart exploration; usable loading/empty states; mobile touch interactions. Prefer incremental tests over large redesigns. Do not fabricate research results or claim a high win rate based only on cherry-picked history.
 
 **Future handover rule:** Update this file after substantial feature changes with PR number, exact merged main SHA, CI proof, deployment ID and observed health; clearly mark pending steps, especially authenticated production testing.
+
+---
+
+## 23. 2026-11-29 — Consistent professional typography release
+
+**Goal:** All theme palettes, the homepage, authenticated dashboards, the administrator dashboard, and theme-aware dialogs should render the same professional type system instead of mixing fallback/system fonts.
+
+**Change:** `frontend/bpv-themes.css` now imports the Inter 400–800 and Geist Mono 400–700 families with `display=swap`, defines `--bpv-font-sans` and `--bpv-font-mono` tokens, and applies Inter to shared page elements including the navigation, forms, button labels, and dialogs. Code/identifiers use Geist Mono; numerical tables, stats and odds use tabular figures for alignment. Existing native system font fallbacks remain when font downloads fail or are blocked. Theme selection still alters palette, not typography. No prediction, publishing, wallet, login, permission or data logic was modified.
+
+**Coverage:** `tests/test_frontend_js.py` asserts the font import, tokens, font application and numeric alignment. Check that upstream frontend pages still load the global `bpv-themes.css`; if adding new pages include it too. Google Fonts is an external font provider: do not falsely claim fonts are served locally or loaded offline; where a strict CSP/network filter blocks downloads, the declared system fallbacks render.
+
+**Operational note:** This section records intended changes, not deployment proof. After merging, record the actual main commit and Railway SUCCESS status from the live service. Also verify a logged-in dashboard and a representative modal across every theme for visual consistency; CI source checks alone cannot establish visual fidelity.

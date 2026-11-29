@@ -1,3 +1,6 @@
+/* Load one consistent type system for all BPV themes. Fallbacks remain usable offline. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap");
+
 /* BPV theme system: shared across every public, client and admin page.
    Original styles remain intact; this layer only replaces presentation. */
 :root[data-bpv-theme] {
@@ -2525,4 +2528,36 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  :root[data-bpv-theme] :is(#bpv-live-toast,#bpv-navigation-progress,#bpv-back-to-top,.bpv-touch-ripple,.bpv-just-changed){
   animation:none!important;transition:none!important;
  }
+}
+
+
+/* Unified typography across every theme, dashboard, public page and modal.
+   Themes change only the palette; no theme may substitute a decorative face. */
+:root[data-bpv-theme] {
+  --bpv-font-sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --bpv-font-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-family:var(--bpv-font-sans);
+  font-synthesis:none;
+  font-optical-sizing:auto;
+  font-kerning:normal;
+}
+:root[data-bpv-theme] body,
+:root[data-bpv-theme] :is(button,input,select,textarea,option,summary,dialog),
+:root[data-bpv-theme] :is(.bpv-sidebar,.bpv-side-nav .bpv-side-link,
+  .bpv-dialog,.bpv-dialog h2,.bpv-dialog-actions button,
+  .bpv-theme-root,#bpv-theme-root,.btn,.button,.pill,.badge) {
+  font-family:var(--bpv-font-sans);
+}
+:root[data-bpv-theme] :is(code,pre,kbd,samp,.code,.mono,[data-bpv-mono],
+  .credentialBox input) {
+  font-family:var(--bpv-font-mono);
+}
+:root[data-bpv-theme] :is(table,.stat,.miniStat,.rate,.odds,.percentage,
+  .bpv-premium-pick,.premiumCard,.stadium-stats,.stadium-table,
+  input[type="number"]) {
+  font-variant-numeric:tabular-nums;
+}
+:root[data-bpv-theme] :is(h1,h2,h3,h4,h5,h6,.title,.brand,.logo){
+  font-synthesis:none;
+  letter-spacing:-.025em;
 }
