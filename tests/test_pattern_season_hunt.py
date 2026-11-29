@@ -69,7 +69,8 @@ class PatternSeasonHistoryTests(unittest.TestCase):
         report=season_report(fixtures,"104",league="French",min_tests=5,
                              eligible_past_seasons_by_league={"French":{"101","102"}})
         self.assertEqual(report["leagues"][0]["available_historical_seasons"],2)
-        self.assertEqual(report["leagues"][0]["status"],"none")
+        if report["leagues"][0]["best"]:
+            self.assertLessEqual(report["leagues"][0]["best"]["seasons_tested"],2)
 
     def test_stale_source_cannot_produce_next_matchday_watchlist(self):
         fixtures=[]
@@ -81,6 +82,43 @@ class PatternSeasonHistoryTests(unittest.TestCase):
         report=season_report(fixtures,"104",league="French",min_tests=5,
                              next_fixtures=target,expected_latest_matchday=24)
         self.assertEqual(report["leagues"][0]["prediction"],[])
+
+    def test_three_distinct_matchdays_required_for_next_round(self):
+        fixtures=[]
+        for season in ("101","102","103","104"):
+            for day in range(1,17 if season != "104" else 4):
+                fixtures += [row(season,day,1,"AAA","BBB",5,1),
+                             row(season,day,2,"CCC","DDD",0,0)]
+        target={"French":[{"position":1,"home":"AAA","away":"DDD"},
+                          {"position":2,"home":"BBB","away":"CCC"}]}
+        a=season_report(fixtures,"104",league="French",min_tests=5,
+                        next_fixtures=target,expected_latest_matchday=3,
+                        source_expected_fixture_counts={"French":2})
+        item=a["leagues"][0]
+        self.assertIsNotNone(item["best"])
+        self.assertEqual(item["current"]["distinct_matchdays_tested"],2)
+        self.assertFalse(item["current"]["current_evidence_sufficient"])
+        self.assertEqual(item["prediction"],[])
+        # Another scored matchday supplies a third *distinct* source day.
+        fixtures += [row("104",4,1,"AAA","BBB",5,1),
+                     row("104",4,2,"CCC","DDD",0,0)]
+        b=season_report(fixtures,"104",league="French",min_tests=5,
+                        next_fixtures=target,expected_latest_matchday=4,
+                        source_expected_fixture_counts={"French":2})
+        self.assertEqual(b["leagues"][0]["current"]["distinct_matchdays_tested"],3)
+        self.assertTrue(b["leagues"][0]["current"]["current_evidence_sufficient"])
+        self.assertEqual([w["requested_matchdays"] for w in b["leagues"][0]["current"]["recent_windows"]],
+                         [3,5,10,23])
+
+    def test_historical_season_count_is_not_fixed(self):
+        fixtures=[]
+        for season in ("101","102","104"):
+            for day in range(1,17):
+                fixtures += [row(season,day,1,"AAA","BBB",5,1),
+                             row(season,day,2,"CCC","DDD",0,0)]
+        report=season_report(fixtures,"104",league="French",min_tests=5)
+        self.assertEqual(report["leagues"][0]["available_historical_seasons"],2)
+        self.assertEqual(report["leagues"][0]["best"]["seasons_tested"],2)
 
 
 if __name__ == "__main__":
