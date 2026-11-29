@@ -305,7 +305,6 @@ def snapshot(now: datetime | None = None) -> dict:
         else:
             item["status"]="upcoming"
         output.append(item)
-    output.sort(key=lambda item:(item["date_eat"],item["window_open_eat"],item["id"]),reverse=True)
     return {
         "timezone":"Africa/Kampala",
         "source":"admin-curated; scheduled EAT, results read from betPawa after settlement",
