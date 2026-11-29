@@ -16,7 +16,7 @@ class StadiumDashboardTests(unittest.TestCase):
     def test_only_client_pages_load_dashboard_shell(self):
         for page in ("client", "picks", "market"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
-            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v='+'dashboard-first-20261129'+'"></script>'), 1)
+            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v='+'floating-account-20261130'+'"></script>'), 1)
         for page in ("index", "signup", "login", "admin"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
             self.assertNotIn('src="/bpv-stadium-dashboard.js"', html)
@@ -131,7 +131,7 @@ class StadiumDashboardTests(unittest.TestCase):
         self.assertIn('anchor.append(glyph,el("span","bpv-side-label",label))', script)
         self.assertIn('anchor.title=label', script)
         self.assertIn('navIcon("admin")', script)
-        self.assertIn('navIcon("account")', script)
+        self.assertIn('el("span","bpv-account-avatar")', script)
         self.assertIn('el("details","bpv-account-menu")', script)
         self.assertIn("BPV Sidebar Refresh", css)
         self.assertIn('font:560 15.5px/1.4 Inter', css)
