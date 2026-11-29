@@ -206,3 +206,152 @@ def cached_settled_fixtures(limit_rounds=400):
                                  "home": m["home"], "away": m["away"],
                                  "ft_home": m["ft_home"], "ft_away": m["ft_away"]})
     return fixtures
+
+
+# Decisions are derived from training data only; the later rounds check whether
+# a selected variation still behaves consistently. Markets never imply that the
+# inverse team must produce the opposite outcome.
+HUNT_MARKETS = ("over25", "over35", "under25", "under35", "btts_yes", "btts_no")
+LEAGUE_NAMES = ("English", "Italian", "French", "German", "Portuguese", "Dutch", "Spanish")
+
+
+def _grouped_targets(rows, trigger="total", ties="all"):
+    """Return independent trigger groups, with each subsequent fixture once."""
+    rounds = defaultdict(list)
+    for row in rows:
+        rounds[(row["season"], row["league"], row["matchday"])].append(row)
+    groups = []
+    for (season, league, day), fixtures in sorted(rounds.items()):
+        eligible = [r for r in fixtures if r["ft_home"] != r["ft_away"]]
+        next_rows = rounds.get((season, league, day + 1), [])
+        if not eligible or not next_rows:
+            continue
+        score = (lambda r: r["ft_home"] + r["ft_away"]) if trigger == "total" else (lambda r: max(r["ft_home"], r["ft_away"]))
+        maximum = max(map(score, eligible))
+        leading = sorted((r for r in eligible if score(r) == maximum), key=lambda r: r["position"])
+        for origin in leading[:1] if ties == "first" else leading:
+            winner = origin["home"] if origin["ft_home"] > origin["ft_away"] else origin["away"]
+            loser = origin["away"] if origin["ft_home"] > origin["ft_away"] else origin["home"]
+            by_team = {team: match for match in next_rows for team in (match["home"], match["away"])}
+            winner_match, loser_match = by_team.get(winner), by_team.get(loser)
+            position_match = next((r for r in next_rows if r["position"] == origin["position"]), None)
+            groups.append({"season": season, "league": league, "day": day,
+                           "trigger": origin["home"] + "–" + origin["away"],
+                           "score": str(origin["ft_home"]) + "–" + str(origin["ft_away"]),
+                           "position": origin["position"],
+                           "winner": winner_match, "loser": loser_match,
+                           "both": (winner_match, loser_match) if winner_match is not None and loser_match is not None else None,
+                           "position_match": position_match})
+    return groups
+
+
+def _candidate_results(groups, role, market):
+    values = []
+    for group in groups:
+        target = group[role]
+        if target is None:
+            continue
+        if role == "both":
+            # BOTH means the two separately followed teams must win this
+            # SAME market, not an OR of either team's results.
+            winner_match, loser_match = target
+            correct = _hit(winner_match, market) and _hit(loser_match, market)
+        else:
+            correct = _hit(target, market)
+        values.append(bool(correct))
+    return values
+
+
+def _baseline(rows, league, market):
+    matches = [r for r in rows if r["league"] == league]
+    return (sum(_hit(r, market) for r in matches) / len(matches)) if matches else 0.0
+
+
+def hunt_summary(rows, league="all", trigger="total", ties="all",
+                 minimum_train=30, minimum_holdout=12, minimum_hit_rate=0.60,
+                 minimum_uplift_pp=3.0):
+    """Admin's readable per-league hunt. Select rules using earlier 70% only.
+
+    At least one untouched later 30% period is required. No suggestion is made
+    for insufficient evidence. These are diagnostic screening results only.
+    """
+    clean = _normalize(rows)
+    if trigger not in ("total", "winner") or ties not in ("all", "first"):
+        raise ValueError("Unsupported trigger definition or tie policy.")
+    if league != "all" and league not in LEAGUE_NAMES:
+        raise ValueError("Unrecognized league.")
+    if not (10 <= minimum_train <= 1000 and 5 <= minimum_holdout <= 1000
+            and 0.5 <= minimum_hit_rate <= 1.0 and 0 <= minimum_uplift_pp <= 50):
+        raise ValueError("Invalid thresholds.")
+    groups = _grouped_targets(clean, trigger, ties)
+    leagues = LEAGUE_NAMES if league == "all" else (league,)
+    report = []
+    for selected_league in leagues:
+        local = [g for g in groups if g["league"] == selected_league]
+        local.sort(key=lambda g: (int(g["season"]) if g["season"].isdigit() else g["season"], g["day"], g["position"]))
+        # Split on complete source matchdays, never between tied triggers.
+        keys = sorted({(g["season"], g["day"]) for g in local}, key=lambda k: (int(k[0]) if k[0].isdigit() else k[0], k[1]))
+        cutoff = max(1, int(len(keys) * .70))
+        train_keys = set(keys[:cutoff])
+        test_keys = set(keys[cutoff:])
+        train = [g for g in local if (g["season"], g["day"]) in train_keys]
+        test = [g for g in local if (g["season"], g["day"]) in test_keys]
+        candidates = []
+        all_rows = [r for r in clean if r["league"] == selected_league]
+        # Candidate selection uses training-period baselines ONLY.
+        train_last = keys[cutoff-1] if keys else None
+        train_rows = [r for r in all_rows if train_last is not None
+                      and (int(r["season"]) if r["season"].isdigit() else r["season"], r["matchday"])
+                      <= (int(train_last[0]) if train_last[0].isdigit() else train_last[0], train_last[1]+1)]
+        for role in ("winner", "loser", "both", "position_match"):
+            for market in HUNT_MARKETS:
+                outcomes = _candidate_results(train, role, market)
+                if len(outcomes) < minimum_train:
+                    continue
+                hit = sum(outcomes) / len(outcomes)
+                base = _baseline(train_rows, selected_league, market)
+                uplift = 100 * (hit - base)
+                if hit >= minimum_hit_rate and uplift >= minimum_uplift_pp:
+                    candidates.append((uplift, len(outcomes), hit, role, market, base))
+        # Select on discovery-period uplift alone, then check the selected
+        # candidates separately on later unseen rounds.
+        candidates.sort(key=lambda c: (-c[0], -c[1], c[3], c[4]))
+        confirmed = []
+        for uplift, n, hit, role, market, base in candidates:
+            holdout = _candidate_results(test, role, market)
+            if len(holdout) < minimum_holdout:
+                continue
+            validation_rate = sum(holdout) / len(holdout)
+            # Holdout baseline is reported for comparison, but never used in
+            # selecting among the discovery candidates.
+            holdout_last_keys = set(keys[cutoff:])
+            test_rows = [r for r in all_rows if (r["season"], r["matchday"]) in holdout_last_keys]
+            test_base = _baseline(test_rows, selected_league, market)
+            valid = validation_rate >= minimum_hit_rate and 100 * (validation_rate - test_base) >= minimum_uplift_pp
+            if valid:
+                confirmed.append({"role": role, "market": market,
+                                  "train_wins": sum(_candidate_results(train, role, market)),
+                                  "train_n": n, "train_rate": round(hit, 4),
+                                  "holdout_wins": sum(holdout), "holdout_n": len(holdout),
+                                  "holdout_rate": round(validation_rate, 4),
+                                  "holdout_baseline": round(test_base, 4),
+                                  "holdout_uplift_pp": round(100 * (validation_rate - test_base), 2)})
+        # One clearly labelled best candidate per league. Equal trigger
+        # position is a separate selection type rather than the loser/winner.
+        best = confirmed[0] if confirmed else None
+        descriptions = {"winner": "Follow the winner", "loser": "Follow the loser",
+                        "both": "Follow both teams (both must hit)",
+                        "position_match": "Follow the same fixture position"}
+        labels = {"over25": "Over 2.5", "over35": "Over 3.5",
+                  "under25": "Under 2.5", "under35": "Under 3.5",
+                  "btts_yes": "BTTS Yes", "btts_no": "BTTS No"}
+        report.append({"league": selected_league, "trigger_count": len(local),
+                       "historical_rounds": len(keys),
+                       "status": "candidate" if best else "none",
+                       "summary": (descriptions[best["role"]] + " → " + labels[best["market"]]) if best else "None — no variation cleared both test periods",
+                       "best": best, "qualifying_variations": confirmed[:10],
+                       "tested_variations": 4 * len(HUNT_MARKETS),
+                       "minimum_train": minimum_train, "minimum_holdout": minimum_holdout})
+    return {"pattern": "Highest Number of Goals", "trigger": trigger, "ties": ties,
+            "source": "completed fixture records", "fixture_count": len(clean),
+            "leagues": report, "disclaimer": "Exploratory research only. Historical screening and repeated model selection can overfit. Holdout is not a prospective or odds-adjusted validation. No bets or VIP picks are published."}
