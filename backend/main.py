@@ -772,6 +772,15 @@ def api_admin_rotation_lab_analyze(payload: RotationLabRequest, request: Request
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@app.get("/api/admin/rotation-lab/cached")
+def api_admin_rotation_lab_cached(request: Request, trigger: str = "total",
+                                  ties: str = "all", min_samples: int = 20,
+                                  window: int = 8, minimum: int = 12):
+    _require_admin(request)
+    fixtures = pattern_rotation.cached_settled_fixtures()
+    return pattern_rotation.analyze(fixtures, trigger, ties, min_samples, window, minimum)
+
+
 @app.get("/admin")
 def admin_dashboard(request: Request):
     account = _session_account(request)
