@@ -60,6 +60,28 @@ class PatternSeasonHistoryTests(unittest.TestCase):
         b=season_report(changed,"104",league="French",min_tests=5)
         self.assertEqual(a["leagues"][0]["best"],b["leagues"][0]["best"])
 
+    def test_incomplete_historical_seasons_not_counted(self):
+        fixtures=[]
+        for season in ("101","102","103","104"):
+            for day in range(1,19):
+                fixtures.append(row(season,day,1,"AAA","BBB",5,1))
+                fixtures.append(row(season,day,2,"CCC","DDD",1,0))
+        report=season_report(fixtures,"104",league="French",min_tests=5,
+                             eligible_past_seasons_by_league={"French":{"101","102"}})
+        self.assertEqual(report["leagues"][0]["available_historical_seasons"],2)
+        self.assertEqual(report["leagues"][0]["status"],"none")
+
+    def test_stale_source_cannot_produce_next_matchday_watchlist(self):
+        fixtures=[]
+        for season in ("101","102","103","104"):
+            for day in range(1,19):
+                fixtures.append(row(season,day,1,"AAA","BBB",5,1))
+                fixtures.append(row(season,day,2,"CCC","DDD",1,0))
+        target={"French":[{"position":1,"home":"AAA","away":"DDD"}]}
+        report=season_report(fixtures,"104",league="French",min_tests=5,
+                             next_fixtures=target,expected_latest_matchday=24)
+        self.assertEqual(report["leagues"][0]["prediction"],[])
+
 
 if __name__ == "__main__":
     unittest.main()
