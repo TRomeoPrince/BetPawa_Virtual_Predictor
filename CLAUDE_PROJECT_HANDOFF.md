@@ -926,3 +926,18 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Follow-up discussion (not implemented):** Whether BPV should have a dedicated account/preferences route; whether VIP members need renewal management separate from the existing purchase flow; the ideal presentation of membership expiry and verification status to users, based on existing API fields. Do not silently add billing automation, false approval ETAs or unrelated settings.
 
 **Release verification:** Run main GitHub Actions checks on the final PR head, squash-merge to main only on success, then verify the Railway production service points to the merged SHA and has SUCCESS/online status. Authenticated manual navigation testing across desktop, mobile and themes remains a separate verification activity.
+
+
+---
+
+## 26. Mobile dashboard first and user-facing language — 2026-11-29
+
+**Observed report:** A signed-in VIP member supplied a mobile screenshot where a large "Client Wins & Graded Picks" panel appeared *before* their actual personal dashboard heading, membership plan and expiry. The label "Client workspace" also appeared prominently. The member reasonably expected their dashboard to come first and wondered why they were being called "Client".
+
+**Confirmed root cause:** In `frontend/bpv-stadium-dashboard.js`, the shared analytics overview was inserted at the beginning of the dashboard main element with `main.prepend(overview)`. This DOM placement, not the account role or permissions, placed all analytics ahead of the dashboard's natural user identity/access content. "Client" was developer terminology in hardcoded UI headings, not an incorrect database role.
+
+**Change:** On `/client`, place the analytics overview directly after the existing `.membershipCard`; keep the actual dashboard heading, account greeting and real membership/expiry information at the top. Rename "Client Wins & Graded Picks" to "My Picks & Performance" and use an H2 because the page already has "Your prediction dashboard" as H1; replace "Client workspace" with "My workspace". Update the overview subtitle to refer to real sidebar market navigation, rather than saying controls appear "above". On My Picks Hub retain the previous overview placement, and do not insert the overview on market pages. Refresh dashboard JS cache key across client, picks and market pages. Add regression coverage for ordering and terminology.
+
+**Preserve:** Actual graded result counts, hit rates, membership type and expiry timestamps, backend roles, wallet/account access, settlement behavior, controls, theme palette, sidebar navigation, mobile CSS and existing customer data. **Never** infer that the word "Client" indicates a wrong login role.
+
+**Testing:** Run final PR-head GitHub Actions and only merge after green; verify the exact resulting main SHA deploys successfully to Railway. Authenticated mobile visual review (especially 360–420 px widths) is still necessary to confirm the first fold and avoid horizontal overflow.
