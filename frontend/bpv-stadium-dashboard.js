@@ -282,14 +282,14 @@
   syncNav();
 
   const overview = el("section","stadium-overview");
-  overview.setAttribute("aria-label","Client wins and saved selections");
+  overview.setAttribute("aria-label","My saved selections and performance");
   const heading = el("div","stadium-heading");
   const headingIcon = el("span","stadium-heading-icon","▥");
   headingIcon.setAttribute("aria-hidden","true");
   const headingCopy = el("div","");
   headingCopy.append(
-    el("h1","","Client Wins & Graded Picks"),
-    el("p","stadium-subtitle","Your saved selections and graded results. Use Overs, Unders, BTTS or Wins above to check the next matchday's live predictions.")
+    el("h2","","My Picks & Performance"),
+    el("p","stadium-subtitle","Review your saved predictions, completed results and personal statistics. Choose a market from the navigation to explore the next matchday.")
   );
   heading.append(headingIcon,headingCopy);
   overview.append(heading);
@@ -348,7 +348,12 @@
     "Selections are graded against match results. They are not verified wagers or bookmaker payouts.");
   tablePanel.append(tableHead,tableScroll,tableDisclaimer);
   overview.append(tablePanel);
-  if (!isMarket) main.prepend(overview);
+  // Put personal identity and VIP membership before analytics on the dashboard.
+  if (isDashboard) {
+    const membership=main.querySelector(".membershipCard");
+    if(membership)membership.insertAdjacentElement("afterend",overview);
+    else main.prepend(overview);
+  } else if(!isMarket) main.prepend(overview);
   main.classList.add("stadium-content");
 
   const rail = el("aside","stadium-rail");

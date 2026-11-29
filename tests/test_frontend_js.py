@@ -198,7 +198,19 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.membershipManage',css)
         for page in ("client.html","market.html","picks.html"):
             content=(FRONTEND / page).read_text(encoding="utf-8")
-            self.assertIn('/bpv-stadium-dashboard.js?v=account-menu-20261129',content)
+            self.assertIn('/bpv-stadium-dashboard.js?v='+'dashboard-first-20261129',content)
+
+    def test_client_dashboard_starts_with_membership_then_results(self):
+        client=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        self.assertIn('<div class="eyebrow">My workspace</div>',client)
+        self.assertNotIn('Client workspace',client)
+        self.assertIn('class="statusCard membershipCard"',client)
+        self.assertIn('main.querySelector(".membershipCard")',shell)
+        self.assertIn('membership.insertAdjacentElement("afterend",overview)',shell)
+        self.assertIn('el("h2","","My Picks & Performance")',shell)
+        self.assertNotIn('Client Wins & Graded Picks',shell)
+        self.assertIn('/bpv-stadium-dashboard.js?v=dashboard-first-20261129',client)
 
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
