@@ -906,3 +906,23 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Font clarification:** Shared `frontend/bpv-themes.css` uses Google Fonts CSS for Inter and Geist Mono with local system fallbacks. No manual font upload or API key is required for the external CSS request. If self-hosting fonts is later desired, source permitted WOFF2 files securely in the repository or static hosting and declare `@font-face`; verify license and cache headers. Do not add or distribute binaries through a user-facing handover.
 
 **Validation required:** CI regression + frontend JS syntax, final PR merge SHA, Railway deploy and a human browser visual review on desktop/mobile. Confirm selected market tour toggles, 5 card prices, real-empty / real-approved gallery behavior, and readable fonts under all themes. Do not claim an independently verified performance rating without browser testing.
+
+
+---
+
+## 25. Client membership and account navigation — 2026-11-29
+
+**Source:** The owner's discussion with Fahad identified that the subscription controls are too far down the dashboard and the prominently exposed Sign Out option feels disruptive. The owner authorized implementing straightforward improvements and deploying while discussing broader decisions separately.
+
+**Implemented on feature branch `feature/account-menu-subscription-shortcut-20261129`:**
+- Reworked `frontend/bpv-stadium-dashboard.js` shared client sidebar into a compact **My Account** disclosure, using native `details`/`summary` and real client account data. It shows the authenticated display name (when available), Free/VIP/admin status, Profile & security, My subscription, Appearance & themes, and finally Sign Out. The logout button uses the **existing** `POST /api/auth/logout` flow and only redirects to login when the request succeeds; on error, it remains on the page with an error status.
+- The disclosure closes when clicking outside or pressing Escape, and links close the mobile drawer. Opening the disclosure when the desktop rail is collapsed expands the sidebar so options are readable. The dedicated admin console navigation remains role-restricted.
+- In `frontend/client.html`, the existing subscription status card near the top now includes a **Manage subscription** anchor pointing to `#subscriptionPlans`; the existing subscription and account-security panels gain stable fragment IDs. Removed the duplicate prominent header Sign Out button and its separate handler. No new account, plan or payment pathways were created.
+- `frontend/bpv-themes.css` provides consistent account menu, shortcut and keyboard-focus styles across all themes including mobile and reduced-motion handling.
+- Asset versions were refreshed on client/market/picks pages; `tests/test_frontend_js.py` covers visible account destinations, logout flow, and membership navigation.
+
+**What remains intentionally unchanged:** prediction markets and algorithms, user/admin permissions, subscription pricing, payment verification, stored wallets/referrals, VIP access authorization, and desktop sidebar layout. Profile & security and My subscription are deep links to **existing** panels, not fabricated separate account pages. The theme option opens the established theme picker. No new external support link was invented.
+
+**Follow-up discussion (not implemented):** Whether BPV should have a dedicated account/preferences route; whether VIP members need renewal management separate from the existing purchase flow; the ideal presentation of membership expiry and verification status to users, based on existing API fields. Do not silently add billing automation, false approval ETAs or unrelated settings.
+
+**Release verification:** Run main GitHub Actions checks on the final PR head, squash-merge to main only on success, then verify the Railway production service points to the merged SHA and has SUCCESS/online status. Authenticated manual navigation testing across desktop, mobile and themes remains a separate verification activity.
