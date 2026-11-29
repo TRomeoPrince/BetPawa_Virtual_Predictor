@@ -35,7 +35,9 @@ class PremiumPickTests(unittest.TestCase):
         self.assertEqual(premium_picks.snapshot(now(20, 40))["items"][0]["status"], "window")
         self.assertEqual(premium_picks.snapshot(now(20, 45))["items"][0]["status"], "closed")
         self.assertEqual(premium_picks.snapshot(now(20, 45))["items"][1]["status"], "upcoming")
-        self.assertEqual(premium_picks.snapshot(datetime(2026, 11, 15, 0, 0, tzinfo=premium_picks.EAT))["items"], [])
+        # Recent history remains available for 30 days after close.
+        self.assertEqual(len(premium_picks.snapshot(datetime(2026, 11, 15, 0, 0, tzinfo=premium_picks.EAT))["items"]),9)
+        self.assertEqual(premium_picks.snapshot(datetime(2026, 12, 15, 0, 0, tzinfo=premium_picks.EAT))["items"], [])
 
 
     def test_completed_score_grades_win_and_reverse_away_direction(self):
@@ -90,7 +92,7 @@ class PremiumPickTests(unittest.TestCase):
         later=premium_picks.attach_results(premium_picks.snapshot(moment(21,6)),feed,now=moment(21,6))
         second=next(i for i in later["items"] if i["matchday"]==11)
         self.assertEqual(second["status"],"awaiting")
-        self.assertNotIn("ft_score",second)
+        self.assertIsNone(second["ft_score"])
         premium_picks._RESULTS.clear()
         premium_picks._ATTEMPTS.clear()
 
