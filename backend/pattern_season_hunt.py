@@ -1,0 +1,380 @@
+"""Season-by-season pattern research, history collection and next-round watchlist.
+
+Admin-only: never places bets or publishes client picks. A research selection is
+only shown when the current season's source and destination fixtures are confirmed.
+"""
+from collections import defaultdict
+from threading import Lock, Thread
+from time import time
+from uuid import uuid4
+
+from . import pattern_rotation as rotation
+
+ROLES = ("winner", "loser", "both", "position_match")
+MARKETS = rotation.HUNT_MARKETS
+LABELS = {
+    "winner": "Follow winner", "loser": "Follow loser",
+    "both": "Follow both teams", "position_match": "Follow matching fixture position",
+}
+MARKET_LABELS = {
+    "over25": "Over 2.5", "over35": "Over 3.5",
+    "under25": "Under 2.5", "under35": "Under 3.5",
+    "btts_yes": "BTTS Yes", "btts_no": "BTTS No",
+}
+
+
+def _successes(groups, role, market):
+    return rotation._candidate_results(groups, role, market)
+
+
+def _source_groups(rows, trigger, ties):
+    """Group a full season's trigger opportunities; never span seasons."""
+    return rotation._grouped_targets(rows, trigger, ties)
+
+
+def season_report(fixtures, current_season, next_fixtures=None, league="all",
+                  trigger="total", ties="all", min_tests=12, threshold=.60,
+                  last_n=23, covered_seasons=None, expected_latest_matchday=None,
+                  eligible_past_seasons_by_league=None, source_expected_fixture_counts=None):
+    """Select candidate using completed historical seasons; evaluate current separately.
+
+    'Season succeeded' means its eligible followed fixtures reached the
+    required hit percentage, not that one isolated match won. Every denominator
+    is shown. Current-season stats do not affect candidate selection.
+    """
+    rows = rotation._normalize(fixtures)
+    if league != "all" and league not in rotation.LEAGUE_NAMES:
+        raise ValueError("Unknown league")
+    if trigger not in ("total", "winner") or ties not in ("all", "first"):
+        raise ValueError("Unknown trigger or ties setting")
+    if not (5 <= min_tests <= 1000 and .5 <= threshold <= 1 and 1 <= last_n <= 100):
+        raise ValueError("Invalid testing thresholds")
+    next_fixtures = next_fixtures or {}
+    groups = _source_groups(rows, trigger, ties)
+    by_league = defaultdict(list)
+    for g in groups:
+        by_league[g["league"]].append(g)
+    results = []
+    for lg in rotation.LEAGUE_NAMES if league == "all" else (league,):
+        past = [g for g in by_league[lg] if g["season"] != str(current_season)
+                and (eligible_past_seasons_by_league is None
+                     or g["season"] in eligible_past_seasons_by_league.get(lg, set()))]
+        current = sorted((g for g in by_league[lg] if g["season"] == str(current_season)),
+                         key=lambda x: (x["day"], x["position"]))
+        season_ids = sorted({g["season"] for g in past}, key=lambda x: (int(x) if x.isdigit() else x))
+        past_by_season = {sid: [g for g in past if g["season"] == sid] for sid in season_ids}
+        possibilities = []
+        for role in ROLES:
+            for market in MARKETS:
+                per_season = []
+                for sid, source in past_by_season.items():
+                    attempts = _successes(source, role, market)
+                    if len(attempts) < min_tests:
+                        continue
+                    wins = sum(attempts)
+                    per_season.append({"season": sid, "wins": wins, "n": len(attempts),
+                                       "rate": round(wins / len(attempts), 4),
+                                       "successful": wins / len(attempts) >= threshold})
+                if len(per_season) < 3:
+                    continue
+                succeeded = sum(x["successful"] for x in per_season)
+                past_wins = sum(x["wins"] for x in per_season)
+                past_n = sum(x["n"] for x in per_season)
+                # Do not use current-season results for candidate ranking.
+                possibilities.append({"role": role, "market": market, "past_seasons": per_season,
+                                      "seasons_passed": succeeded, "seasons_tested": len(per_season),
+                                      "season_consistency": round(succeeded / len(per_season), 4),
+                                      "past_wins": past_wins, "past_n": past_n,
+                                      "past_rate": round(past_wins / past_n, 4)})
+        possibilities.sort(key=lambda p: (-p["season_consistency"], -p["seasons_tested"],
+                                          -p["past_rate"], -p["past_n"], p["role"], p["market"]))
+        # A useful 'None' is better than selecting from a pile of weak variants.
+        best = next((p for p in possibilities if p["season_consistency"] >= .60
+                     and p["past_rate"] >= threshold), None)
+        latest = max((r["matchday"] for r in rows if r["league"] == lg
+                      and r["season"] == str(current_season)), default=None)
+        record = {"league": lg, "status": "candidate" if best else "none",
+                  "summary": LABELS[best["role"]] + " → " + MARKET_LABELS[best["market"]] if best else "None — historical evidence is insufficient",
+                  "current_season": str(current_season), "latest_settled_matchday": latest,
+                  "available_historical_seasons": len(season_ids),
+                  "actual_last_completed_matchday": expected_latest_matchday,
+                  "qualified_variations": len(possibilities),
+                  "top_alternatives": possibilities[:5],
+                  "prediction": [], "current": None,
+                  "best": best}
+        if best:
+            # Retain source matchday and followed fixture for an audit trail.
+            history = []
+            for group in current:
+                outcome = _successes([group], best["role"], best["market"])
+                if not outcome:
+                    continue
+                targets = group[best["role"]]
+                targets = targets if best["role"] == "both" else (targets,)
+                history.append({
+                    "source_matchday": group["day"], "target_matchday": group["day"] + 1,
+                    "trigger_fixture": group["trigger"], "trigger_score": group["score"],
+                    "followed_fixtures": [r["home"] + " vs " + r["away"] for r in targets],
+                    "selection": MARKET_LABELS[best["market"]], "success": bool(outcome[0]),
+                })
+            recent = history[-last_n:]
+            record["current"] = {
+                "wins": sum(item["success"] for item in history), "n": len(history),
+                "rate": round(sum(item["success"] for item in history)/len(history), 4) if history else None,
+                "recent_wins": sum(item["success"] for item in recent), "recent_n": len(recent),
+                "recent_rate": round(sum(item["success"] for item in recent)/len(recent), 4) if recent else None,
+                "recent_events": recent,
+                "recent_window": last_n,
+                "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
+            }
+            if (latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
+                    and source_expected_fixture_counts is not None
+                    and sum(1 for r in rows if r["league"] == lg and r["season"] == str(current_season)
+                            and r["matchday"] == latest) == source_expected_fixture_counts.get(lg, 0)
+                    and source_expected_fixture_counts.get(lg, 0) > 0):
+                source = [r for r in rows if r["league"] == lg and r["season"] == str(current_season)
+                          and r["matchday"] == latest]
+                if source:
+                    record["prediction"] = next_round_watchlist(
+                        source, next_fixtures[lg], best["role"], best["market"], trigger, ties
+                    )
+        if covered_seasons:
+            record["coverage"] = covered_seasons.get(lg, [])
+        results.append(record)
+    return {
+        "pattern": "Highest Number of Goals",
+        "source": "Settled betPawa fixture archive and provider-confirmed next matchday",
+        "fixture_count": len(rows), "current_season": str(current_season),
+        "leagues": results,
+        "note": "Historical patterns are research candidates, not verified future advantages. "
+                "Season success counts eligible next-round triggers with >=60% hit rate; "
+                "past-season selection and current-season validation are kept separate.",
+    }
+
+
+def next_round_watchlist(source_round, next_round, role, market, trigger="total", ties="all"):
+    """Attach selections to exact provider-supplied next-round fixtures.
+
+    No predicted fixture score is generated. Missing teams => no suggestion.
+    """
+    complete = [r for r in source_round
+                if isinstance(r.get("ft_home"), int) and isinstance(r.get("ft_away"), int)
+                and r["ft_home"] != r["ft_away"]]
+    if not complete:
+        return []
+    score = (lambda r: r["ft_home"] + r["ft_away"]) if trigger == "total" else (lambda r: max(r["ft_home"], r["ft_away"]))
+    peak = max(score(r) for r in complete)
+    triggers = sorted((r for r in complete if score(r) == peak), key=lambda r: r["position"])
+    if ties == "first":
+        triggers = triggers[:1]
+    picks = {}
+    for trigger_match in triggers:
+        winner = trigger_match["home"] if trigger_match["ft_home"] > trigger_match["ft_away"] else trigger_match["away"]
+        loser = trigger_match["away"] if winner == trigger_match["home"] else trigger_match["home"]
+        targets = []
+        for row in next_round:
+            if role == "winner" and winner in (row["home"], row["away"]):
+                targets.append(row)
+            elif role == "loser" and loser in (row["home"], row["away"]):
+                targets.append(row)
+            elif role == "position_match" and row["position"] == trigger_match["position"]:
+                targets.append(row)
+        if role == "both":
+            a = [r for r in next_round if winner in (r["home"], r["away"])]
+            b = [r for r in next_round if loser in (r["home"], r["away"])]
+            if a and b:
+                targets = list({r["position"]: r for r in a+b}.values())
+        for row in targets:
+            picks[(row["home"], row["away"], market)] = {
+                "fixture": row["home"] + " vs " + row["away"],
+                "home": row["home"], "away": row["away"],
+                "position": row["position"], "market": market,
+                "selection": MARKET_LABELS[market],
+                "trigger_fixture": trigger_match["home"] + " vs " + trigger_match["away"],
+                "trigger_score": str(trigger_match["ft_home"]) + "-" + str(trigger_match["ft_away"]),
+                "trigger_position": trigger_match["position"],
+                "role": role, "research_only": True,
+            }
+    return sorted(picks.values(), key=lambda x: x["position"])
+
+
+def _latest_current_round(feed, current):
+    from .providers.betpawa import _parse_ts, FINALITY_BUFFER_SECONDS
+    now = time()
+    rounds = feed._season_rounds(current)
+    completed = [i for i,r in enumerate(rounds)
+                 if (lambda t: t is not None and t + FINALITY_BUFFER_SECONDS <= now)(
+                     _parse_ts((r.get("tradingTime") or {}).get("end")))]
+    return (max(completed) if completed else None), rounds
+
+
+def catalog_scope(feed, max_past_seasons=16):
+    """Enumerate actual past seasons supplied by betPawa; no fabricated IDs."""
+    actual, past, _ = feed._catalog()
+    a = [s for s in feed._items(actual) if s.get("id") is not None and feed._season_rounds(s)]
+    p = [s for s in feed._items(past) if s.get("id") is not None and feed._season_rounds(s)]
+    if not a:
+        raise ValueError("Provider has not supplied a current season")
+    now = time()
+    live = [s for s in a if (feed._season_start(s) or 1e30) <= now]
+    current = max(live or a, key=lambda s: feed._season_start(s) or 0)
+    history = {str(s["id"]): s for s in p + a
+               if str(s["id"]) != str(current["id"])
+               and (feed._season_end(s) or 1e30) < now}
+    past_seasons = sorted(history.values(), key=lambda s: feed._season_start(s) or 0, reverse=True)[:max_past_seasons]
+    return current, past_seasons
+
+
+def _cached_result_rows():
+    # Historical file cache is already shared with normal BPV predictions.
+    return rotation.cached_settled_fixtures(limit_rounds=2000)
+
+
+def season_coverage(feed, seasons, cached_rows):
+    observed = defaultdict(set)
+    for row in cached_rows:
+        observed[row["season"]].add(row["matchday"])
+    return [{"season": str(s["id"]), "completed_rounds_cached": len(observed[str(s["id"])]),
+             "rounds_listed": len(feed._season_rounds(s))}
+            for s in seasons]
+
+
+def fetch_watchlist(feed, current, next_index):
+    """Get ONLY the provider's next fixture list, with scores deliberately omitted."""
+    from .db import get_cached_round
+    rounds = feed._season_rounds(current)
+    if next_index is None or next_index >= len(rounds):
+        return {}, None
+    r = rounds[next_index]
+    rid = str(r["id"])
+    payload = get_cached_round(rid, max_age_seconds=30)
+    if payload is None:
+        # Existing feed fetch follows exactly this source round identifier.
+        payloads, _, _, _, _, _ = feed._fetch_rounds(
+            [{"season_id": str(current["id"]), "matchday": next_index+1, "round": r}],
+            {"season_id": str(current["id"]), "matchday": next_index+1, "round": r})
+        payload = payloads.get(rid)
+    if payload is None:
+        return {}, next_index + 1
+    grouped = feed.normalize_round(payload, include_scores=False)
+    return grouped, next_index + 1
+
+
+_lock = Lock()
+_job = None
+
+
+def start_job(feed, league="all", trigger="total", ties="all"):
+    """One bounded shared source-collection task; progress can be polled."""
+    global _job
+    if league != "all" and league not in rotation.LEAGUE_NAMES:
+        raise ValueError("Invalid league")
+    if trigger not in ("total", "winner") or ties not in ("all", "first"):
+        raise ValueError("Invalid settings")
+    with _lock:
+        if _job and _job["status"] in ("running", "queued"):
+            if (_job["league"], _job["trigger"], _job["ties"]) != (league, trigger, ties):
+                raise ValueError("Another admin hunt is already running. Follow its progress before switching settings.")
+            return {k:v for k,v in _job.items() if k != "report"}
+        job = {"id": uuid4().hex, "status": "queued", "league": league,
+               "trigger": trigger, "ties": ties, "completed": 0, "total": 0,
+               "message": "Finding available historical seasons", "report": None}
+        _job = job
+    Thread(target=_execute, args=(feed, job), daemon=True, name="bpv-pattern-history").start()
+    return {k:v for k,v in job.items() if k != "report"}
+
+
+def job_status():
+    with _lock:
+        if _job is None:
+            return {"status": "idle"}
+        return dict(_job)
+
+
+def _update(job, **fields):
+    with _lock:
+        job.update(fields)
+
+
+def _execute(feed, job):
+    try:
+        from .db import get_cached_round
+        from .providers.betpawa import _parse_ts, FINALITY_BUFFER_SECONDS
+        current, past = catalog_scope(feed)
+        selected = list(reversed(past)) + [current]
+        latest, rounds = _latest_current_round(feed, current)
+        if latest is None:
+            raise ValueError("Current season does not have any confirmed completed matchday.")
+        specs = []
+        for season in selected:
+            sr = feed._season_rounds(season)
+            for index, r in enumerate(sr):
+                end = _parse_ts((r.get("tradingTime") or {}).get("end"))
+                if end is None or end + FINALITY_BUFFER_SECONDS > time():
+                    continue
+                rid = str(r["id"])
+                if get_cached_round(rid, require_settled=True) is not None:
+                    continue
+                specs.append({"season_id": str(season["id"]), "matchday": index+1, "round": r})
+        _update(job, status="running", total=len(specs), completed=0,
+                message="Retrieving completed matchdays from source history")
+        failures = []
+        for idx in range(0, len(specs), 8):
+            batch = specs[idx:idx+8]
+            try:
+                feed._fetch_rounds(batch, batch[0])
+            except Exception as exc:
+                failures.append({"season": batch[0]["season_id"], "matchday": batch[0]["matchday"],
+                                 "error": type(exc).__name__})
+            _update(job, completed=min(idx+len(batch), len(specs)),
+                    message="Checked " + str(min(idx+len(batch), len(specs))) + " / " + str(len(specs)) + " missing completed rounds")
+        # The current round's completed payload must exist for a future pick.
+        current_round = rounds[latest]
+        current_round_id = str(current_round["id"])
+        if get_cached_round(current_round_id, require_settled=True) is None:
+            try:
+                feed._fetch_rounds([{"season_id": str(current["id"]), "matchday": latest+1,
+                                     "round": current_round}], {"season_id": str(current["id"]),
+                                                                "matchday": latest+1, "round": current_round})
+            except Exception:
+                pass
+        # Count the full provider fixture list before treating a scored source
+        # round as complete; otherwise a missing 6-3 match could change the trigger.
+        expected_source_counts = {}
+        source_payload = get_cached_round(current_round_id, require_settled=True)
+        if source_payload is not None:
+            all_source_fixtures = feed.normalize_round(source_payload, include_scores=False)
+            expected_source_counts = {lg: len(matches) for lg, matches in all_source_fixtures.items()}
+        next_fixtures, next_md = {}, None
+        try:
+            next_fixtures, next_md = fetch_watchlist(feed, current, latest + 1)
+        except Exception as exc:
+            failures.append({"source": "upcoming fixtures", "error": type(exc).__name__})
+        fixtures = _cached_result_rows()
+        coverage = season_coverage(feed, selected, fixtures)
+        # A past season is eligible for season-level consistency only when
+        # *every* listed matchday has scored fixtures for that league.
+        by_league_day = defaultdict(set)
+        for row in fixtures:
+            by_league_day[(row["league"], row["season"])].add(row["matchday"])
+        eligible = defaultdict(set)
+        for s in past:
+            sid = str(s["id"])
+            required = set(range(1, len(feed._season_rounds(s)) + 1))
+            for lg in rotation.LEAGUE_NAMES:
+                if required and required.issubset(by_league_day[(lg, sid)]):
+                    eligible[lg].add(sid)
+        report = season_report(fixtures, current_season=str(current["id"]),
+                               next_fixtures=next_fixtures,
+                               league=job["league"], trigger=job["trigger"], ties=job["ties"],
+                               expected_latest_matchday=latest + 1,
+                               eligible_past_seasons_by_league=eligible,
+                               source_expected_fixture_counts=expected_source_counts)
+        report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
+                       "source_errors": failures[:12], "season_coverage": coverage,
+                       "source_seasons_available": len(past), "source_season_limit": 16,
+                       "fully_covered_historical_seasons": {k: len(v) for k,v in eligible.items()}})
+        _update(job, report=report, status="complete",
+                message="History checked; see coverage and any missing seasons.")
+    except Exception as exc:
+        _update(job, status="failed", message=type(exc).__name__ + ": " + str(exc)[:300])
