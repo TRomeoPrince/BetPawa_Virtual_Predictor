@@ -212,7 +212,7 @@ def cached_settled_fixtures(limit_rounds=400):
 # a selected variation still behaves consistently. Markets never imply that the
 # inverse team must produce the opposite outcome.
 HUNT_MARKETS = ("over25", "over35", "under25", "under35", "btts_yes", "btts_no")
-LEAGUE_NAMES = ("English", "Italian", "French", "German", "Portuguese", "Dutch", "Spanish")
+LEAGUE_NAMES = ("English", "Spanish", "Italian", "German", "French", "Dutch", "Portuguese")
 
 
 def _grouped_targets(rows, trigger="total", ties="all"):

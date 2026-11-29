@@ -45,6 +45,19 @@
 .patternCompactInner h4{margin:14px 0 6px}
 .patternCompactInner li{font-size:12px;margin:5px 0}
 @media(max-width:520px){.patternCompactMetric b{font-size:14px}}
+
+/* Multiple markets under the same exact upcoming fixture. */
+.patternMarketFixture{padding:10px 0;border-top:1px solid var(--line)}
+.patternMarketFixture:first-of-type{border-top:0}
+.patternMarketFixture>strong{display:block;margin-bottom:9px;font-size:13px}
+.patternMarketRows{display:grid;gap:6px}
+.patternMarketRow{display:grid;grid-template-columns:minmax(88px,1.2fr) minmax(95px,1.5fr) auto;gap:7px;align-items:center;padding:8px 6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:11px}
+.patternMarketPrimary{border-color:var(--green)}
+.patternMarketSelection{font-weight:800;overflow-wrap:anywhere}
+.patternMarketProof{color:var(--muted)}
+.patternMarketOdds{font-size:13px;white-space:nowrap;text-align:right}
+.patternMarketExtra{padding:7px 0}.patternMarketExtra summary{cursor:pointer;color:var(--green);font-size:12px}
+@media(max-width:520px){.patternMarketRow{grid-template-columns:1fr auto}.patternMarketProof{grid-row:2;grid-column:1/3}.patternMarketOdds{grid-row:1;grid-column:2}}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -182,7 +195,7 @@
 <h2>Pattern Test · Inversion Hunter</h2>
 <p class="hint">Fetch completed matchdays from betPawa's past-season archive and current season, compare the same rule across individual seasons, then check its latest current-season results and identify the exact following fixtures. Historical research only; no picks are automatically published.</p>
 <div class="form">
-<label>Leagues <select id="patternTestLeague"><option value="all">All seven leagues</option><option value="English">English (EPL)</option><option value="Italian">Italian</option><option value="French">French</option><option value="German">German</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Spanish">Spanish</option></select></label>
+<label>Leagues <select id="patternTestLeague"><option value="all">All seven leagues</option><option value="English">English (EPL)</option><option value="Spanish">Spanish</option><option value="Italian">Italian</option><option value="German">German</option><option value="French">French</option><option value="Dutch">Dutch</option><option value="Portuguese">Portuguese</option></select></label>
 <label>Highest goals <select id="patternTestTrigger"><option value="total">Total goals in match</option><option value="winner">Goals scored by winner</option></select></label>
 <label>Equal highest <select id="patternTestTies"><option value="all">Test all tied matches</option><option value="first">First fixture position</option></select></label>
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
@@ -309,7 +322,45 @@ function renderPatternSeasonReport(report){
    const pick=document.createElement('div');pick.className='patternCompactPicks';
    const heading=document.createElement('strong');heading.textContent='Next picks · MD '+(report.next_matchday||'—');pick.append(heading);
    for(const item of league.prediction){
-    pick.append(line(item.fixture,item.selection));
+    const fixture=document.createElement('div');fixture.className='patternMarketFixture';
+    const heading=document.createElement('strong');heading.textContent=item.fixture;fixture.append(heading);
+    const marketRows=document.createElement('div');marketRows.className='patternMarketRows';
+    const addMarket=market=>{
+     const row=document.createElement('div');row.className='patternMarketRow';
+     if(market.primary)row.classList.add('patternMarketPrimary');
+     const title=document.createElement('span');title.className='patternMarketSelection';
+     title.textContent=market.selection+(market.primary?' · Primary':'');
+     const proof=document.createElement('span');proof.className='patternMarketProof';
+     proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
+     const price=document.createElement('b');price.className='patternMarketOdds';
+     price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'Odds —';
+     price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'Current betPawa odds unavailable';
+     row.append(title,proof,price);marketRows.append(row);
+    };
+    const markets=Array.isArray(item.markets)?item.markets:[];
+    const preferred=markets.filter(m=>m.primary||m.market==='over25'||m.market==='btts_yes');
+    const other=markets.filter(m=>!preferred.includes(m));
+    const featured=[...preferred,...other].slice(0,4);
+    featured.forEach(addMarket);
+    if(markets.length>featured.length){
+     const extra=document.createElement('details');extra.className='patternMarketExtra';
+     const label=document.createElement('summary');label.textContent='Other markets ('+(markets.length-featured.length)+')';extra.append(label);
+     const hiddenRows=document.createElement('div');hiddenRows.className='patternMarketRows';
+     const mainRows=marketRows;
+     // Reuse the same row renderer but append hidden items to the disclosure.
+     const hidden=markets.filter(m=>!featured.includes(m));
+     for(const market of hidden){
+      const row=document.createElement('div');row.className='patternMarketRow';
+      const title=document.createElement('span');title.className='patternMarketSelection';title.textContent=market.selection;
+      const proof=document.createElement('span');proof.className='patternMarketProof';
+      proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
+      const price=document.createElement('b');price.className='patternMarketOdds';
+      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'Odds —';
+      row.append(title,proof,price);hiddenRows.append(row);
+     }
+     extra.append(hiddenRows);fixture.append(marketRows,extra);
+    }else fixture.append(marketRows);
+    pick.append(fixture);
    }
    card.append(pick);
   }else{
