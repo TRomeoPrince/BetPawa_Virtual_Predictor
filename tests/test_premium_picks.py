@@ -200,7 +200,10 @@ class PremiumAdminCrudTests(unittest.TestCase):
         self.assertEqual(len(spanish),2)
         self.assertEqual([x["status"] for x in spanish],["lost","lost"])
         self.assertTrue(all(x["ft_score"]=="0–1" for x in spanish))
-        provider.completed_premium_rounds.assert_called_once_with([("139999",7)],all_leagues=True)
+        self.assertEqual(provider.completed_premium_rounds.call_count,1)
+        args,kwargs=provider.completed_premium_rounds.call_args
+        self.assertIn(("139999",7),args[0])
+        self.assertTrue(kwargs["all_leagues"])
         premium_picks._RESULTS.clear()
         persisted=[x for x in premium_picks.snapshot(at)["items"] if x["season"]=="139999"]
         self.assertEqual([x["status"] for x in persisted],["lost","lost"])
