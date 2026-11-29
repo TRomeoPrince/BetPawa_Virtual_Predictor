@@ -34,7 +34,7 @@ def _source_groups(rows, trigger, ties):
 
 def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   trigger="total", ties="all", min_tests=12, threshold=.60,
-                  last_n=23, covered_seasons=None):
+                  last_n=23, covered_seasons=None, expected_latest_matchday=None):
     """Select candidate using completed historical seasons; evaluate current separately.
 
     'Season succeeded' means its eligible followed fixtures reached the
@@ -94,6 +94,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   "summary": LABELS[best["role"]] + " → " + MARKET_LABELS[best["market"]] if best else "None — historical evidence is insufficient",
                   "current_season": str(current_season), "latest_settled_matchday": latest,
                   "available_historical_seasons": len(season_ids),
+                  "actual_last_completed_matchday": expected_latest_matchday,
                   "qualified_variations": len(possibilities),
                   "top_alternatives": possibilities[:5],
                   "prediction": [], "current": None,
@@ -109,7 +110,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                 "recent_window": last_n,
                 "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
             }
-            if latest is not None and next_fixtures.get(lg):
+            if latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg):
                 source = [r for r in rows if r["league"] == lg and r["season"] == str(current_season)
                           and r["matchday"] == latest]
                 if source:
@@ -325,7 +326,8 @@ def _execute(feed, job):
         coverage = season_coverage(feed, selected, fixtures)
         report = season_report(fixtures, current_season=str(current["id"]),
                                next_fixtures=next_fixtures,
-                               league=job["league"], trigger=job["trigger"], ties=job["ties"])
+                               league=job["league"], trigger=job["trigger"], ties=job["ties"],
+                               expected_latest_matchday=latest + 1)
         report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16})
