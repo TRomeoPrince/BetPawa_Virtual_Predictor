@@ -536,8 +536,8 @@ $('patternComboButton').addEventListener('click',async()=>{
  }catch(error){feedback('Unable to save My Combo: '+error.message,true)}
  finally{updatePatternPublishCount()}
 });
-$('patternRefreshOdds').addEventListener('click',async()=>{
- const btn=$('patternRefreshOdds');btn.disabled=true;
+$('patternRefreshOdds').addEventListener('click',()=>BPVFeedback.run($('patternRefreshOdds'),async()=>{
+ const btn=$('patternRefreshOdds');
  try{
   const result=await api('/api/admin/pattern-test/odds/refresh',{method:'POST'});
   renderPatternSeasonReport(result.report,result.job_id);
@@ -560,8 +560,7 @@ $('patternRefreshOdds').addEventListener('click',async()=>{
    'No matching market metadata returned for this round.';
   diag.append(body);
  }catch(error){feedback('Odds refresh failed: '+error.message,true)}
- finally{btn.disabled=false}
-});
+}));
 async function pollPatternTest(){
  try{
   const data=await api('/api/admin/pattern-test/history/status',{cache:'no-store'});
@@ -684,7 +683,7 @@ async function loadAnalytics(){
  }catch(e){$('analyticsMeta').textContent='Analytics temporarily unavailable: '+e.message}
  finally{analyticsLoading=false}
 }
-$('refreshAnalytics').addEventListener('click',loadAnalytics);
+$('refreshAnalytics').addEventListener('click',()=>BPVFeedback.run($('refreshAnalytics'),loadAnalytics));
 setInterval(()=>{if(!document.hidden&&document.querySelector('[data-tab="overview"]').classList.contains('active'))loadAnalytics()},60000);
 function renderClients(){
  $('clientRows').replaceChildren();
@@ -1192,7 +1191,7 @@ $('premiumAdminForm').addEventListener('submit',async event=>{
  finally{btn.disabled=false}
 });
 $('premiumCancel').addEventListener('click',newPremiumPick);
-$('premiumRefresh').addEventListener('click',loadPremiumAdminPicks);
+$('premiumRefresh').addEventListener('click',()=>BPVFeedback.run($('premiumRefresh'),loadPremiumAdminPicks));
 newPremiumPick();
 
 async function loadWinProofReviews(){
@@ -1223,7 +1222,7 @@ async function decideWinProof(id,decision){
   feedback(decision==='approved'?'Win proof approved for the homepage.':'Win proof hidden/rejected.');await loadWinProofReviews();
  }catch(e){feedback(e.message,true)}
 }
-$('refreshWinProofs').addEventListener('click',loadWinProofReviews);
+$('refreshWinProofs').addEventListener('click',()=>BPVFeedback.run($('refreshWinProofs'),loadWinProofReviews));
 $('winProofFilter').addEventListener('change',loadWinProofReviews);
 $('importWinProofZip').addEventListener('click',async()=>{
  const file=$('winProofZip').files[0],confirmed=$('winProofRedactionConfirmed').checked;
