@@ -34,7 +34,8 @@ def _source_groups(rows, trigger, ties):
 
 def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   trigger="total", ties="all", min_tests=12, threshold=.60,
-                  last_n=23, covered_seasons=None, expected_latest_matchday=None):
+                  last_n=23, covered_seasons=None, expected_latest_matchday=None,
+                  eligible_past_seasons_by_league=None):
     """Select candidate using completed historical seasons; evaluate current separately.
 
     'Season succeeded' means its eligible followed fixtures reached the
@@ -55,7 +56,9 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
         by_league[g["league"]].append(g)
     results = []
     for lg in rotation.LEAGUE_NAMES if league == "all" else (league,):
-        past = [g for g in by_league[lg] if g["season"] != str(current_season)]
+        past = [g for g in by_league[lg] if g["season"] != str(current_season)
+                and (eligible_past_seasons_by_league is None
+                     or g["season"] in eligible_past_seasons_by_league.get(lg, set()))]
         current = sorted((g for g in by_league[lg] if g["season"] == str(current_season)),
                          key=lambda x: (x["day"], x["position"]))
         season_ids = sorted({g["season"] for g in past}, key=lambda x: (int(x) if x.isdigit() else x))
@@ -324,13 +327,27 @@ def _execute(feed, job):
             failures.append({"source": "upcoming fixtures", "error": type(exc).__name__})
         fixtures = _cached_result_rows()
         coverage = season_coverage(feed, selected, fixtures)
+        # A past season is eligible for season-level consistency only when
+        # *every* listed matchday has scored fixtures for that league.
+        by_league_day = defaultdict(set)
+        for row in fixtures:
+            by_league_day[(row["league"], row["season"])].add(row["matchday"])
+        eligible = defaultdict(set)
+        for s in past:
+            sid = str(s["id"])
+            required = set(range(1, len(feed._season_rounds(s)) + 1))
+            for lg in rotation.LEAGUE_NAMES:
+                if required and required.issubset(by_league_day[(lg, sid)]):
+                    eligible[lg].add(sid)
         report = season_report(fixtures, current_season=str(current["id"]),
                                next_fixtures=next_fixtures,
                                league=job["league"], trigger=job["trigger"], ties=job["ties"],
-                               expected_latest_matchday=latest + 1)
+                               expected_latest_matchday=latest + 1,
+                               eligible_past_seasons_by_league=eligible)
         report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
-                       "source_seasons_available": len(past), "source_season_limit": 16})
+                       "source_seasons_available": len(past), "source_season_limit": 16,
+                       "fully_covered_historical_seasons": {k: len(v) for k,v in eligible.items()}})
         _update(job, report=report, status="complete",
                 message="History checked; see coverage and any missing seasons.")
     except Exception as exc:
