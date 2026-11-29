@@ -384,3 +384,89 @@ def attach_results(snapshot_payload: dict, feed, now: datetime | None = None) ->
                 row["status"] = "awaiting"
                 row["result_summary"] = "Awaiting official FT score"
     return snapshot_payload
+
+def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -> list[dict]:
+    """Atomically publish admin-selected, exact provider-backed next-round picks.
+
+    Never accepts arbitrary fixture names, matches, prices or scores from the
+    browser. All requested selections must be in the latest Pattern Test report.
+    The existing premium schema allows ONE chosen market per fixture.
+    """
+    from .providers.betpawa import _parse_ts
+    from datetime import datetime, timedelta
+    if not report or not report.get("next_matchday"):
+        raise ValueError("Run Pattern Test for an upcoming round before publishing.")
+    if not 1 <= len(selections) <= 30:
+        raise ValueError("Select between 1 and 30 fixtures.")
+    if not report.get("next_round_open_utc") or not report.get("next_round_close_utc"):
+        raise ValueError("The provider has not confirmed the next betting window.")
+    starts=datetime.fromisoformat(report["next_round_open_utc"]).astimezone(EAT)
+    closes=datetime.fromisoformat(report["next_round_close_utc"]).astimezone(EAT)
+    alarm=starts-timedelta(minutes=2)
+    if starts.date()!=closes.date() or starts.date()!=alarm.date() or closes<=starts:
+        raise ValueError("Round crosses EAT midnight; publish through the Premium Picks editor.")
+    if closes<=datetime.now(EAT):
+        raise ValueError("This betting window has expired. Refresh Pattern Test.")
+    if closes-starts>timedelta(minutes=30):
+        raise ValueError("The verified betting window exceeds 30 minutes.")
+    if str(report["current_season"])!=str(selections[0].get("season")):
+        raise ValueError("Season has changed. Refresh the pattern hunt.")
+    valid={}
+    for league in report.get("leagues",[]):
+        for prediction in league.get("prediction",[]):
+            for market in prediction.get("markets",[]):
+                key=(league["league"],prediction["home"],prediction["away"],int(prediction["position"]),market["market"])
+                valid[key]=(prediction,market)
+    prepared=[]
+    distinct=set()
+    for item in selections:
+        if not isinstance(item,dict):
+            raise ValueError("Invalid selection.")
+        if str(item.get("season"))!=str(report["current_season"]) or int(item.get("matchday",0))!=int(report["next_matchday"]):
+            raise ValueError("Stale matchday or season. Run Pattern Test again.")
+        key=(item.get("league"),item.get("home"),item.get("away"),int(item.get("position",0)),item.get("market"))
+        if key not in valid:
+            raise ValueError("That market is not an eligible Pattern Test selection.")
+        fixture,market=valid[key]
+        target=(key[0],key[1],key[2])
+        if target in distinct:
+            raise ValueError("Choose one market per fixture before publishing.")
+        distinct.add(target)
+        data=_validated({
+            "date_eat":starts.date().isoformat(),
+            "season":str(report["current_season"]),
+            "matchday":int(report["next_matchday"]),
+            "fixture":fixture["home"]+" – "+fixture["away"],
+            "selection":market["selection"] if not market["selection"].startswith("BTTS ") else market["selection"].upper(),
+            "alarm_eat":alarm.strftime("%H:%M"),
+            "window_open_eat":starts.strftime("%H:%M"),
+            "window_close_eat":closes.strftime("%H:%M"),
+            "enabled":True,
+        })
+        prepared.append(data)
+    con=_connect()
+    stamp=datetime.now(timezone.utc).isoformat()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        result=[]
+        for d in prepared:
+            cur=con.execute("""
+                INSERT INTO premium_pick_entries
+                (date_eat,season,matchday,fixture,selection,alarm_eat,
+                 window_open_eat,window_close_eat,kind,enabled,
+                 edited_after_open,created_at,updated_at,updated_by)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,(d["date_eat"],d["season"],d["matchday"],d["fixture"],d["selection"],
+                 d["alarm_eat"],d["window_open_eat"],d["window_close_eat"],
+                 d["kind"],1,0,stamp,stamp,int(admin_id)))
+            result.append(_dict(con.execute("SELECT * FROM premium_pick_entries WHERE id=?",(cur.lastrowid,)).fetchone()))
+        con.commit()
+        return result
+    except sqlite3.IntegrityError as exc:
+        con.rollback()
+        raise ValueError("One or more fixtures already exist in Premium Picks; nothing was published. Edit them there.") from exc
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
