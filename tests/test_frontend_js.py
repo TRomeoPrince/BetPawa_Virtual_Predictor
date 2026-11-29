@@ -27,6 +27,18 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("selected.join(',')", source)
         self.assertNotIn('id="patternTestLeague"', source)
 
+    def test_vip_tabs_show_newest_round_and_separate_past(self):
+        source=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        self.assertIn('id="premiumLatestTab"',source)
+        self.assertIn('id="premiumPastTab"',source)
+        self.assertIn('role="tablist"',source)
+        self.assertIn("function premiumRoundKey(item)",source)
+        self.assertIn("item.window_open_eat||''",source)
+        self.assertIn("recent[0].key",source)
+        self.assertIn("items=premiumView==='latest'?items.filter(isLatest):past;",source)
+        self.assertIn("displayPremiumPicks(data.items||[])",source)
+        self.assertNotIn('id="premiumHistoryToggle"',source)
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(
