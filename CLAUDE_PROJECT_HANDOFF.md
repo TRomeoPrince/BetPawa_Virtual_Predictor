@@ -12,6 +12,21 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Combined-league Pattern Test filtering
+
+**Owner request:** On mobile, the Pattern Test league dropdown previously offered only one league or all seven. The owner wants to choose **any combination** of the seven leagues in a single historical hunt—for example English + Spanish + Italian—without being forced to include the rest.
+
+**Implementation in `feature/pattern-test-multi-league-select`:**
+- `frontend/admin.html`: a mobile-friendly expandable league picker with **seven independent checkboxes**, **Select all**, **Clear**, and a compact label summarizing the selection. The default remains all seven; no selection blocks the hunt button.
+- The UI sends `league=English,Spanish,Italian` (URL-encoded) to the existing `POST /api/admin/pattern-test/history/start`; selecting all seven preserves `league=all`; selecting one preserves the legacy behavior.
+- `backend/pattern_season_hunt.py`: `selected_leagues` and `canonical_league_selection` strictly validate comma-separated league names, deduplicate selections, reject unknown/blank values, preserve the official English → Spanish → Italian → German → French → Dutch → Portuguese order, and filter the report to only the selected leagues. Canonicalized job settings keep in-progress-hunt conflict checks accurate.
+- `tests/test_pattern_season_hunt.py`: regressions for subset filtering, stable order, duplicates, all-leagues compatibility and invalid inputs.
+- **Scope safeguard:** the common historical provider cache can still collect all leagues' settled rounds; this selection restricts which leagues are *analyzed and displayed*. It does not necessarily reduce underlying provider requests sevenfold. The manual Premium Picks publishing and live odds refresh still operate on exact returned report selections.
+
+**Acceptance checklist:** Select 2–4 leagues on desktop/mobile, run Pattern Test, ensure only those league cards appear in betPawa order, confirm all-league mode remains unchanged, test no-selection validation, refresh odds for a returned fixture, and confirm that manual Premium Picks publishing still uses the same report/job identity. Avoid editing the site's unrelated navigation. The final commit and deployment status must be verified separately.
+
+---
+
 ## 0. Current progress, project vision and execution roadmap (read this first)
 
 This section was added after the original handover so the incoming developer can see **where BPV stands now, where the owner wants it to go, and what to build next** before diving into the older implementation narrative. Read the dated verification notes carefully. The statuses are **not** promises that every route has been manually tested end to end.
@@ -36,7 +51,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 | Public/client/admin web app | **Implemented** | Landing, login/signup, client market pages, dashboard, admin with major functional tabs | Manual mobile/accessibility and full journey checks |
 | Original strategy engine | **Implemented; rules should remain frozen unless approved** | Backend-only rule definitions, multi-market predictions, personal selection and later grading | Revalidate older strategies with independent newer settled seasons; protect private logic |
 | Historical archive retrieval | **Implemented, incomplete research coverage** | Actual/past season catalog, settled caches, Pattern Test historical job and progress | Import/verify sufficiently many entire past seasons, detect missing rounds/scores; source route resilience |
-| Pattern Test — historical logic | **Implemented; evidence limited** | Winner/loser/both/position high-goal triggers, per-season screening, 3+ current-source-matchday gate, rolling 3/5/10/23 MD windows | Stronger holdout / prospective trials, full matchday audit, broaden pattern families |
+| Pattern Test — historical logic | **Implemented; evidence limited** | Winner/loser/both/position high-goal triggers, per-season screening, **select any combination of leagues**, 3+ current-source-matchday gate, rolling 3/5/10/23 MD windows | Stronger holdout / prospective trials, full matchday audit, broaden pattern families |
 | Current next-matchday picks | **Implemented with safeguards** | Actual next-round fixture matching, alternative BTTS/Over/Under markets, confidence screening | Verify complete scores and valid upcoming fixtures at live run time; avoid stale candidates |
 | Live bookmaker odds | **Partially functioning** | BTTS odds have appeared; full-time Over/Under parser, refresh and diagnostic endpoints exist | Critical: verify real O/U market structure and event-detail API, freshness, time stamp and quote identity |
 | Pattern Test → Premium Picks | **Implemented and unit-tested** | Check multiple fixtures, choose one market each, confirm and submit atomically to existing publisher | Live authenticated publish/unpublish/visibility test across 7 leagues; full team names may fail legacy validator |
