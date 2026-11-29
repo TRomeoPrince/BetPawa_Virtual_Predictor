@@ -8,6 +8,35 @@ def row(season, day, pos, home, away, h, a, league="French"):
 
 
 class PatternSeasonHistoryTests(unittest.TestCase):
+    def test_large_trusted_settled_archive_does_not_hit_public_50k_cap(self):
+        # Mimic the real settled round cache with more than 50,000 fixtures,
+        # while keeping user-provided analyses subject to the public limit.
+        import unittest.mock as mock
+        fixture=row("101",1,1,"AAA","BBB",2,1,league="English")
+        many=[fixture]*50001
+        with self.assertRaisesRegex(ValueError,"50,000"):
+            season_report(many,"102",league="English",min_tests=5)
+        # Internal mode has a bounded 250,000-entry ceiling, not unlimited
+        # input; duplicate positions still fail source-integrity validation.
+        with self.assertRaisesRegex(ValueError,"Duplicate"):
+            season_report(many,"102",league="English",min_tests=5,trusted_cache=True)
+        with mock.patch("backend.pattern_season_hunt.rotation._normalize",
+                        return_value=[]) as normalize:
+            season_report(many,"102",league="English",min_tests=5,trusted_cache=True)
+            self.assertEqual(normalize.call_args.kwargs["max_fixtures"],250000)
+            self.assertEqual(len(normalize.call_args.args[0]),50001)
+
+    def test_external_cap_and_selected_league_filter(self):
+        import unittest.mock as mock
+        fixtures=[row("101",1,1,"AAA","BBB",2,1,league="English"),
+                  row("101",1,1,"CCC","DDD",1,0,league="Spanish")]
+        with mock.patch("backend.pattern_season_hunt.rotation._normalize",
+                        return_value=[]) as normalize:
+            result=season_report(fixtures,"102",league="English",min_tests=5)
+            self.assertEqual(normalize.call_args.kwargs["max_fixtures"],50000)
+            self.assertEqual(len(normalize.call_args.args[0]),1)
+            self.assertEqual(result["selected_leagues"],["English"])
+
     def test_multiple_leagues_only_in_provider_order(self):
         fixtures=[
             row("101",1,1,"AAA","BBB",4,1,league="English"),

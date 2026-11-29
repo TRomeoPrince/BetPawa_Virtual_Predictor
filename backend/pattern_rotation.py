@@ -23,9 +23,12 @@ def _hit(row, market):
     }[market]
 
 
-def _normalize(rows):
-    if len(rows) > 50000:
-        raise ValueError("At most 50,000 historical fixtures per request.")
+def _normalize(rows, *, max_fixtures=50000):
+    # Public/ad-hoc research requests retain the 50,000 fixture safety limit.
+    # The server-owned settled-round cache is handled separately by the
+    # historical season hunter using a larger, explicitly bounded cap.
+    if len(rows) > max_fixtures:
+        raise ValueError(f"At most {max_fixtures:,} historical fixtures per request.")
     out = []
     seen = set()
     for raw in rows:

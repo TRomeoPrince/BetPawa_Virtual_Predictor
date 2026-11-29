@@ -1,7 +1,7 @@
-/* Stadium Neon client layout, built from existing account-scoped BPV APIs.
-   No simulated wagers, performance percentages, confidence or bookmaker odds.
-   The layout is visible ONLY when this browser chooses Stadium Neon.
-   Other saved themes and all existing client pages/functions remain intact. */
+/* Unified BPV client layout, built from existing account-scoped BPV APIs.
+   Every theme uses the SAME navigation, saved picks, research and calculator.
+   The theme picker only changes colors and decoration; access and data do
+   not change. No simulated bets, confidence, odds or results. */
 (() => {
   "use strict";
   const page = location.pathname;

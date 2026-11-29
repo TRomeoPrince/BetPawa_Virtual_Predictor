@@ -2048,3 +2048,215 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
     padding:11px 12px;
   }
 }
+
+
+/* Shared BPV workspace layout — independent of visual theme.
+   The same navigation, research rail, stats and saved selections are present
+   in every theme. Stadium is allowed different glass/colors, not features. */
+:root[data-bpv-theme] .stadium-shell:not(.stadium-market-shell){
+  grid-template-columns:minmax(218px,252px) minmax(0,1fr) minmax(248px,305px);
+}
+:root[data-bpv-theme] .stadium-shell .stadium-overview{
+  display:block;
+  margin-bottom:20px;
+}
+:root[data-bpv-theme] .stadium-shell .stadium-rail{
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  min-width:0;
+  grid-column:3;
+  grid-row:1;
+  position:sticky;
+  top:18px;
+  max-height:calc(100dvh - 36px);
+  overflow-y:auto;
+}
+:root[data-bpv-theme] .stadium-shell .stadium-content{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+}
+:root[data-bpv-theme] .stadium-shell .stadium-content > .eyebrow:first-child,
+:root[data-bpv-theme] .stadium-shell .stadium-content > .eyebrow:first-child + h1,
+:root[data-bpv-theme] .stadium-shell .stadium-content > .eyebrow:first-child + h1 + #welcome{
+  display:none;
+}
+:root[data-bpv-theme][data-bpv-page="picks"] .stadium-content > :is(.hero,.stats){
+  display:none;
+}
+/* Neutral-theme appearance uses palette tokens. Stadium Neon keeps its
+   established glass treatment from the theme-specific declarations above. */
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) :is(
+ .stadium-table-section,.stadium-side-panel,.stadium-stat,.stadium-rec,
+ .stadium-live-feed,.stadium-calc-result){
+  color:var(--bpv-text);
+  background:var(--bpv-surface);
+  border:1px solid var(--bpv-border);
+  box-shadow:var(--bpv-shadow);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) :is(.stadium-table-section,.stadium-side-panel){
+  border-radius:16px;
+  overflow:hidden;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-overview h1,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-panel-header h2,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-stat-value,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-rec strong,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table td strong{
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) :is(
+ .stadium-muted,.stadium-subtitle,.stadium-stat-label,.stadium-stat-foot,
+ .stadium-panel-header small,.stadium-disclaimer,.stadium-rec small,
+ .stadium-live-feed,.stadium-calc label,.stadium-calc-result small){
+  color:var(--bpv-muted);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-stat{
+  padding:16px 13px;
+  border-bottom:3px solid var(--bpv-primary);
+  border-radius:14px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-stat-value{
+  display:block;
+  font-size:clamp(21px,2vw,30px);
+  margin-top:8px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin:0 0 20px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-overview h1{
+  font-size:clamp(23px,3vw,36px);
+  margin:4px 0 8px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-panel-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px;
+  border-bottom:1px solid var(--bpv-border);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table-scroll{
+  max-width:100%;
+  overflow-x:auto;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table{
+  width:100%;
+  min-width:545px;
+  border-collapse:collapse;
+  font-size:12px;
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table th,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table td{
+  text-align:left;
+  padding:12px;
+  border-bottom:1px solid var(--bpv-border);
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-table th{
+  background:var(--bpv-raised);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-rec{
+  padding:12px;
+  border-radius:10px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-recs,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-h2h-list{
+  display:grid;
+  gap:9px;
+  padding:12px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-calc{
+  padding:14px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-calc label{
+  display:grid;
+  gap:6px;
+  margin-bottom:13px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-calc input{
+  width:100%;
+  padding:10px;
+  border:1px solid var(--bpv-border);
+  border-radius:9px;
+  background:var(--bpv-surface);
+  color:var(--bpv-text);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-calc-result{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  padding:12px;
+  border-radius:12px;
+  background:var(--bpv-raised);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-calc-result b,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-rec-market,
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-heading-icon{
+  color:var(--bpv-link);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-status{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:7px;
+  background:var(--bpv-warn-bg);
+  color:var(--bpv-warning);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-status.won{
+  background:var(--bpv-positive-bg);color:var(--bpv-link);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-status.lost{
+  background:var(--bpv-negative-bg);color:var(--bpv-danger);
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-recs-actions{
+  display:flex;
+  gap:9px;
+  padding:0 12px 12px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-recs-actions :is(a,button){
+  flex:1;
+  background:var(--bpv-primary);
+  color:var(--bpv-on-primary);
+  padding:10px 6px;
+  border-radius:9px;
+  text-align:center;
+  text-decoration:none;
+  border:1px solid var(--bpv-border);
+  font-size:12px;
+}
+:root[data-bpv-theme]:not([data-bpv-theme="stadium"]) .stadium-recs-actions :is(a,button):disabled{
+  opacity:.55;
+}
+@media(max-width:1180px){
+ :root[data-bpv-theme] .stadium-shell:not(.stadium-market-shell){
+   grid-template-columns:minmax(210px,245px) minmax(0,1fr);
+ }
+ :root[data-bpv-theme] .stadium-shell .stadium-rail{
+   grid-column:2;
+   grid-row:2;
+   position:static;
+   max-height:none;
+ }
+}
+@media(max-width:760px){
+ :root[data-bpv-theme] .stadium-shell:not(.stadium-market-shell){
+   grid-template-columns:minmax(0,1fr);
+ }
+ :root[data-bpv-theme] .stadium-shell .stadium-content{
+   grid-column:1;
+   grid-row:2;
+ }
+ :root[data-bpv-theme] .stadium-shell .stadium-rail{
+   grid-column:1;
+   grid-row:3;
+ }
+}
+@media(max-width:610px){
+ :root[data-bpv-theme] .stadium-shell .stadium-stats{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
