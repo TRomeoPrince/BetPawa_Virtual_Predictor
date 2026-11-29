@@ -64,6 +64,7 @@
     proof:["M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z","M8 8h.01","m3 17 5-5 4 4 3-3 6 6"],
     vip:["m2 8 5 4 5-7 5 7 5-4-2 11H4L2 8Z","M4 19h16"],
     admin:["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.94 1.94-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V21h-2.74v-.05a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.94-1.94.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.52-1H5v-2.74h.05a1.65 1.65 0 0 0 1.52-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.94-1.94.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.52V5h2.74v.05a1.65 1.65 0 0 0 1 1.52 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.94 1.94-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.52 1H20v2.74h-.05a1.65 1.65 0 0 0-1.52 1Z"],
+    account:["M20 21a8 8 0 0 0-16 0","M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
     logout:["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4","M16 17l5-5-5-5","M21 12H9"]
   });
   function navIcon(name){
@@ -117,18 +118,63 @@
   );
   nav.append(adminConsole);
 
-  const logOut=el("button","bpv-side-link bpv-side-logout","Sign out");
+  // One account entry at the bottom: Sign Out is a deliberate account action,
+  // never a primary navigation destination. <details> works with touch and keyboard.
+  const accountMenu=el("details","bpv-account-menu");
+  accountMenu.id="bpv-account-menu";
+  const accountTrigger=el("summary","bpv-account-trigger");
+  accountTrigger.append(navIcon("account"));
+  const accountLabel=el("span","bpv-account-name","My Account");
+  const accountMeta=el("small","bpv-account-meta","Account & settings");
+  const accountCopy=el("span","bpv-account-copy");
+  accountCopy.append(accountLabel,accountMeta);
+  accountTrigger.append(accountCopy,el("span","bpv-account-chevron","⌄"));
+  accountTrigger.setAttribute("aria-label","My Account menu");
+  accountTrigger.title="My Account";
+  const accountLinks=el("div","bpv-account-links");
+  accountLinks.id="bpv-account-links";
+  function accountLink(label,href){
+    const anchor=el("a","bpv-account-link",label);
+    anchor.href=href;
+    return anchor;
+  }
+  accountLinks.append(
+    accountLink("Profile & security","/client#accountSecurity"),
+    accountLink("My subscription","/client#subscriptionPlans")
+  );
+  const appearance=el("button","bpv-account-link","Appearance & themes");
+  appearance.type="button";
+  appearance.addEventListener("click",()=>{
+    accountMenu.open=false;
+    const picker=document.getElementById("bpv-theme-toggle");
+    if(picker)picker.click();
+    else location.assign("/client");
+  });
+  accountLinks.append(appearance);
+  const logOut=el("button","bpv-account-link bpv-account-logout","Sign Out");
   logOut.type="button";
-  logOut.replaceChildren(navIcon("logout"),el("span","bpv-side-label","Sign out"));
-  logOut.title="Sign out";
-  nav.append(logOut);
+  accountLinks.append(logOut);
+  accountMenu.append(accountTrigger,accountLinks);
+  accountMenu.addEventListener("click",event=>{
+    if(event.target.closest("a"))accountMenu.open=false;
+  });
+  document.addEventListener("click",event=>{
+    if(accountMenu.open&&!accountMenu.contains(event.target))accountMenu.open=false;
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&accountMenu.open){
+      event.preventDefault();
+      accountMenu.open=false;
+      accountTrigger.focus();
+    }
+  });
   const navNotice=el("span","bpv-side-notice","");
   navNotice.setAttribute("role","status");
   navNotice.setAttribute("aria-live","polite");
-  nav.append(navNotice);
+  accountLinks.append(navNotice);
   const sideFooter=el("p","bpv-sidebar-footer",
     "25+ only · Independent virtual-football analysis. Betting can be psychologically harmful.");
-  sidebar.append(sideHeading,tier,nav,sideFooter);
+  sidebar.append(sideHeading,tier,nav,accountMenu,sideFooter);
   // Desktop icon rail is a presentation choice, not a change to access,
   // navigation, session state or feature availability.
   const collapseKey="bpv-sidebar-collapsed-v1";
@@ -477,6 +523,8 @@
       const admin=account.role==="admin";
       const vip=admin||!!account.subscription?.is_active;
       tier.textContent=admin?"ADMIN":vip?"VIP":"FREE";
+      accountLabel.textContent=String(account.display_name||account.username||"My Account").slice(0,48);
+      accountMeta.textContent=admin?"Administrator":vip?"VIP member":"Free member";
       tier.title=admin?"Administrator access":vip?"Your VIP subscription is active":"Free membership";
       adminConsole.hidden=!admin;
       const vipLink=navAnchors.get("vip");
@@ -497,6 +545,8 @@
       }
     }catch(_){
       tier.textContent="Account unavailable";
+      accountLabel.textContent="My Account";
+      accountMeta.textContent="Account details unavailable";
     }
   }
   async function loadSaved(){
