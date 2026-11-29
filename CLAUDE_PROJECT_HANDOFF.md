@@ -12,6 +12,23 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Direct Premium Publish and unified confirmation dialogs
+
+**Owner feedback:** The browser-native `bpvirtual.cc.cd says: Publish 1 selected fixture/market pick(s)?` popup on admin Pattern Test is redundant, visually inconsistent with the themes, and interrupts the publishing flow. The owner explicitly wants the existing **Publish to Premium Picks** button to perform that action without a secondary confirmation. Other browser-native `confirm()`, `prompt()`, and `alert()` experiences should become more polished and responsive.
+
+**Implementation on branch `feature/theme-dialogs-direct-premium-publish`:**
+- In `frontend/admin.html`, `publishPatternSelections()` directly submits the explicitly checked fixture/market entries to the **existing protected admin endpoint**, `POST /api/admin/pattern-test/publish`. **No extra confirmation**; successful/failed outcomes remain visible in the existing admin feedback. **Nothing is auto-published** merely by selecting markets, running a hunt, or changing themes.
+- The server still independently verifies the current authenticated administrator, same-origin write protection, completed research job ID, provider-confirmed trading window, exact eligible fixtures/markets, duplicate/expiry checks and atomic database transaction. Removing the unnecessary client popup does not bypass any of these safeguards.
+- `frontend/bpv-themes.js` exposes `BPVDialogs.confirm(message,options)`, `BPVDialogs.prompt(message,defaultValue,options)` and `BPVDialogs.alert(message,options)`: asynchronous, accessible native `<dialog>` elements rendered within BPV with Cancel/Escape support and queued interactions.
+- `frontend/bpv-themes.css` styles confirmations, destructive warnings, audit-detail forms, focus states, backdrop and entrance transitions using the active theme palette; mobile screens and reduced-motion preferences are supported.
+- `frontend/admin.html`, `client.html`, `picks.html`, `market.html` migrate browser-native alerts, prompts and confirms to those components. Destructive account deletion, payment verification, commission reversal, withdrawal payout confirmation, contributor attribution and public proof publication **retain explicit manual review**; they have not been converted to one-click actions.
+- Confirmation prompts that request a rejection reason now distinguish Cancel from an intentionally blank response; rejected transactions must not accidentally proceed when the dialog is dismissed.
+- Regression tests verify that the Premium Publish handler contains no confirm while other critical admin actions still have a confirmation, that the themed dialogs exist, and that no native browser prompts remain in the four interactive pages.
+
+**Manual acceptance:** In Admin → Pattern Test select a valid market, click Publish, and verify immediate server action and clear success/error message without a `bpvirtual.cc.cd says` browser popup. Test a destructive action's cancellation in the new theme-aware dialog, ensure no side effect occurs, and check an input dialog (e.g. withdrawal reference), including Escape and missing required text. Check on desktop/mobile and under every BPV color theme. **Only claim deployed when PR merged, GitHub checks pass and Railway reports the exact commit as SUCCESS.**
+
+---
+
 ## Latest progress update — 29 November 2026: Interactive controls, sidebar minimization and per-pick league labels
 
 **Owner requests:** Make BPV's shared site feel more live and responsive: all themes should highlight buttons on hover and show actual pressed/click feedback; Refresh buttons should animate **while their real requests are in flight**; the desktop side navigation should be minimizable without removing links; the VIP Picks table should show each pick's league rather than relying on an aggregate league count. The owner also plans to add more theme choices later, so avoid hardcoding feature behavior to particular theme names.
