@@ -236,7 +236,7 @@ def save_entry(data, admin_id: int, entry_id: int | None = None) -> dict:
         return _dict(con.execute("SELECT * FROM premium_pick_entries WHERE id=?",(ident,)).fetchone())
     except sqlite3.IntegrityError as exc:
         con.rollback()
-        raise ValueError("That fixture and selection already exist in this season and matchday. Edit it instead.") from exc
+        raise ValueError("That fixture/market selection already exists in this season and matchday. Edit it instead.") from exc
     except Exception:
         con.rollback()
         raise
