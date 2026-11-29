@@ -35,7 +35,8 @@ def _source_groups(rows, trigger, ties):
 def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   trigger="total", ties="all", min_tests=12, threshold=.60,
                   last_n=23, covered_seasons=None, expected_latest_matchday=None,
-                  eligible_past_seasons_by_league=None, source_expected_fixture_counts=None):
+                  eligible_past_seasons_by_league=None, source_expected_fixture_counts=None,
+                  next_quotes=None):
     """Select candidate using completed historical seasons; evaluate current separately.
 
     'Season succeeded' means its eligible followed fixtures reached the
@@ -50,6 +51,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
     if not (5 <= min_tests <= 1000 and .5 <= threshold <= 1 and 1 <= last_n <= 100):
         raise ValueError("Invalid testing thresholds")
     next_fixtures = next_fixtures or {}
+    next_quotes = next_quotes or {}
     groups = _source_groups(rows, trigger, ties)
     by_league = defaultdict(list)
     for g in groups:
@@ -155,9 +157,53 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                 source = [r for r in rows if r["league"] == lg and r["season"] == str(current_season)
                           and r["matchday"] == latest]
                 if source:
-                    record["prediction"] = next_round_watchlist(
-                        source, next_fixtures[lg], best["role"], best["market"], trigger, ties
-                    )
+                    # Multiple market inversions on the SAME triggered fixture:
+                    # the most historically consistent choice is marked as
+                    # primary, while other markets remain visible for comparison.
+                    # Current-season outcomes are descriptive, not used to select
+                    # the historic primary rule.
+                    market_picks = {}
+                    for candidate_market in MARKETS:
+                        past_values = _successes(past, best["role"], candidate_market)
+                        current_values = _successes(current, best["role"], candidate_market)
+                        if len(past_values) < min_tests or not current_values:
+                            continue
+                        prior = next_round_watchlist(
+                            source, next_fixtures[lg], best["role"],
+                            candidate_market, trigger, ties,
+                        )
+                        for pick in prior:
+                            fixture_key = (pick["home"].casefold(), pick["away"].casefold(), pick["position"])
+                            if fixture_key not in market_picks:
+                                market_picks[fixture_key] = {
+                                    "fixture": pick["fixture"],
+                                    "home": pick["home"], "away": pick["away"],
+                                    "position": pick["position"],
+                                    "role": best["role"],
+                                    "trigger_fixture": pick["trigger_fixture"],
+                                    "trigger_score": pick["trigger_score"],
+                                    "markets": [],
+                                }
+                            quoted = next_quotes.get((lg, pick["home"].casefold(), pick["away"].casefold()), {})
+                            market_picks[fixture_key]["markets"].append({
+                                "market": candidate_market,
+                                "selection": MARKET_LABELS[candidate_market],
+                                "past_wins": sum(past_values),
+                                "past_n": len(past_values),
+                                "past_rate": round(sum(past_values)/len(past_values), 4),
+                                "current_wins": sum(current_values),
+                                "current_n": len(current_values),
+                                "current_rate": round(sum(current_values)/len(current_values), 4),
+                                "decimal_odds": quoted.get(candidate_market),
+                                "primary": candidate_market == best["market"],
+                                "quote_status": "live" if candidate_market in quoted else "unavailable",
+                            })
+                    for item in market_picks.values():
+                        item["markets"].sort(key=lambda m: (
+                            not m["primary"], m["decimal_odds"] is None,
+                            -(m["decimal_odds"] or 0), -m["past_rate"],
+                        ))
+                    record["prediction"] = sorted(market_picks.values(), key=lambda p: p["position"])
         if covered_seasons:
             record["coverage"] = covered_seasons.get(lg, [])
         results.append(record)
@@ -260,11 +306,17 @@ def season_coverage(feed, seasons, cached_rows):
 
 
 def fetch_watchlist(feed, current, next_index):
-    """Get ONLY the provider's next fixture list, with scores deliberately omitted."""
+    """Get only next-round fixtures and verified, fresh event-level odds.
+
+    Quotes are not available once the provider round trading window closes.
+    Cache age is capped at 30 seconds for all live sportsbook prices.
+    """
     from .db import get_cached_round
+    from .providers.betpawa import _parse_ts
+    from .pattern_live_quotes import quotes_for_round
     rounds = feed._season_rounds(current)
     if next_index is None or next_index >= len(rounds):
-        return {}, None
+        return {}, None, {}
     r = rounds[next_index]
     rid = str(r["id"])
     payload = get_cached_round(rid, max_age_seconds=30)
@@ -275,9 +327,11 @@ def fetch_watchlist(feed, current, next_index):
             {"season_id": str(current["id"]), "matchday": next_index+1, "round": r})
         payload = payloads.get(rid)
     if payload is None:
-        return {}, next_index + 1
+        return {}, next_index + 1, {}
     grouped = feed.normalize_round(payload, include_scores=False)
-    return grouped, next_index + 1
+    closing = _parse_ts((r.get("tradingTime") or {}).get("end"))
+    live_quotes = quotes_for_round(payload) if closing is not None and closing > time() else {}
+    return grouped, next_index + 1, live_quotes
 
 
 _lock = Lock()
@@ -423,9 +477,9 @@ def _execute(feed, job):
         if source_payload is not None:
             all_source_fixtures = feed.normalize_round(source_payload, include_scores=False)
             expected_source_counts = {lg: len(matches) for lg, matches in all_source_fixtures.items()}
-        next_fixtures, next_md = {}, None
+        next_fixtures, next_md, next_quotes = {}, None, {}
         try:
-            next_fixtures, next_md = fetch_watchlist(feed, current, latest + 1)
+            next_fixtures, next_md, next_quotes = fetch_watchlist(feed, current, latest + 1)
         except Exception as exc:
             failures.append({"source": "upcoming fixtures", "error": type(exc).__name__})
         fixtures = _cached_result_rows()
@@ -447,7 +501,8 @@ def _execute(feed, job):
                                league=job["league"], trigger=job["trigger"], ties=job["ties"],
                                expected_latest_matchday=latest + 1,
                                eligible_past_seasons_by_league=eligible,
-                               source_expected_fixture_counts=expected_source_counts)
+                               source_expected_fixture_counts=expected_source_counts,
+                               next_quotes=next_quotes)
         report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16,
