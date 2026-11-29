@@ -174,6 +174,47 @@ class PremiumAdminCrudTests(unittest.TestCase):
         self.assertEqual(len([x for x in premium_picks.list_entries(include_disabled=True)
                               if x["season"]=="139999"]),2)
 
+    def test_multileague_premium_results_persist_and_survive_reconnect(self):
+        from unittest.mock import Mock
+        provider=Mock()
+        provider.completed_premium_rounds.return_value={
+            ("139999",7):{
+                "English":[{"home":"Brentford","away":"Sunderland","position":1,
+                            "ft_home":2,"ft_away":1}],
+                "Spanish":[{"home":"Malaga","away":"Alaves","position":3,
+                            "ft_home":0,"ft_away":1}],
+            }
+        }
+        today=datetime.now(premium_picks.EAT).date()
+        past=(today-timedelta(days=2)).isoformat()
+        for market in ("Over 2.5","BTTS YES"):
+            premium_picks.save_entry({
+                "date_eat":past,"season":"139999","matchday":7,
+                "league":"Spanish","target_position":3,
+                "fixture":"MGA – ALA","selection":market,
+                "alarm_eat":"17:58","window_open_eat":"18:00","window_close_eat":"18:05",
+            },1)
+        at=datetime.now(premium_picks.EAT)
+        results=premium_picks.attach_results(premium_picks.snapshot(at),provider,now=at)
+        spanish=[x for x in results["items"] if x["season"]=="139999"]
+        self.assertEqual(len(spanish),2)
+        self.assertEqual([x["status"] for x in spanish],["lost","lost"])
+        self.assertTrue(all(x["ft_score"]=="0–1" for x in spanish))
+        provider.completed_premium_rounds.assert_called_once_with([("139999",7)],all_leagues=True)
+        premium_picks._RESULTS.clear()
+        persisted=[x for x in premium_picks.snapshot(at)["items"] if x["season"]=="139999"]
+        self.assertEqual([x["status"] for x in persisted],["lost","lost"])
+        self.assertTrue(all(x["graded_at"] for x in persisted))
+        premium_picks.attach_results(premium_picks.snapshot(at),provider,now=at)
+        self.assertEqual(provider.completed_premium_rounds.call_count,1)
+
+    def test_legacy_source_rows_remain_preserved_with_new_columns(self):
+        rows=premium_picks.list_entries(include_disabled=True)
+        legacy=[x for x in rows if x["season"]=="139445"]
+        self.assertEqual(len(legacy),7)
+        self.assertTrue(all("league" in x and "target_position" in x for x in legacy))
+        self.assertTrue(all("result_status" in x and "graded_at" in x for x in legacy))
+
     def test_original_bre_win_preserved_and_admin_edits_are_auditable(self):
         entries=premium_picks.list_entries()
         self.assertEqual(len(entries),9)
