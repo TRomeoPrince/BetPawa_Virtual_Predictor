@@ -156,6 +156,24 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.bpv-dialog-actions button',css)
         self.assertNotIn('font-family:"Times New Roman"',css)
 
+    def test_homepage_market_tour_and_pricing_are_interactive_and_truthful(self):
+        home=(FRONTEND / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-demo-market="overs"',home)
+        self.assertIn('data-demo-market="unders"',home)
+        self.assertIn('data-demo-market="btts"',home)
+        self.assertIn('data-demo-market="wins"',home)
+        self.assertIn('aria-pressed="true"',home)
+        self.assertIn("function selectMarket(id)",home)
+        self.assertIn("heading.textContent=item[0]",home)
+        self.assertIn("description.textContent=item[1]",home)
+        self.assertIn("No live fixture or performance data shown.".lower(),home.lower())
+        self.assertIn('class="planGrid" aria-label="VIP subscription durations"',home)
+        self.assertEqual(home.count('<article class="plan">'),5)
+        self.assertIn('id="proofWindow" hidden',home)
+        self.assertIn("if(!list.length){empty.hidden=false;return;}",home)
+        self.assertIn("document.getElementById('proofWindow').hidden=false;",home)
+        self.assertNotIn("sample win rate",home.lower())
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
