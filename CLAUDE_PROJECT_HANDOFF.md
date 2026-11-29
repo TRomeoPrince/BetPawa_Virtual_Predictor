@@ -854,3 +854,24 @@ If future GitHub notification says failed, inspect its specific run ID, commit S
 ## 21. Direct instruction to Claude
 
 You are taking responsibility for this BPV project. Read the repository, verify the current branch and deployment, and continue development from the real code rather than restarting the project. Preserve production data, customer subscriptions, wallet balances, payment evidence, account security, private rule definitions and the site's existing navigation. Use historical, season-aware research with independent checks; distinguish historical success from real-money profitability and never fabricate betPawa odds or outcomes. When the owner requests implementation, execute tests and make the actual repository/deployment changes available through the normal PR/CI/Railway flow. Report exact completed work and what still needs verification. This handover provides context; the repository, production state and the owner remain the final sources of truth.
+
+
+---
+
+## 22. Release update — 2026-11-29: interactions and attachment selection
+
+**Authoritative baseline:** main commit `8bcc706abba87c5cdc3811017d34b24ce78e7a50` introduced BPV's sitewide interactive-feedback layer and had a Railway SUCCESS deployment before this follow-up. The previous `5d19dc3956639a0b6959528a98412919fefbfe6c` release replaced native browser confirms with theme-aware dialogs and removed the extra Pattern Test → Premium Picks publishing confirmation.
+
+**Current release PR:** [#63](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/63), branch `feature/bpv-file-feedback-20261129`. File selection now gives an accessible, local-only filename/count and combined size summary next to `input[type=file]`, including empty selection, readable wrapping, and keyboard focus styling. A regression test protects the behavior. No file is uploaded by selection alone and the server is still authoritative for type, size, approval, and receipt validation.
+
+**Existing interaction layer to retain:** shared BPVUI toast, navigation progress, online/offline notices, button feedback, input validity feedback, back-to-top, and reduced-motion handling. Keep actual action semantics, do not invent successful network updates. All themes must retain the same client workspace structure.
+
+**Must preserve:** existing sidebar, Premium Picks and matchday navigation; direct one-click Pattern Test Premium publication (NO redundant confirmation), sensitive-operation custom dialogs; backend prediction/market algorithms, permissions and manual payment verification, wallet/referral ledgers, historic results, production volume at `/var/data`.
+
+**Corrections to older guidance above:** In section 17, the proposed extra "simple publish confirmation review" is obsolete: do **not** reintroduce a confirmation for Pattern Test → Premium Picks. A visible selection count, disabled/busy button and result notification are sufficient. Do not replace browser confirm() with native prompts; use established BPVDialogs for other sensitive actions.
+
+**CI/deployment evidence:** Initial PR #63 code commit `8bf16bfd6fd2bf194e58329cdec723e10b8ea492` passed GitHub Actions "Predictor Tests" run #590 (ID 46304020158). A subsequent documentation-only commit will require checking the final PR head and checks before merge. Railway production was verified as using GitHub main with an attached persistent volume; its prior deployment `899fef3e-88c6-4a42-ac5a-f7ab0e849e2f` was SUCCESS. Do not assume PR #63 is deployed until the merge commit and Railway production status are independently verified.
+
+**Next development opportunities:** Real filter and retry interaction improvements in admin tables and market/history views; keyboard chart exploration; usable loading/empty states; mobile touch interactions. Prefer incremental tests over large redesigns. Do not fabricate research results or claim a high win rate based only on cherry-picked history.
+
+**Future handover rule:** Update this file after substantial feature changes with PR number, exact merged main SHA, CI proof, deployment ID and observed health; clearly mark pending steps, especially authenticated production testing.

@@ -393,6 +393,33 @@
         card.classList.add("bpv-just-changed");
       }
     });
+    // File selections show a truthful, locally-derived summary. Never upload,
+    // log, preview or transmit a receipt merely because it was selected.
+    document.addEventListener("change",function(event){
+      var input=event.target;
+      if(!input.matches||!input.matches('input[type="file"]'))return;
+      var files=input.files;
+      var id=input.id||input.name||"attachment";
+      var note=input.nextElementSibling;
+      if(!note||!note.classList.contains("bpv-file-selection")){
+        note=document.createElement("small");
+        note.className="bpv-file-selection";
+        note.setAttribute("role","status");
+        note.setAttribute("aria-live","polite");
+        input.insertAdjacentElement("afterend",note);
+      }
+      if(!files||!files.length){note.textContent="No file selected";return;}
+      var total=0;
+      for(var i=0;i<files.length;i++)total+=files[i].size||0;
+      var first=files[0].name||"File";
+      var label=files.length===1?first:(files.length+" files selected");
+      var size=total<1024?total+" B":total<1048576?(total/1024).toFixed(1)+" KB":(total/1048576).toFixed(2)+" MB";
+      note.textContent=label+" · "+size;
+      if(input.accept&&files.length===1){
+        // Browser accept is only a picker hint; server validation stays authoritative.
+        note.title="File type and size are checked when submitted";
+      }
+    });
     document.addEventListener("animationend",function(event){
       if(event.target.classList&&event.target.classList.contains("bpv-just-changed"))
         event.target.classList.remove("bpv-just-changed");
