@@ -178,7 +178,7 @@ async function checkMarketAccess(){
     note.hidden=false;
   }catch(_){/* Existing Check Predictions control reports API errors directly. */}
 }
-$('#go').onclick=check;$('#refresh').onclick=async()=>{try{const h=await json('/api/history/'+page+'/refresh',{method:'POST'});renderHistory(h);await loadHistory()}catch(e){alert(e.message)}};$('#logoutLink').onclick=async e=>{e.preventDefault();await fetch('/api/auth/logout',{method:'POST'});location.href='/login'};
+$('#go').onclick=check;$('#refresh').onclick=()=>BPVFeedback.run($('#refresh'),async()=>{try{const h=await json('/api/history/'+page+'/refresh',{method:'POST'});renderHistory(h);await loadHistory()}catch(e){alert(e.message)}});$('#logoutLink').onclick=async e=>{e.preventDefault();await fetch('/api/auth/logout',{method:'POST'});location.href='/login'};
 loadHistory();
 checkMarketAccess();
 
