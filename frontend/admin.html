@@ -502,7 +502,7 @@ async function publishPatternSelections(){
   position:group.item.position,market:checkbox.value
  }));
  if(choices.some(x=>!x.market)){feedback('Select at least one market.',true);return}
- if(!confirm('Publish '+choices.length+' selected fixture/market pick(s) to Premium Picks? These become visible to eligible subscribers.'))return;
+ // Publishing is the explicit admin action. Server retains atomic validation.
  const btn=$('patternPublishButton');btn.disabled=true;
  try{
   const result=await api('/api/admin/pattern-test/publish',{method:'POST',
@@ -756,11 +756,13 @@ async function reviewPurchase(id,approve){
     feedback('For a new customer, enter the current public HTTPS website URL to create their activation link.',true);
     return;
   }
-  verified=confirm('Have you INDEPENDENTLY verified that the full payment reached your MTN account or cryptocurrency wallet?\n\nOnly approve after checking settlement.');
+  verified=await BPVDialogs.confirm('Have you INDEPENDENTLY verified that the full payment reached your MTN account or cryptocurrency wallet?\n\nOnly approve after checking settlement.');
   if(!verified)return;
  }else{
-  if(!confirm('Reject this payment request?'))return;
-  reason=prompt('Rejection reason (optional):')||'Payment not verified';
+  if(!await BPVDialogs.confirm('Reject this payment request?'))return;
+  const entered=await BPVDialogs.prompt('Rejection reason (optional):','',{title:'Reject payment request',danger:true,okLabel:'Reject payment'});
+  if(entered===null)return;
+  reason=entered.trim()||'Payment not verified';
  }
  try{
   const response=await api('/api/admin/payment-requests/'+id+'/review',{
@@ -846,7 +848,7 @@ function renderFreeReleases(){
    }catch(e){feedback(e.message,true)}
   }));
   actions.append(document.createTextNode(' '),button('Delete','danger',async()=>{
-   if(!confirm('Permanently delete this Free release?'))return;
+   if(!await BPVDialogs.confirm('Permanently delete this Free release?',{title:'Delete Free Access',danger:true,okLabel:'Delete release'}))return;
    try{
     await api('/api/admin/free-releases/'+release.id,{method:'DELETE'});
     if(editingFreeId===release.id)resetFreeEditor();
@@ -900,9 +902,9 @@ async function createFreeRelease(startIso){
  }catch(e){feedback(e.message,true)}
 }
 $('cancelEditFree').addEventListener('click',resetFreeEditor);
-$('openFreeNow').addEventListener('click',()=>{
+$('openFreeNow').addEventListener('click',async()=>{
  if(editingFreeId!==null){feedback('Cancel editing the existing release before opening a new one.',true);return}
- if(confirm('Open Free access now with your selected markets and '+($('freeEnd').value?'the selected end time':'five upcoming estimated matchdays')+'?'))
+ if(await BPVDialogs.confirm('Open Free access now with your selected markets and '+($('freeEnd').value?'the selected end time':'five upcoming estimated matchdays')+'?'))
   createFreeRelease(null);
 });
 $('scheduleFree').addEventListener('click',()=>{
@@ -929,8 +931,8 @@ function renderReferralWallets(){
    const action=td('');
    if(w.status==='pending'){
      action.append(button('Mark paid','primary',async()=>{
-       if(!confirm('Have you ALREADY transferred the full amount to this receiving account? Click Cancel if not.'))return;
-       const reference=prompt('Enter the real completed payout transaction reference:');
+       if(!await BPVDialogs.confirm('Have you ALREADY transferred the full amount to this receiving account? Click Cancel if not.'))return;
+       const reference=await BPVDialogs.prompt('Enter the real completed payout transaction reference:','',{title:'Record verified payout',required:true,okLabel:'Record payout'});
        if(!reference)return;
        try{await api('/api/admin/referral-withdrawals/'+w.id+'/review',{
          method:'POST',headers:{'Content-Type':'application/json'},
@@ -938,8 +940,9 @@ function renderReferralWallets(){
        });feedback('Payout recorded with an audit entry.');await load()}
        catch(err){feedback(err.message,true)}
      }),document.createTextNode(' '),button('Reject','danger',async()=>{
-       if(!confirm('Reject and release this pending withdrawal reservation?'))return;
-       const reason=prompt('Rejection reason:')||'Request rejected';
+       if(!await BPVDialogs.confirm('Reject and release this pending withdrawal reservation?'))return;
+       const reason=await BPVDialogs.prompt('Rejection reason:','',{title:'Reject withdrawal',danger:true,okLabel:'Reject withdrawal'});
+       if(reason===null)return;
        try{await api('/api/admin/referral-withdrawals/'+w.id+'/review',{
          method:'POST',headers:{'Content-Type':'application/json'},
          body:JSON.stringify({paid:false,reason})
@@ -954,7 +957,7 @@ function renderReferralWallets(){
 }
 $('reverseCommissionForm').addEventListener('submit',async event=>{
  event.preventDefault();
- if(!confirm('Have you independently verified the refund or chargeback? This will create a permanent negative ledger entry.'))return;
+ if(!await BPVDialogs.confirm('Have you independently verified the refund or chargeback? This will create a permanent negative ledger entry.'))return;
  try{
   const id=Number($('reversePurchaseId').value),reason=$('reverseReason').value.trim();
   await api('/api/admin/referral-commissions/'+id+'/reverse',{
@@ -1012,7 +1015,7 @@ $('reverseContributorForm').addEventListener('submit',async(event)=>{
  event.preventDefault();
  const id=Number($('contributorReversePurchaseId').value);
  const reason=$('contributorReverseReason').value.trim();
- if(!confirm('Have you independently verified a real refund/chargeback? This will add reversing entries.'))return;
+ if(!await BPVDialogs.confirm('Have you independently verified a real refund/chargeback? This will add reversing entries.'))return;
  try{
   await api('/api/admin/contributor-rewards/'+id+'/reverse',{method:'POST',
    headers:{'Content-Type':'application/json'},
@@ -1039,8 +1042,8 @@ function renderPatternPartners(){
   const actions=document.createElement('div');actions.className='form';
   if(item.status==='pending'){
    actions.append(button('Accept validated pattern','primary',async()=>{
-    if(!confirm('Did you independently validate AND ADOPT this pattern? This step does not grant VIP or coins. Verify the contributor and link a deployed rule separately.'))return;
-    const note=prompt('Enter testing results and adoption justification (at least 8 characters):');
+    if(!await BPVDialogs.confirm('Did you independently validate AND ADOPT this pattern? This step does not grant VIP or coins. Verify the contributor and link a deployed rule separately.'))return;
+    const note=await BPVDialogs.prompt('Enter testing results and adoption justification (at least 8 characters):','',{title:'Pattern validation evidence',required:true,multiline:true});
     if(note===null)return;
     try{
      await api('/api/admin/pattern-partners/'+item.id+'/review',{method:'POST',
@@ -1049,7 +1052,7 @@ function renderPatternPartners(){
      feedback('Contribution accepted. Verify the member and link a deployed strategy.');await load();
     }catch(e){feedback(e.message,true)}
    }),button('Reject','danger',async()=>{
-    const note=prompt('Reason for rejecting this pattern:');if(note===null)return;
+    const note=await BPVDialogs.prompt('Reason for rejecting this pattern:','',{title:'Reject submitted pattern',danger:true,multiline:true,okLabel:'Reject pattern'});if(note===null)return;
     try{
      await api('/api/admin/pattern-partners/'+item.id+'/review',{method:'POST',
       headers:{'Content-Type':'application/json'},body:JSON.stringify({decision:'reject',note})});
@@ -1058,15 +1061,15 @@ function renderPatternPartners(){
    }));
   }else if(item.status==='accepted'){
    actions.append(button('Activate verified contributor','primary',async()=>{
-    const username=prompt('Enter the VERIFIED member username to associate with this strategy:',item.username||'');
+    const username=await BPVDialogs.prompt('Enter the VERIFIED member username to associate with this strategy:',item.username||'',{title:'Verify contributor',required:true});
     if(!username)return;
-    const ruleId=prompt('Enter the exact deployed rule ID from Admin > Private strategy catalog:');
+    const ruleId=await BPVDialogs.prompt('Enter the exact deployed rule ID from Admin > Private strategy catalog:','',{title:'Link deployed strategy',required:true});
     if(!ruleId)return;
     const matches=state.strategies.filter(x=>x.rule_id===ruleId);
     if(!matches.length){feedback('The rule ID does not exist in the deployed strategy catalog.',true);return}
-    const family=matches.length===1?matches[0].strategy_family:prompt('Enter strategy family exactly as shown in the catalog:');
+    const family=matches.length===1?matches[0].strategy_family:await BPVDialogs.prompt('Enter strategy family exactly as shown in the catalog:','',{title:'Verify strategy family',required:true});
     if(!family || !matches.some(x=>x.strategy_family===family)){feedback('Rule family does not match the deployed catalog.',true);return}
-    if(!confirm('Verify the member email matches the submission and this adopted rule is genuinely based on their contribution. This links ownership only; it does NOT grant Lifetime VIP or pay coins automatically.'))return;
+    if(!await BPVDialogs.confirm('Verify the member email matches the submission and this adopted rule is genuinely based on their contribution. This links ownership only; it does NOT grant Lifetime VIP or pay coins automatically.'))return;
     try{
      const data=await api('/api/admin/pattern-partners/'+item.id+'/reward',{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -1145,7 +1148,7 @@ async function loadPremiumAdminPicks(){
    const actions=document.createElement('td');actions.className='actionsRow';
    actions.append(button('Edit','',()=>editPremiumPick(item)));
    actions.append(button(item.enabled?'Unpublish':'Republish',item.enabled?'danger':'primary',async()=>{
-     if(item.enabled&&!confirm('Unpublish '+item.fixture+' from eligible member dashboards?'))return;
+     if(item.enabled&&!await BPVDialogs.confirm('Unpublish '+item.fixture+' from eligible member dashboards?'))return;
      try{
       await api('/api/admin/premium-picks/'+item.id+'/visibility',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -1216,7 +1219,7 @@ async function loadWinProofReviews(){
  }catch(e){area.textContent='Unable to load screenshots: '+e.message}
 }
 async function decideWinProof(id,decision){
- if(decision==='approved'&&!confirm('Approve public display of this image and username? Confirm it contains no sensitive personal or payment data.'))return;
+ if(decision==='approved'&&!await BPVDialogs.confirm('Approve public display of this image and username? Confirm it contains no sensitive personal or payment data.'))return;
  try{
   await api('/api/admin/win-proofs/'+id+'/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});
   feedback(decision==='approved'?'Win proof approved for the homepage.':'Win proof hidden/rejected.');await loadWinProofReviews();
@@ -1229,7 +1232,7 @@ $('importWinProofZip').addEventListener('click',async()=>{
  if(!file){feedback('Choose a ZIP of reviewed screenshots first.',true);return;}
  if(file.size>10*1024*1024){feedback('ZIP must be 10 MB or smaller.',true);return;}
  if(!confirmed){feedback('Confirm privacy redaction and permission to publish.',true);return;}
- if(!confirm('Publish the screenshots from this ZIP publicly as Community win? The site cannot independently verify bets or payouts.'))return;
+ if(!await BPVDialogs.confirm('Publish the screenshots from this ZIP publicly as Community win? The site cannot independently verify bets or payouts.'))return;
  const btn=$('importWinProofZip');btn.disabled=true;
  try{
   const archive=await new Promise((resolve,reject)=>{
@@ -1320,14 +1323,14 @@ async function issueLink(id,username,kind){
  }catch(error){feedback(error.message,true)}
 }
 async function revokeLink(id,username){
- if(!confirm('Revoke personal sign-in link for @'+username+'?'))return;
+ if(!await BPVDialogs.confirm('Revoke personal sign-in link for @'+username+'?',{title:'Revoke sign-in link',danger:true,okLabel:'Revoke link'}))return;
  try{
   await api('/api/admin/clients/'+id+'/links/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'login'})});
   feedback('Personal link revoked.');
  }catch(error){feedback(error.message,true)}
 }
 async function deleteClient(id,username){
- if(!confirm('Permanently delete @'+username+' and their saved picks, journal, subscription and login links? This cannot be undone.'))return;
+ if(!await BPVDialogs.confirm('Permanently delete @'+username+' and their saved picks, journal, subscription and login links? This cannot be undone.',{title:'Delete client permanently',danger:true,okLabel:'Delete account'}))return;
  try{
   await api('/api/admin/clients/'+id,{method:'DELETE'});
   if(issued&&issued.username===username)closeCredentials();
@@ -1375,7 +1378,7 @@ async function createClient(){
  finally{$('createClientButton').disabled=false}
 }
 async function resetClient(id,username){
- if(!confirm('Reset password for @'+username+'? Their current password and all existing sessions will stop working.'))return;
+ if(!await BPVDialogs.confirm('Reset password for @'+username+'? Their current password and all existing sessions will stop working.'))return;
  try{
   const result=await api('/api/admin/clients/'+id+'/reset-password',{method:'POST'});
   showCredentials(result.account.username,'activation',result.activation_token,result.temporary_password);
@@ -1394,16 +1397,16 @@ async function grant(id){
  }catch(error){feedback(error.message,true)}
 }
 async function revoke(id){
- if(!confirm('Revoke this subscription?'))return;
+ if(!await BPVDialogs.confirm('Revoke this subscription?',{title:'Revoke subscription',danger:true,okLabel:'Revoke access'}))return;
  try{await api('/api/admin/clients/'+id+'/subscription/revoke',{method:'POST'});feedback('Subscription revoked.');await load()}
  catch(error){feedback(error.message,true)}
 }
 async function review(id,approve){
  let verified=false;
  if(approve){
-  verified=confirm('Have you independently verified that the customer paid for this subscription?\n\nThis older subscription request has no payment evidence attached. Only approve after checking your actual receiving account.');
+  verified=await BPVDialogs.confirm('Have you independently verified that the customer paid for this subscription?\n\nThis older subscription request has no payment evidence attached. Only approve after checking your actual receiving account.');
   if(!verified)return;
- }else if(!confirm('Reject this subscription request?'))return;
+ }else if(!await BPVDialogs.confirm('Reject this subscription request?'))return;
  try{await api('/api/admin/subscription-requests/'+id+'/review',{
   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approve,verified}),
  });feedback(approve?'Verified subscription approved.':'Subscription request rejected.');await load()}
@@ -1421,7 +1424,7 @@ $('securityForm').addEventListener('submit',async event=>{
   await api('/api/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({current_password:$('currentPassword').value,new_password:$('newPassword').value}),
   });
-  alert('Password changed. Sign in again with your new password.');
+  await BPVDialogs.alert('Password changed. Sign in again with your new password.',{title:'Password updated'});
   location.assign('/login');
  }catch(error){feedback(error.message,true)}
 });
