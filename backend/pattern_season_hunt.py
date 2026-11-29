@@ -60,15 +60,19 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   trigger="total", ties="all", min_tests=12, threshold=.60,
                   last_n=23, covered_seasons=None, expected_latest_matchday=None,
                   eligible_past_seasons_by_league=None, source_expected_fixture_counts=None,
-                  next_quotes=None):
+                  next_quotes=None, trusted_cache=False):
     """Select candidate using completed historical seasons; evaluate current separately.
 
     'Season succeeded' means its eligible followed fixtures reached the
     required hit percentage, not that one isolated match won. Every denominator
     is shown. Current-season stats do not affect candidate selection.
     """
-    rows = rotation._normalize(fixtures)
     leagues = selected_leagues(league)
+    # The 50k cap applies to user-supplied analysis requests. Internal cached
+    # settled rounds can exceed it without being invalid. Do not bypass the
+    # cap for untrusted input; filter relevant leagues before normalizing.
+    relevant=[r for r in fixtures if r.get("league") in leagues]
+    rows = rotation._normalize(relevant,max_fixtures=250000 if trusted_cache else 50000)
     if trigger not in ("total", "winner") or ties not in ("all", "first"):
         raise ValueError("Unknown trigger or ties setting")
     if not (5 <= min_tests <= 1000 and .5 <= threshold <= 1 and 1 <= last_n <= 100):
@@ -557,7 +561,10 @@ def _execute(feed, job):
             next_fixtures, next_md, next_quotes = fetch_watchlist(feed, current, latest + 1)
         except Exception as exc:
             failures.append({"source": "upcoming fixtures", "error": type(exc).__name__})
-        fixtures = _cached_result_rows()
+        selected_ids={str(s["id"]) for s in selected}
+        leagues=set(selected_leagues(job["league"]))
+        fixtures=[r for r in _cached_result_rows()
+                  if str(r.get("season")) in selected_ids and r.get("league") in leagues]
         coverage = season_coverage(feed, selected, fixtures)
         # A past season is eligible for season-level consistency only when
         # *every* listed matchday has scored fixtures for that league.
@@ -577,7 +584,7 @@ def _execute(feed, job):
                                expected_latest_matchday=latest + 1,
                                eligible_past_seasons_by_league=eligible,
                                source_expected_fixture_counts=expected_source_counts,
-                               next_quotes=next_quotes)
+                               next_quotes=next_quotes, trusted_cache=True)
         from datetime import datetime, timezone
         next_spec=rounds[latest+1] if next_md is not None and latest+1<len(rounds) else None
         next_times=(next_spec or {}).get("tradingTime") or {}
