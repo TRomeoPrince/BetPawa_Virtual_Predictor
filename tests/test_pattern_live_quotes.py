@@ -1,0 +1,89 @@
+import unittest
+
+from backend.pattern_live_quotes import quotes_for_round
+from backend.pattern_season_hunt import season_report
+
+
+def source_event(home="ROM", away="INT", markets=None, league_id="7796"):
+    return {"id": "event-123", "name": home+" - "+away,
+            "competition": {"id": league_id}, "markets": markets or []}
+
+
+def market(title, line, options):
+    return {"marketType": {"name": title}, "suspended": False,
+            "row": [{"name": line, "suspended": False,
+                     "prices": [{"name": key, "odds": odds, "suspended": False}
+                                for key, odds in options]}]}
+
+
+class OddsExtractorTests(unittest.TestCase):
+    def test_real_market_price_vectors(self):
+        payload={"responses":[source_event(markets=[
+            market("Total Goals", "2.5", [("Over", 1.78), ("Under", 2.05)]),
+            market("Total Goals", "3.5", [("Over", 2.75), ("Under", 1.35)]),
+            market("Both Teams To Score", "", [("Yes", 1.81), ("No", 1.88)]),
+        ])]}
+        odds=quotes_for_round(payload)
+        self.assertEqual(odds[("Italian","rom","int")],
+                         {"over25": 1.78, "under25": 2.05,
+                          "over35": 2.75, "under35": 1.35,
+                          "btts_yes": 1.81, "btts_no": 1.88})
+
+    def test_suspended_or_missing_flag_ignores_quote(self):
+        m=market("Total Goals","2.5",[("Over",1.78),("Under",2.05)])
+        m["row"][0]["prices"][0]["suspended"]=True
+        m["row"][0]["prices"][1].pop("suspended")
+        self.assertEqual(quotes_for_round({"responses":[source_event(markets=[m])]}),{})
+        m["row"][0]["prices"][0]["suspended"]=False
+        m["row"][0]["prices"][1]["suspended"]=False
+        m["suspended"]=True
+        self.assertEqual(quotes_for_round({"responses":[source_event(markets=[m])]}),{})
+
+    def test_no_period_mismatch_or_other_markets(self):
+        raw={"responses":[source_event(markets=[
+            market("First Half Total Goals","2.5",[("Over",1.8)]),
+            market("1X2","",[("1",1.8),("X",2.6)]),
+        ])]}
+        self.assertEqual(quotes_for_round(raw),{})
+
+    def test_conflicting_price_cannot_choose_arbitrary_quote(self):
+        raw={"responses":[source_event(markets=[
+            market("Total Goals","2.5",[("Over",1.78)]),
+            market("Total Goals","2.5",[("Over",1.98)]),
+        ])]}
+        self.assertEqual(quotes_for_round(raw),{})
+
+    def test_next_round_multiple_market_options_and_odds(self):
+        fixtures=[]
+        for season in ("101","102","103","104"):
+            for day in range(1,19):
+                fixtures += [
+                    {"season": season, "league": "Italian", "matchday":day,
+                     "position":1, "home":"ROM","away":"INT","ft_home":4,"ft_away":1},
+                    {"season": season, "league": "Italian", "matchday":day,
+                     "position":2, "home":"LIL","away":"MAR","ft_home":0,"ft_away":0},
+                ]
+        next_fixtures={"Italian":[{"position":1,"home":"ROM","away":"INT"},
+                                   {"position":2,"home":"LIL","away":"MAR"}]}
+        quotes={("Italian","rom","int"):{"over25":1.85,"btts_yes":1.75,"under35":1.30}}
+        result=season_report(fixtures,"104",league="Italian",min_tests=5,
+                             next_fixtures=next_fixtures,next_quotes=quotes,
+                             expected_latest_matchday=18,source_expected_fixture_counts={"Italian":2})
+        item=result["leagues"][0]
+        self.assertIsNotNone(item["best"])
+        self.assertTrue(item["prediction"])
+        selected=item["prediction"][0]
+        choices={m["market"]:m for m in selected["markets"]}
+        self.assertIn("over25",choices)
+        self.assertIn("btts_yes",choices)
+        self.assertEqual(choices["over25"]["decimal_odds"],1.85)
+        self.assertEqual(choices["btts_yes"]["decimal_odds"],1.75)
+        self.assertIn("past_rate",choices["over25"])
+        self.assertIn("current_rate",choices["over25"])
+        self.assertEqual(choices["under35"]["decimal_odds"],1.30)
+        self.assertEqual(choices["under25"]["decimal_odds"],None)
+        self.assertEqual(choices["under25"]["quote_status"],"unavailable")
+
+
+if __name__ == "__main__":
+    unittest.main()
