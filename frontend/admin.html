@@ -242,7 +242,7 @@
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
-<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">Select any qualifying markets per match · Admin review required</span></div>
+<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternComboButton" disabled>Add 0 markets to My Combo</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">Select any qualifying markets · Publish to Premium or save privately to My Combo</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
 <p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
@@ -335,6 +335,8 @@ function updatePatternPublishCount(){
  }
  const button=$('patternPublishButton');
  if(button){button.disabled=!count;button.textContent='Publish '+count+' markets to Premium Picks'}
+ const combo=$('patternComboButton');
+ if(combo){combo.disabled=!count;combo.textContent='Add '+count+' markets to My Combo'}
  const label=$('patternPublishCount');if(label)label.textContent=count+' selected';
 }
 function renderPatternSeasonReport(report, jobId){
@@ -507,6 +509,27 @@ async function publishPatternSelections(){
  }catch(e){feedback('Publishing failed: '+e.message,true);updatePatternPublishCount();}
 }
 $('patternPublishButton').addEventListener('click',publishPatternSelections);
+$('patternComboButton').addEventListener('click',async()=>{
+ const selected=patternPublishGroups.flatMap(group=>
+  group.marketChoices.filter(checkbox=>checkbox.checked).map(checkbox=>({group,checkbox})));
+ if(!selected.length||!patternPublishJobId)return;
+ const choices=selected.map(({group,checkbox})=>({
+  season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
+  league:group.league,home:group.item.home,away:group.item.away,
+  position:group.item.position,market:checkbox.value
+ }));
+ const button=$('patternComboButton');button.disabled=true;
+ try{
+  const data=await api('/api/admin/pattern-test/combo',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({job_id:patternPublishJobId,choices})});
+  feedback(data.saved+' selection(s) saved to your My Combo. Track settlement in My Picks Hub.');
+  const link=document.createElement('a');
+  link.href='/client/picks';link.textContent='Open My Picks Hub';
+  $('patternTestStatus').append(' · ',link);
+ }catch(error){feedback('Unable to save My Combo: '+error.message,true)}
+ finally{updatePatternPublishCount()}
+});
 $('patternRefreshOdds').addEventListener('click',async()=>{
  const btn=$('patternRefreshOdds');btn.disabled=true;
  try{
