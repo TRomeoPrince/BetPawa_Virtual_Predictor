@@ -887,3 +887,22 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Coverage:** `tests/test_frontend_js.py` asserts the font import, tokens, font application and numeric alignment. Check that upstream frontend pages still load the global `bpv-themes.css`; if adding new pages include it too. Google Fonts is an external font provider: do not falsely claim fonts are served locally or loaded offline; where a strict CSP/network filter blocks downloads, the declared system fallbacks render.
 
 **Operational note:** This section records intended changes, not deployment proof. After merging, record the actual main commit and Railway SUCCESS status from the live service. Also verify a logged-in dashboard and a representative modal across every theme for visual consistency; CI source checks alone cannot establish visual fidelity.
+
+
+---
+
+## 24. Public homepage engagement review and implementation — 2026-11-29
+
+**Owner request:** Review comparative Gemini and Claude website assessments, improve BPV's real interactivity, creativity, liveliness and professionalism, then deploy safely. Those assessments were text/structure-based, not full authenticated visual usability tests. External web fetch of the live homepage was restricted; the implementation is grounded in the actual repository's `frontend/index.html`.
+
+**Implemented in `frontend/index.html`:**
+- The hero's old static Overs/Unders/BTTS/Wins illustration is now a functioning, keyboard-focusable four-market tour with selected/pressed state, aria-live explanatory panel, and a real registration CTA. All descriptions are explicitly illustrative; NO fictitious live odds, matchday scores, ROI or win rates.
+- The previously cramped pill-only subscription prices are now five readable responsive pricing cards retaining the existing stated periods and prices (Daily 5k, Weekly 20k, Monthly 60k, Yearly 500k, Lifetime 1m UGX). There is no invented discount, popularity statistic, automatic payment verification, or artificial best-value badge.
+- The Win Proof image-track is hidden when there are no approved screenshots, with an informative honest empty state instead. Real approved screenshots still appear when returned by the existing API. No fabricated wins or testimonials.
+- Responsive and keyboard states plus reduced-motion support have been added; existing community data source, account paths, privacy warning, age warning and all business logic remain untouched.
+
+**Why not enact all external suggestions:** Do not fabricate social proof or scores to fill empty sections. A live-results ticker should only be built with actual timestamped source results and provenance. Do not promise automatic mobile-money checkout without a supported payment provider. Do not change the brand/domain, referral reward policy or paid-access rules as a side effect of cosmetic improvements.
+
+**Font clarification:** Shared `frontend/bpv-themes.css` uses Google Fonts CSS for Inter and Geist Mono with local system fallbacks. No manual font upload or API key is required for the external CSS request. If self-hosting fonts is later desired, source permitted WOFF2 files securely in the repository or static hosting and declare `@font-face`; verify license and cache headers. Do not add or distribute binaries through a user-facing handover.
+
+**Validation required:** CI regression + frontend JS syntax, final PR merge SHA, Railway deploy and a human browser visual review on desktop/mobile. Confirm selected market tour toggles, 5 card prices, real-empty / real-approved gallery behavior, and readable fonts under all themes. Do not claim an independently verified performance rating without browser testing.
