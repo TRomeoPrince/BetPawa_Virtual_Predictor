@@ -941,3 +941,18 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Preserve:** Actual graded result counts, hit rates, membership type and expiry timestamps, backend roles, wallet/account access, settlement behavior, controls, theme palette, sidebar navigation, mobile CSS and existing customer data. **Never** infer that the word "Client" indicates a wrong login role.
 
 **Testing:** Run final PR-head GitHub Actions and only merge after green; verify the exact resulting main SHA deploys successfully to Railway. Authenticated mobile visual review (especially 360–420 px widths) is still necessary to confirm the first fold and avoid horizontal overflow.
+
+
+---
+
+## 27. Floating My Account menu with anchored pointer — 2026-11-30
+
+**Approved design:** User requested the compact account trigger become a clean account/avatar card without a chevron, with a separate floating rounded menu positioned immediately above the account card, a solid matching-color triangular pointer aligned to its top-center, and theme-aware colours/shadows. Order: Profile & security, My subscription, Appearance & themes, divider, Sign Out (red).
+
+**Implementation:** `frontend/bpv-stadium-dashboard.js` keeps the native accessible `details`/`summary` trigger and existing account routes and logout endpoint. It renders the option panel directly under `document.body` (portal) rather than inside the vertically scrollable sidebar, avoiding CSS clipping. A viewport-aware `getBoundingClientRect` measurement anchors the popup to the trigger; when above lacks space it flips below and the triangle moves to the top, and when the sidebar is collapsed it expands before positioning. The initial/avatar and Free/VIP status dot are computed from the authenticated `/api/auth/me` result: account name and status are **not** hardcoded to Fahad. The panel closes on trigger retap, outside pointer, Escape, or following a destination link. Mobile drawer and theme picker behaviour remain intact. Sign Out continues to POST to the existing logout endpoint and redirect only on success.
+
+**Styling:** `frontend/bpv-themes.css` adds an elevated theme-token-based floating menu, pointer triangle, 44px touch targets, accessible focus styles, avatar badge, subtle 180ms fade/slide, and reduced-motion override. Assets are cache-busted in client/market/picks pages. Regression tests cover the render outside sidebar, placement calculation, automatic flip, arrow, dismissal, account status, and script refs.
+
+**Preserved:** VIP/account permissions, server sessions, logout workflow, existing account-management destinations, prediction logic, plans, payments, data, saved picks, and admin navigation. No new backend endpoints.
+
+**Release checklist:** Confirm the final PR CI succeeds, merge only that tested commit to main, verify the Railway production commit and runtime health. Visually inspect at least one mobile Free/VIP case, a desktop collapsed sidebar and all major theme palettes; source-level tests do not guarantee screenshot alignment. Document any remaining visual adjustments.
