@@ -457,6 +457,7 @@ class PremiumPickAdminBody(BaseModel):
     date_eat: str
     season: str
     matchday: int
+    league: str | None = None
     fixture: str
     selection: str
     alarm_eat: str
