@@ -26,6 +26,27 @@ MARKET_LABELS = {
 }
 
 
+def selected_leagues(league):
+    """Resolve legacy single/all and comma-separated league selections.
+
+    Only exact known leagues are accepted; duplicates are removed and
+    display order always follows betPawa's canonical order.
+    """
+    if not isinstance(league, str):
+        raise ValueError("Invalid league selection")
+    if league == "all":
+        return tuple(rotation.LEAGUE_NAMES)
+    requested = [part.strip() for part in league.split(",")]
+    if not requested or any(not part or part not in rotation.LEAGUE_NAMES for part in requested):
+        raise ValueError("Invalid league selection")
+    return tuple(lg for lg in rotation.LEAGUE_NAMES if lg in set(requested))
+
+
+def canonical_league_selection(league):
+    selected = selected_leagues(league)
+    return "all" if len(selected) == len(rotation.LEAGUE_NAMES) else ",".join(selected)
+
+
 def _successes(groups, role, market):
     return rotation._candidate_results(groups, role, market)
 
@@ -47,8 +68,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
     is shown. Current-season stats do not affect candidate selection.
     """
     rows = rotation._normalize(fixtures)
-    if league != "all" and league not in rotation.LEAGUE_NAMES:
-        raise ValueError("Unknown league")
+    leagues = selected_leagues(league)
     if trigger not in ("total", "winner") or ties not in ("all", "first"):
         raise ValueError("Unknown trigger or ties setting")
     if not (5 <= min_tests <= 1000 and .5 <= threshold <= 1 and 1 <= last_n <= 100):
@@ -60,7 +80,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
     for g in groups:
         by_league[g["league"]].append(g)
     results = []
-    for lg in rotation.LEAGUE_NAMES if league == "all" else (league,):
+    for lg in leagues:
         past = [g for g in by_league[lg] if g["season"] != str(current_season)
                 and (eligible_past_seasons_by_league is None
                      or g["season"] in eligible_past_seasons_by_league.get(lg, set()))]
@@ -229,7 +249,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
         "pattern": "Highest Number of Goals",
         "source": "Settled betPawa fixture archive and provider-confirmed next matchday",
         "fixture_count": len(rows), "current_season": str(current_season),
-        "leagues": results,
+        "selected_leagues": list(leagues), "leagues": results,
         "note": "Historical patterns are research candidates, not verified future advantages. "
                 "The number of passing seasons is computed from available complete seasons, never a fixed 11/13 target. "
                 "Current-season selections require evidence from at least three distinct completed source matchdays.",
@@ -359,8 +379,7 @@ _job = None
 def start_job(feed, league="all", trigger="total", ties="all", startup_run=False):
     """One bounded shared source-collection task; progress can be polled."""
     global _job
-    if league != "all" and league not in rotation.LEAGUE_NAMES:
-        raise ValueError("Invalid league")
+    league = canonical_league_selection(league)
     if trigger not in ("total", "winner") or ties not in ("all", "first"):
         raise ValueError("Invalid settings")
     with _lock:

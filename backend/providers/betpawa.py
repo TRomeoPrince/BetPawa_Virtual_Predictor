@@ -728,8 +728,11 @@ class BetPawaFeed:
         ]
 
 
-    def completed_premium_rounds(self, identifiers):
-        """Fetch settled English fixtures for explicit (season, matchday) pairs.
+    def completed_premium_rounds(self, identifiers, all_leagues=False):
+        """Fetch settled fixture results for explicit (season, matchday) pairs.
+
+        all_leagues=True supports account-level My Combo across all leagues;
+        the default preserves the original English-only Premium Picks API.
 
         Only requests rounds whose actual betPawa trading end is at least one
         minute past. Missing/unpublished scores are never substituted with a
@@ -760,10 +763,12 @@ class BetPawaFeed:
             rid = str(round_obj["id"])
             cached = get_cached_round(rid, require_settled=True)
             if cached is not None:
-                english = self.normalize_round(cached, include_scores=True).get("English", [])
+                leagues = self.normalize_round(cached, include_scores=True)
+                english = leagues.get("English", [])
+                chosen = [row for fixture_list in leagues.values() for row in fixture_list] if all_leagues else english
                 if any(isinstance(x.get("ft_home"), int) and isinstance(x.get("ft_away"), int)
-                       for x in english):
-                    settled[(sid, md)] = english
+                       for x in chosen):
+                    settled[(sid, md)] = leagues if all_leagues else english
                     continue
             missing.append({"season_id": sid, "matchday": md, "round": round_obj})
 
@@ -775,16 +780,18 @@ class BetPawaFeed:
                         payload = self._browser_fetch(
                             driver, BASE + EVENTS_V3.format(round_id=rid), captured
                         )
-                        english = self.normalize_round(payload, include_scores=True).get("English", [])
+                        leagues = self.normalize_round(payload, include_scores=True)
+                        english = leagues.get("English", [])
+                        chosen = [row for fixture_list in leagues.values() for row in fixture_list] if all_leagues else english
                         if not any(isinstance(x.get("ft_home"), int)
-                                   and isinstance(x.get("ft_away"), int) for x in english):
+                                   and isinstance(x.get("ft_away"), int) for x in chosen):
                             # No settlement yet: do not mark a score-less event immutable.
                             continue
                         save_cached_round(
                             round_id=rid, season_id=spec["season_id"],
                             matchday=spec["matchday"], payload=payload, settled=True,
                         )
-                        settled[(spec["season_id"], spec["matchday"])] = english
+                        settled[(spec["season_id"], spec["matchday"])] = leagues if all_leagues else english
                     except Exception:
                         # A missing single round must not hide other completed results.
                         continue

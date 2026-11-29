@@ -51,20 +51,27 @@ class PatternBulkPublishTests(unittest.TestCase):
         self.assertTrue(all(p["enabled"] for p in published))
         self.assertEqual(len(premium_picks.list_entries()),11)
 
-    def test_duplicate_one_market_per_fixture_and_atomic_collision(self):
+    def test_multiple_markets_same_fixture_and_atomic_collision(self):
         report=example_report()
-        with self.assertRaisesRegex(ValueError,"one market per fixture"):
+        saved=premium_picks.publish_pattern_batch(report,[
+            choice("BRE","SUN",1,"over25"), choice("BRE","SUN",1,"btts_yes"),
+        ],admin_id=1)
+        self.assertEqual(len(saved),2)
+        self.assertEqual([x["selection"] for x in saved],["Over 2.5","BTTS YES"])
+        self.assertEqual(saved[0]["fixture"],saved[1]["fixture"])
+        self.assertEqual(len(premium_picks.list_entries()),11)
+        with self.assertRaisesRegex(ValueError,"same fixture and market twice"):
             premium_picks.publish_pattern_batch(report,[
-                choice("BRE","SUN",1,"over25"), choice("BRE","SUN",1,"btts_yes"),
+                choice("CHE","TOT",2,"under35"),choice("CHE","TOT",2,"under35"),
             ],admin_id=1)
-        self.assertEqual(len(premium_picks.list_entries()),9)
-        saved=premium_picks.publish_pattern_batch(report,[choice("CHE","TOT",2,"under35")],admin_id=1)
-        self.assertEqual(len(saved),1)
         with self.assertRaisesRegex(ValueError,"nothing was published"):
             premium_picks.publish_pattern_batch(report,[
-                choice("BRE","SUN",1,"over25"),choice("CHE","TOT",2,"under35"),
+                choice("CHE","TOT",2,"under35"),choice("BRE","SUN",1,"btts_yes"),
             ],admin_id=1)
-        self.assertEqual(len(premium_picks.list_entries()),10)
+        self.assertEqual(len(premium_picks.list_entries()),11)
+        more=premium_picks.publish_pattern_batch(report,[choice("CHE","TOT",2,"under35")],admin_id=1)
+        self.assertEqual(len(more),1)
+        self.assertEqual(len(premium_picks.list_entries()),12)
 
     def test_rejects_fabricated_or_stale_selections(self):
         with self.assertRaisesRegex(ValueError,"not an eligible"):

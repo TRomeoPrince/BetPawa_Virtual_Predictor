@@ -18,6 +18,15 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("purchase.buyer_account_id==null",source)
 
 
+    def test_pattern_test_supports_independent_league_checkboxes(self):
+        source=(FRONTEND / "admin.html").read_text(encoding="utf-8")
+        self.assertEqual(source.count('name="patternLeague" value='), 7)
+        self.assertIn('id="patternLeagueAll"', source)
+        self.assertIn('id="patternLeagueClear"', source)
+        self.assertIn("function patternSelectedLeagues()", source)
+        self.assertIn("selected.join(',')", source)
+        self.assertNotIn('id="patternTestLeague"', source)
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(

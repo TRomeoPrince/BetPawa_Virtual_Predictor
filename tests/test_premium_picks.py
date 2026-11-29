@@ -128,6 +128,52 @@ class PremiumAdminCrudTests(unittest.TestCase):
         self.db_patch.stop()
         self.temp.cleanup()
 
+    def test_legacy_fixture_unique_schema_migrates_without_losing_existing_rows(self):
+        con=access.connect()
+        con.execute("""
+            CREATE TABLE premium_pick_entries(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              date_eat TEXT NOT NULL, season TEXT NOT NULL,
+              matchday INTEGER NOT NULL CHECK(matchday BETWEEN 1 AND 34),
+              fixture TEXT NOT NULL, selection TEXT NOT NULL,
+              alarm_eat TEXT NOT NULL, window_open_eat TEXT NOT NULL,
+              window_close_eat TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'pick',
+              enabled INTEGER NOT NULL DEFAULT 1,
+              edited_after_open INTEGER NOT NULL DEFAULT 0,
+              revised_from TEXT NOT NULL DEFAULT '',
+              created_at TEXT NOT NULL,updated_at TEXT NOT NULL,
+              updated_by INTEGER,
+              UNIQUE(date_eat,season,matchday,fixture)
+            )
+        """)
+        con.execute("""
+            INSERT INTO premium_pick_entries
+            (id,date_eat,season,matchday,fixture,selection,alarm_eat,
+             window_open_eat,window_close_eat,kind,enabled,edited_after_open,
+             revised_from,created_at,updated_at,updated_by)
+            VALUES(42,'2026-12-01','139999',7,'BRE – SUN','Over 2.5',
+                   '14:58','15:00','15:05','pick',0,1,'BTTS YES',
+                   '2026-11-29T00:00:00Z','2026-11-29T01:00:00Z',7)
+        """)
+        con.commit();con.close()
+        original=next(x for x in premium_picks.list_entries(include_disabled=True) if x["id"]==42)
+        self.assertEqual(original["revised_from"],"BTTS YES")
+        self.assertTrue(original["edited_after_open"])
+        self.assertFalse(original["enabled"])
+        self.assertEqual(original["updated_at"],"2026-11-29T01:00:00Z")
+        another=premium_picks.save_entry({
+            "date_eat":"2026-12-01","season":"139999","matchday":7,
+            "fixture":"BRE – SUN","selection":"BTTS YES",
+            "alarm_eat":"14:58","window_open_eat":"15:00","window_close_eat":"15:05",
+        },admin_id=1)
+        self.assertNotEqual(another["id"],42)
+        self.assertEqual(another["fixture"],original["fixture"])
+        self.assertEqual(len([x for x in premium_picks.list_entries(include_disabled=True)
+                              if x["season"]=="139999"]),2)
+        # Reconnection must never reseed existing premium rows.
+        self.assertEqual(len([x for x in premium_picks.list_entries(include_disabled=True)
+                              if x["season"]=="139999"]),2)
+
     def test_original_bre_win_preserved_and_admin_edits_are_auditable(self):
         entries=premium_picks.list_entries()
         self.assertEqual(len(entries),9)

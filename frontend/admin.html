@@ -65,6 +65,20 @@
 .patternPublishMarket{cursor:pointer;grid-template-columns:16px minmax(75px,1.2fr) minmax(85px,1.5fr) auto}
 .patternPublishMarket .patternMarketSelection{font-size:11px}
 @media(max-width:520px){.patternPublishMarket{grid-template-columns:16px minmax(70px,1fr) auto}.patternPublishMarket .patternMarketProof{grid-column:2/4;grid-row:2}}
+
+.patternLeagueFilter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:220px}
+.patternLeagueHeading{font-size:14px}
+.patternLeaguePicker{position:relative;min-width:200px;max-width:100%}
+.patternLeaguePicker>summary{cursor:pointer;list-style:none;border:1px solid var(--line,#385061);padding:11px 13px;border-radius:12px;background:var(--panel,#102633);white-space:nowrap}
+.patternLeaguePicker>summary::-webkit-details-marker{display:none}
+.patternLeaguePicker>summary:after{content:" ▾";opacity:.7}
+.patternLeagueMenu{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:270px;max-width:calc(100vw - 48px);background:#102633;color:#f1fafc;border:1px solid #3d5b65;border-radius:12px;box-shadow:0 10px 26px #0006;padding:10px}
+.patternLeagueActions{display:flex;gap:8px;margin-bottom:9px}
+.patternLeagueChoices{display:grid;gap:4px}
+.patternLeagueChoices label{display:flex;align-items:center;gap:10px;padding:9px 7px;border-radius:7px;cursor:pointer;font-size:14px}
+.patternLeagueChoices label:hover{background:#ffffff16}
+.patternLeagueChoices input{width:18px;height:18px;accent-color:#00c98c;flex:none}
+@media(max-width:650px){.patternLeaguePicker{width:100%}.patternLeagueMenu{position:static;width:100%;margin-top:5px}.patternLeagueFilter{width:100%}}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -202,13 +216,33 @@
 <h2>Pattern Test · Inversion Hunter</h2>
 <p class="hint">Fetch completed matchdays from betPawa's past-season archive and current season, compare the same rule across individual seasons, then check its latest current-season results and identify the exact following fixtures. Historical research only; no picks are automatically published.</p>
 <div class="form">
-<label>Leagues <select id="patternTestLeague"><option value="all">All seven leagues</option><option value="English">English (EPL)</option><option value="Spanish">Spanish</option><option value="Italian">Italian</option><option value="German">German</option><option value="French">French</option><option value="Dutch">Dutch</option><option value="Portuguese">Portuguese</option></select></label>
+<div class="patternLeagueFilter" role="group" aria-label="Leagues to test">
+ <span class="patternLeagueHeading">Leagues</span>
+ <details id="patternLeaguePicker" class="patternLeaguePicker">
+  <summary id="patternLeagueSummary">All seven leagues</summary>
+  <div class="patternLeagueMenu">
+   <div class="patternLeagueActions">
+    <button type="button" class="btn" id="patternLeagueAll">Select all</button>
+    <button type="button" class="btn" id="patternLeagueClear">Clear</button>
+   </div>
+   <div class="patternLeagueChoices">
+    <label><input type="checkbox" name="patternLeague" value="English" checked> English (EPL)</label>
+    <label><input type="checkbox" name="patternLeague" value="Spanish" checked> Spanish</label>
+    <label><input type="checkbox" name="patternLeague" value="Italian" checked> Italian</label>
+    <label><input type="checkbox" name="patternLeague" value="German" checked> German</label>
+    <label><input type="checkbox" name="patternLeague" value="French" checked> French</label>
+    <label><input type="checkbox" name="patternLeague" value="Dutch" checked> Dutch</label>
+    <label><input type="checkbox" name="patternLeague" value="Portuguese" checked> Portuguese</label>
+   </div>
+  </div>
+ </details>
+</div>
 <label>Highest goals <select id="patternTestTrigger"><option value="total">Total goals in match</option><option value="winner">Goals scored by winner</option></select></label>
 <label>Equal highest <select id="patternTestTies"><option value="all">Test all tied matches</option><option value="first">First fixture position</option></select></label>
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
-<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">One market per match · Admin review required</span></div>
+<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternComboButton" disabled>Add 0 markets to My Combo</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">Select any qualifying markets · Publish to Premium or save privately to My Combo</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
 <p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
@@ -293,9 +327,16 @@ const patternPct=v=>v==null?'Not enough records':(100*v).toFixed(1)+'%';
 let patternPublishGroups=[];
 let patternPublishJobId=null;
 function updatePatternPublishCount(){
- const count=patternPublishGroups.filter(x=>x.checkbox.checked).length;
+ const count=patternPublishGroups.reduce((n,g)=>n+g.marketChoices.filter(x=>x.checked).length,0);
+ for(const group of patternPublishGroups){
+  const checked=group.marketChoices.filter(x=>x.checked).length;
+  group.checkbox.checked=checked>0;
+  group.checkbox.indeterminate=checked>0&&checked<group.marketChoices.length;
+ }
  const button=$('patternPublishButton');
- if(button){button.disabled=!count;button.textContent='Publish '+count+' selected to Premium Picks'}
+ if(button){button.disabled=!count;button.textContent='Publish '+count+' markets to Premium Picks'}
+ const combo=$('patternComboButton');
+ if(combo){combo.disabled=!count;combo.textContent='Add '+count+' markets to My Combo'}
  const label=$('patternPublishCount');if(label)label.textContent=count+' selected';
 }
 function renderPatternSeasonReport(report, jobId){
@@ -347,7 +388,7 @@ function renderPatternSeasonReport(report, jobId){
     const tick=document.createElement('input');tick.type='checkbox';tick.className='patternPublishTick';
     const text=document.createElement('strong');text.textContent=item.fixture;
     choice.append(tick,text);fixture.append(choice);
-    const group='patternPick'+(patternPublishGroups.length+1);
+    const marketChoices=[];
     const marketRows=document.createElement('div');marketRows.className='patternMarketRows';
     const markets=(Array.isArray(item.markets)?item.markets:[])
      .filter(m=>m.past_rate>=.50&&m.current_rate>=.50&&(m.past_rate>=.60||m.current_rate>=.60));
@@ -360,9 +401,10 @@ function renderPatternSeasonReport(report, jobId){
     const addMarket=(market,parent,index)=>{
      const row=document.createElement('label');row.className='patternMarketRow patternPublishMarket';
      if(market.primary)row.classList.add('patternMarketPrimary');
-     const radio=document.createElement('input');radio.type='radio';radio.name=group;radio.value=market.market;
-     radio.checked=index===0;
-     radio.addEventListener('change',()=>{tick.checked=true;updatePatternPublishCount()});
+     const radio=document.createElement('input');radio.type='checkbox';radio.value=market.market;
+     radio.checked=false;
+     radio.addEventListener('change',updatePatternPublishCount);
+     marketChoices.push(radio);
      const title=document.createElement('span');title.className='patternMarketSelection';
      title.textContent=market.selection+(market.primary?' · Primary':'');
      const proof=document.createElement('span');proof.className='patternMarketProof';
@@ -382,8 +424,13 @@ function renderPatternSeasonReport(report, jobId){
      extra.append(rest);fixture.append(extra);
     }
     if(!ordered.length){tick.disabled=true;const note=document.createElement('p');note.textContent='No qualifying markets';fixture.append(note)}
-    tick.addEventListener('change',updatePatternPublishCount);
-    patternPublishGroups.push({checkbox:tick,fixture,marketGroup:group,item,league:league.league});
+    tick.addEventListener('change',()=>{
+     if(tick.checked){
+      if(!marketChoices.some(x=>x.checked) && marketChoices.length)marketChoices[0].checked=true;
+     }else marketChoices.forEach(x=>{x.checked=false});
+     updatePatternPublishCount();
+    });
+    patternPublishGroups.push({checkbox:tick,fixture,marketChoices,item,league:league.league});
     pick.append(fixture);
    }
    card.append(pick);
@@ -440,16 +487,16 @@ function renderPatternSeasonReport(report, jobId){
  updatePatternPublishCount();
 }
 async function publishPatternSelections(){
- const selected=patternPublishGroups.filter(x=>x.checkbox.checked);
+ const selected=patternPublishGroups.flatMap(group=>
+  group.marketChoices.filter(checkbox=>checkbox.checked).map(checkbox=>({group,checkbox})));
  if(!selected.length||!patternPublishJobId)return;
- const choices=selected.map(x=>{
-  const radio=Array.from(x.fixture.querySelectorAll('input[type=radio]')).find(r=>r.checked);
-  return {season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
-          league:x.league,home:x.item.home,away:x.item.away,
-          position:x.item.position,market:radio?.value};
- });
- if(choices.some(x=>!x.market)){feedback('Choose one market for each selected fixture.',true);return}
- if(!confirm('Publish '+choices.length+' selected match(es) to Premium Picks? This makes them visible to eligible subscribers.'))return;
+ const choices=selected.map(({group,checkbox})=>({
+  season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
+  league:group.league,home:group.item.home,away:group.item.away,
+  position:group.item.position,market:checkbox.value
+ }));
+ if(choices.some(x=>!x.market)){feedback('Select at least one market.',true);return}
+ if(!confirm('Publish '+choices.length+' selected fixture/market pick(s) to Premium Picks? These become visible to eligible subscribers.'))return;
  const btn=$('patternPublishButton');btn.disabled=true;
  try{
   const result=await api('/api/admin/pattern-test/publish',{method:'POST',
@@ -462,6 +509,27 @@ async function publishPatternSelections(){
  }catch(e){feedback('Publishing failed: '+e.message,true);updatePatternPublishCount();}
 }
 $('patternPublishButton').addEventListener('click',publishPatternSelections);
+$('patternComboButton').addEventListener('click',async()=>{
+ const selected=patternPublishGroups.flatMap(group=>
+  group.marketChoices.filter(checkbox=>checkbox.checked).map(checkbox=>({group,checkbox})));
+ if(!selected.length||!patternPublishJobId)return;
+ const choices=selected.map(({group,checkbox})=>({
+  season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
+  league:group.league,home:group.item.home,away:group.item.away,
+  position:group.item.position,market:checkbox.value
+ }));
+ const button=$('patternComboButton');button.disabled=true;
+ try{
+  const data=await api('/api/admin/pattern-test/combo',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({job_id:patternPublishJobId,choices})});
+  feedback(data.saved+' selection(s) saved to your My Combo. Track settlement in My Picks Hub.');
+  const link=document.createElement('a');
+  link.href='/client/picks';link.textContent='Open My Picks Hub';
+  $('patternTestStatus').append(' · ',link);
+ }catch(error){feedback('Unable to save My Combo: '+error.message,true)}
+ finally{updatePatternPublishCount()}
+});
 $('patternRefreshOdds').addEventListener('click',async()=>{
  const btn=$('patternRefreshOdds');btn.disabled=true;
  try{
@@ -505,12 +573,40 @@ async function pollPatternTest(){
   $('patternTestStatus').textContent='Unable to load hunt status: '+error.message;
  }
 }
+function patternSelectedLeagues(){
+ return Array.from(document.querySelectorAll('input[name="patternLeague"]:checked')).map(x=>x.value);
+}
+function updatePatternLeagueSummary(){
+ const selected=patternSelectedLeagues();
+ const title=selected.length===7?'All seven leagues':
+   selected.length===0?'Choose leagues':
+   selected.length===1?selected[0]:
+   selected.length===2?selected.join(' + '):
+   selected.length+' leagues selected';
+ $('patternLeagueSummary').textContent=title;
+ if(!patternPoll)$('patternTestRun').disabled=!selected.length;
+}
+document.querySelectorAll('input[name="patternLeague"]').forEach(box=>{
+ box.addEventListener('change',updatePatternLeagueSummary);
+});
+$('patternLeagueAll').addEventListener('click',()=>{
+ document.querySelectorAll('input[name="patternLeague"]').forEach(box=>{box.checked=true});
+ updatePatternLeagueSummary();
+});
+$('patternLeagueClear').addEventListener('click',()=>{
+ document.querySelectorAll('input[name="patternLeague"]').forEach(box=>{box.checked=false});
+ updatePatternLeagueSummary();
+});
+updatePatternLeagueSummary();
+
 async function runPatternTest(){
  const btn=$('patternTestRun');btn.disabled=true;
  $('patternTestResults').replaceChildren();
  $('patternTestStatus').textContent='Requesting provider historical catalog…';
  try{
-  const params=new URLSearchParams({league:$('patternTestLeague').value,trigger:$('patternTestTrigger').value,ties:$('patternTestTies').value});
+  const selected=patternSelectedLeagues();
+  if(!selected.length)throw new Error('Select at least one league.');
+  const params=new URLSearchParams({league:selected.length===7?'all':selected.join(','),trigger:$('patternTestTrigger').value,ties:$('patternTestTies').value});
   await api('/api/admin/pattern-test/history/start?'+params.toString(),{method:'POST'});
   await pollPatternTest();
   if(!patternPoll&&btn.disabled){

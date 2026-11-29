@@ -48,6 +48,8 @@ from .db import (
     grade_user_predictions,
     save_user_prediction_batch,
     set_prediction_selected,
+    save_pattern_combo,
+    pending_pattern_combo_rounds,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -813,6 +815,22 @@ class PatternPublishBatch(BaseModel):
     choices: list[PatternPublishChoice]
 
 
+@app.post("/api/admin/pattern-test/combo")
+def api_admin_pattern_combo(payload: PatternPublishBatch, request: Request):
+    """Save a chosen set of independently graded markets to this admin's My Combo."""
+    account=_require_admin(request)
+    _verify_write_origin(request)
+    status=pattern_season_hunt.job_status()
+    if status.get("status")!="complete" or status.get("id")!=payload.job_id:
+        raise HTTPException(409,"Pattern Test has changed. Refresh the hunt.")
+    try:
+        saved=save_pattern_combo(account["user_key"], status.get("report"),
+                                 [item.model_dump() for item in payload.choices])
+    except ValueError as exc:
+        raise HTTPException(400,str(exc)) from exc
+    return {"ok":True,"saved":saved}
+
+
 @app.post("/api/admin/pattern-test/odds/refresh")
 def api_admin_pattern_odds_refresh(request: Request):
     _require_admin(request)
@@ -1548,9 +1566,18 @@ def api_client_picks(
 def api_client_picks_refresh(request: Request):
     account = _require_active_access(request)
     try:
-        context = feed.prediction_context()
-        graded = grade_user_predictions(account["user_key"], context["completed_rounds_for_grading"])
-        return {"graded_now": graded}
+        user_id=account["user_key"]
+        context=feed.prediction_context()
+        graded=grade_user_predictions(user_id,context["completed_rounds_for_grading"])
+        # Separately fetch explicit settled rounds for newly selected Pattern
+        # Test entries; legacy predictor grading and client tests stay intact.
+        pending=pending_pattern_combo_rounds(user_id)
+        if pending:
+            settled=feed.completed_premium_rounds(pending,all_leagues=True)
+            completed=[{"season":sid,"matchday":md,"leagues":leagues}
+                       for (sid,md),leagues in settled.items()]
+            graded+=grade_user_predictions(user_id,completed)
+        return {"graded_now":graded}
     except Exception as exc:
         print("Picks refresh error:", repr(exc))
         raise HTTPException(502, "Results refresh temporarily unavailable.")
