@@ -68,7 +68,7 @@ def _connect():
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
             updated_by INTEGER,
-            UNIQUE(date_eat,season,matchday,fixture)
+            UNIQUE(date_eat,season,matchday,fixture,selection)
         )
     """)
     con.execute("""
@@ -76,8 +76,42 @@ def _connect():
             key TEXT PRIMARY KEY, value TEXT NOT NULL
         )
     """)
-    # BEGIN IMMEDIATE also serializes first-time seed across parallel requests.
+    # Serialize schema upgrade and seeding across requests; migration is
+    # transactional and copies every existing ID, timestamp and audit field.
     con.execute("BEGIN IMMEDIATE")
+    schema = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='premium_pick_entries'"
+    ).fetchone()
+    old_constraint = "UNIQUE(date_eat,season,matchday,fixture)"
+    if schema and old_constraint in (schema["sql"] or ""):
+        con.execute("""
+            CREATE TABLE premium_pick_entries_migrating(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                date_eat TEXT NOT NULL,
+                season TEXT NOT NULL,
+                matchday INTEGER NOT NULL CHECK(matchday BETWEEN 1 AND 34),
+                fixture TEXT NOT NULL,
+                selection TEXT NOT NULL,
+                alarm_eat TEXT NOT NULL,
+                window_open_eat TEXT NOT NULL,
+                window_close_eat TEXT NOT NULL,
+                kind TEXT NOT NULL DEFAULT 'pick',
+                enabled INTEGER NOT NULL DEFAULT 1,
+                edited_after_open INTEGER NOT NULL DEFAULT 0,
+                revised_from TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                updated_by INTEGER,
+                UNIQUE(date_eat,season,matchday,fixture,selection)
+            )
+        """)
+        columns = ("id,date_eat,season,matchday,fixture,selection,alarm_eat,"
+                   "window_open_eat,window_close_eat,kind,enabled,"
+                   "edited_after_open,revised_from,created_at,updated_at,updated_by")
+        con.execute(f"INSERT INTO premium_pick_entries_migrating ({columns}) "
+                    f"SELECT {columns} FROM premium_pick_entries")
+        con.execute("DROP TABLE premium_pick_entries")
+        con.execute("ALTER TABLE premium_pick_entries_migrating RENAME TO premium_pick_entries")
     if not con.execute("SELECT 1 FROM premium_pick_metadata WHERE key='seed_v1'").fetchone():
         stamp=datetime.now(timezone.utc).isoformat()
         for season, md, fixture, selection, alarm, opened, closed, kind in PICKS:
@@ -202,7 +236,7 @@ def save_entry(data, admin_id: int, entry_id: int | None = None) -> dict:
         return _dict(con.execute("SELECT * FROM premium_pick_entries WHERE id=?",(ident,)).fetchone())
     except sqlite3.IntegrityError as exc:
         con.rollback()
-        raise ValueError("That fixture already exists in this season and matchday. Edit it instead.") from exc
+        raise ValueError("That fixture and selection already exist in this season and matchday. Edit it instead.") from exc
     except Exception:
         con.rollback()
         raise
@@ -390,7 +424,7 @@ def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -
 
     Never accepts arbitrary fixture names, matches, prices or scores from the
     browser. All requested selections must be in the latest Pattern Test report.
-    The existing premium schema allows ONE chosen market per fixture.
+    Each distinct market is a separate premium entry for one fixture.
     """
     from .providers.betpawa import _parse_ts
     from datetime import datetime, timedelta
@@ -428,9 +462,9 @@ def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -
         if key not in valid:
             raise ValueError("That market is not an eligible Pattern Test selection.")
         fixture,market=valid[key]
-        target=(key[0],key[1],key[2])
+        target=(key[0],key[1],key[2],key[4])
         if target in distinct:
-            raise ValueError("Choose one market per fixture before publishing.")
+            raise ValueError("Cannot select the same fixture and market twice.")
         distinct.add(target)
         data=_validated({
             "date_eat":starts.date().isoformat(),
@@ -464,7 +498,7 @@ def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -
         return result
     except sqlite3.IntegrityError as exc:
         con.rollback()
-        raise ValueError("One or more fixtures already exist in Premium Picks; nothing was published. Edit them there.") from exc
+        raise ValueError("One or more fixture/market selections already exist in Premium Picks; nothing was published. Edit them there.") from exc
     except Exception:
         con.rollback()
         raise
