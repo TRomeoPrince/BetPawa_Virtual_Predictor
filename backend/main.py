@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse, Response as FileResponseBytes
 from pydantic import BaseModel
 
-from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation
+from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt
 from .providers.betpawa import BetPawaFeed
 from .predictor import build_prediction
 from .time_windows import time_priority, TIME_WINDOW_HISTORY, EAT, estimate_target_datetime_eat
@@ -779,6 +779,23 @@ def api_admin_rotation_lab_cached(request: Request, trigger: str = "total",
     _require_admin(request)
     fixtures = pattern_rotation.cached_settled_fixtures()
     return pattern_rotation.analyze(fixtures, trigger, ties, min_samples, window, minimum)
+
+
+@app.post("/api/admin/pattern-test/history/start")
+def api_admin_pattern_history_start(request: Request, league: str = "all",
+                                     trigger: str = "total", ties: str = "all"):
+    _require_admin(request)
+    _verify_write_origin(request)
+    try:
+        return pattern_season_hunt.start_job(feed, league, trigger, ties)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/api/admin/pattern-test/history/status")
+def api_admin_pattern_history_status(request: Request):
+    _require_admin(request)
+    return pattern_season_hunt.job_status()
 
 
 @app.get("/api/admin/pattern-test/hunt")
