@@ -12,8 +12,9 @@ from . import pattern_rotation as rotation
 
 ROLES = ("winner", "loser", "both", "position_match")
 MARKETS = rotation.HUNT_MARKETS
-MIN_MARKET_PAST_RATE = .50  # Absolute exclusion: sub-50% past-hit candidates
+MIN_MARKET_PAST_RATE = .50  # Absolute exclusion: sub-50% historical markets
 MIN_MARKET_CURRENT_RATE = .50  # Avoid currently weak alternative markets
+MIN_STRONG_SUPPORT_RATE = .60  # Stronger in past OR current, never odds alone
 LABELS = {
     "winner": "Follow winner", "loser": "Follow loser",
     "both": "Follow both teams", "position_match": "Follow matching fixture position",
@@ -176,7 +177,8 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                         # outcomes: reject every historically sub-50% market.
                         # Also require at least half of current test results.
                         if (past_rate < MIN_MARKET_PAST_RATE
-                                or current_rate < MIN_MARKET_CURRENT_RATE):
+                                or current_rate < MIN_MARKET_CURRENT_RATE
+                                or max(past_rate, current_rate) < MIN_STRONG_SUPPORT_RATE):
                             continue
                         prior = next_round_watchlist(
                             source, next_fixtures[lg], best["role"],
