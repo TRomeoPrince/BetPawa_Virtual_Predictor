@@ -201,7 +201,7 @@ async function switchView(view){
   updateControls();await load();
 }
 async function removeSelection(item){
-  if(!confirm('Remove this pending pick from your latest combo?'))return;
+  if(!await BPVDialogs.confirm('Remove this pending pick from your latest combo?'))return;
   try{
     await api('/api/selection',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({season:String(item.season),matchday:String(item.matchday),
@@ -250,7 +250,7 @@ async function saveBet(event){
   finally{$('saveBet').disabled=false}
 }
 async function deleteBet(item){
-  if(!confirm('Delete this bet record permanently?'))return;
+  if(!await BPVDialogs.confirm('Delete this bet record permanently?'))return;
   try{
     await api('/api/client/bet-journal/'+item.id,{method:'DELETE'});
     await load();status('Bet record deleted.');
