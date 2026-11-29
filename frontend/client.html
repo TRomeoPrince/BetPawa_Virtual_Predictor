@@ -83,13 +83,13 @@
  <div class="premiumHeader"><div>
   <div class="premiumEyebrow">VIP shortlist · available during Free Access</div>
   <h2>VIP Top Recommended Premium Picks</h2>
-  <p class="premiumInfo">Friday, 13 November 2026 · English Virtual League · Uganda time (EAT)</p>
+  <p class="premiumInfo" id="premiumPicksMeta">Loading current Premium Picks · Uganda time (EAT)</p>
  </div><button type="button" class="btn" id="refreshPremiumPicks">Refresh picks</button></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Scheduled premium selections">
-  <thead><tr><th>Season</th><th>MD</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
+  <thead><tr><th>Date (EAT)</th><th>Season</th><th>MD</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
   <tbody id="premiumPicksRows"></tbody>
  </table></div>
- <p class="premiumFoot">BTTS / Over 2.5 indicates two alternative markets, not a guaranteed combination. “Win/loss pattern” is a research watch, not a winner pick. Results are checked starting one minute after each betting window closes, then retried every minute until published. Alarm times are reference reminders, not automatic notifications. Historical patterns do not guarantee results; no bets are placed through this page.</p>
+ <p class="premiumFoot">BTTS / Over 2.5 indicates two alternative markets, not a guaranteed combination. “Win/loss pattern” is a research watch, not a winner pick. Official match scores are checked after each betting window closes. Pending results remain pending when the source has not confirmed settlement; recent published history remains visible for 30 days. Alarm times are reference reminders, not automatic notifications. Historical patterns do not guarantee results; no bets are placed through this page.</p>
 </section>
 
 <section id="modelRecommendationsSection" class="premiumSection" aria-label="Top Recommended Picks by market" hidden>
@@ -323,13 +323,22 @@ function schedulePremiumResultRefresh(items){
 function displayPremiumPicks(items){
   const section=$('premiumPicksSection'),body=$('premiumPicksRows');
   body.replaceChildren();
+  const dates=[...new Set(items.map(x=>x.date_eat).filter(Boolean))].sort().reverse();
+  const leagues=[...new Set(items.map(x=>x.league).filter(Boolean))];
+  const dateText=day=>new Date(day+'T12:00:00+03:00').toLocaleDateString('en-UG',
+   {day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Kampala'});
+  $('premiumPicksMeta').textContent=items.length?
+   (dates.length===1?dateText(dates[0]):dateText(dates[0])+' · Recent published history')+
+   ' · '+(leagues.length===1?leagues[0]+' Virtual League':leagues.length+' leagues')+
+   ' · Uganda time (EAT)':
+   'No recent published picks · Uganda time (EAT)';
   if(!items.length){
     // Show a real empty state for VIP/admin users. Without this, the VIP
     // navigation points to a hidden section and appears unresponsive.
     const eligible=account&&(account.role==='admin'||(account.subscription||{}).is_active);
     if(!eligible){section.hidden=true;return}
     const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=8;td.textContent='No VIP predictions have been published yet. Use Refresh picks to check again.';
+    td.colSpan=9;td.textContent='No VIP predictions have been published yet. Use Refresh picks to check again.';
     td.className='premiumInfo';
     tr.append(td);body.append(tr);
     section.hidden=false;
@@ -352,7 +361,7 @@ function displayPremiumPicks(items){
     pill.className='premiumStatus '+(item.status||'');
     pill.textContent=item.result_summary||statuses[item.status]||'SCHEDULED';
     status.append(pill);
-    tr.append(makeCell(item.season),makeCell('MD '+item.matchday),makeCell(item.fixture,'fixture'),
+    tr.append(makeCell(item.date_eat||'—'),makeCell(item.season),makeCell('MD '+item.matchday),makeCell(item.fixture,'fixture'),
       selection,makeCell(item.alarm_eat),makeCell(item.window_open_eat+'–'+item.window_close_eat),makeCell(item.ft_score||'—'),status);
     body.append(tr);
   });
