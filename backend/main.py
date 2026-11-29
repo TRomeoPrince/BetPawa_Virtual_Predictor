@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse, Response as FileResponseBytes
 from pydantic import BaseModel
 
-from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market
+from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation
 from .providers.betpawa import BetPawaFeed
 from .predictor import build_prediction
 from .time_windows import time_priority, TIME_WINDOW_HISTORY, EAT, estimate_target_datetime_eat
@@ -742,6 +742,33 @@ def client_dashboard(request: Request):
     if account.get("must_change_password"):
         return RedirectResponse("/password-setup", status_code=302)
     return _frontend_response(CLIENT_PAGE)
+
+
+@app.get("/admin/rotation-lab")
+def admin_rotation_lab(request: Request):
+    _require_admin(request)
+    return _frontend_response(ROOT / "frontend" / "rotation-lab.html")
+
+
+class RotationLabRequest(BaseModel):
+    fixtures: list[dict]
+    trigger: str = "total"
+    ties: str = "all"
+    min_samples: int = 20
+    window: int = 8
+    minimum: int = 12
+
+
+@app.post("/api/admin/rotation-lab/analyze")
+def api_admin_rotation_lab_analyze(payload: RotationLabRequest, request: Request):
+    _require_admin(request)
+    try:
+        return pattern_rotation.analyze(
+            payload.fixtures, payload.trigger, payload.ties,
+            payload.min_samples, payload.window, payload.minimum
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/admin")
