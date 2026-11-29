@@ -355,3 +355,40 @@ def hunt_summary(rows, league="all", trigger="total", ties="all",
     return {"pattern": "Highest Number of Goals", "trigger": trigger, "ties": ties,
             "source": "completed fixture records", "fixture_count": len(clean),
             "leagues": report, "disclaimer": "Exploratory research only. Historical screening and repeated model selection can overfit. Holdout is not a prospective or odds-adjusted validation. No bets or VIP picks are published."}
+
+
+def refresh_recent_settled(feed, batch_limit=12):
+    """Fill a bounded gap in the site's existing cache on admin request.
+
+    The source trading window must have ended plus the site's finality delay.
+    Only scores from the live provider are saved, never reconstructed scores.
+    """
+    import time
+    from .db import get_cached_round
+    from .providers.betpawa import _parse_ts, FINALITY_BUFFER_SECONDS
+    batch_limit = max(1, min(20, int(batch_limit)))
+    actual, past, _ = feed._catalog()
+    seasons = feed._items(actual) + feed._items(past)
+    seasons = [s for s in seasons if s.get("id") is not None and feed._season_rounds(s)]
+    seasons.sort(key=lambda s: feed._season_start(s) or 0, reverse=True)
+    now = time.time()
+    missing = []
+    for season in seasons[:3]:
+        round_list = feed._season_rounds(season)
+        for i in range(len(round_list)-1, -1, -1):
+            rnd = round_list[i]
+            closed = _parse_ts((rnd.get("tradingTime") or {}).get("end"))
+            if closed is None or closed + FINALITY_BUFFER_SECONDS > now:
+                continue
+            if get_cached_round(str(rnd["id"]), require_settled=True) is not None:
+                continue
+            missing.append({"season_id": str(season["id"]), "matchday": i+1, "round": rnd})
+            if len(missing) >= batch_limit:
+                break
+        if len(missing) >= batch_limit:
+            break
+    if not missing:
+        return {"fetched": 0, "message": "No uncached completed rounds found in recent seasons."}
+    # Existing validated provider fetch saves settled payloads to the database.
+    feed._fetch_rounds(missing, missing[0])
+    return {"fetched": len(missing), "message": "Additional settled rounds requested from betPawa."}
