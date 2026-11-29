@@ -12,6 +12,22 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Pattern Test large-cache error and theme parity
+
+**Owner report:** The admin Pattern Test showed `ValueError: At most 50,000 historical fixtures per request.` after running Retrieve History & Hunt Patterns. The owner also reported that client features appeared/disappeared or changed position when selecting a different theme, and explicitly wants all themes to follow the same dashboard arrangement while retaining separate colors.
+
+**Root cause 1 — historical limit leakage:** `backend/pattern_rotation.py::_normalize` has a 50,000-row safety cap for user/ad-hoc analyses. The in-process season history hunter reused that normalization directly on the accumulated server-owned settled-round archive. The large cache is not an untrusted CSV request, so that cap incorrectly prevented the job from completing.
+
+**Fix:** Preserve the original 50k guard for ordinary research inputs. Introduce a bounded `max_fixtures` override for the trusted, server-collected historical research path, currently 250k. Before normalization, restrict cached records to the current plus selected provider-listed past seasons and the explicitly chosen league subset. Keep duplicate fixture validation and source coverage checks intact; do not silently truncate historical records or fabricate missing matchdays. Tests cover ordinary cap enforcement, the larger internal bounded path and league filtering. For substantially larger future archives, migrate to incremental, per-league/per-season streaming rather than continually increasing the in-memory ceiling.
+
+**Root cause 2 — theme-specific structure:** `frontend/bpv-stadium-dashboard.js` already mounts a shared sidebar and richer dashboard components, but some CSS selectors only displayed `.stadium-overview` and `.stadium-rail` for `data-bpv-theme="stadium"`; other themes used a different number of columns and did not show the same sections.
+
+**Fix:** A shared end-of-file CSS layout applies the same sidebar + main workspace + supplementary panel structure to every theme. It makes saved-picks stats, Current-Round H2H research, and ROI calculator visible for all palettes. Light/Forest/Ocean/Sunset/Violet/Midnight/System use their own `--bpv-*` colors for surfaces, text and accents, while Stadium Neon keeps its glass treatment. Preserve existing account-scoped APIs, auth checks, predictions, navigation and feature behavior. Tests guard the common layout selectors. Desktop and mobile visual smoke checks remain important, especially at ~760px, ~1180px breakpoints and while opening the menu.
+
+**Release state:** Feature branch `fix/pattern-history-cap-unified-themes`. Verify PR checks, merged main SHA and Railway SUCCESS before calling this live. Once deployed, re-run the Pattern Test on All seven leagues and verify it finishes without the 50k ValueError. Confirm a partial selected-league run returns only those cards. Switch all themes without reload and confirm navigation/sections/results persist. No database or payment migration is included.
+
+---
+
 ## Latest progress update — 29 November 2026: VIP Latest Picks vs Past Results
 
 **Owner clarification:** The VIP dashboard should not mix older matchdays into the live recommendations. Instead, show only the **latest published virtual matchday** in **Latest Picks**, including its FT score and WON/LOST status once officially settled. Older published matchdays and results belong in a separate **Past Results** tab within the existing VIP Predictions section.
