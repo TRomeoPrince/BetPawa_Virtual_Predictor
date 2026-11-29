@@ -96,9 +96,9 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("BPVDialogs.confirm",admin)
         self.assertIn("BPVDialogs.prompt",admin)
         self.assertIn("BPVDialogs.alert",admin)
-        for page in ("admin.html","client.html","market.html","picks.html"):
+        for page in ("admin.html","client.html","market.html","picks.html","purchase.html"):
             source=(FRONTEND / page).read_text(encoding="utf-8")
-            self.assertNotRegex(source,r"(?<!BPVDialogs[.])\\b(?:confirm|prompt|alert)\\s*\\(")
+            self.assertNotRegex(source,r"(?<!BPVDialogs[.])\b(?:confirm|prompt|alert)\s*\(")
 
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
