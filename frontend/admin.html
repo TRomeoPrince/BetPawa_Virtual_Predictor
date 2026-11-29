@@ -256,12 +256,16 @@ function renderPatternSeasonReport(report){
  const status=$('patternTestStatus');
  status.textContent='Pattern: '+report.pattern+' · '+report.fixture_count+' recorded settled fixtures · current season '+report.current_season+
   ' · next matchday '+(report.next_matchday||'not verified')+
-  ' · '+report.source_seasons_available+' previous seasons listed by source.'+
+  ' · '+report.source_seasons_available+' previous seasons listed by source (only fully covered seasons count toward consistency).'+
   (report.source_errors?.length?' Some source rounds failed to load. Check coverage below.':'');
  for(const league of report.leagues){
   const card=document.createElement('article');card.className='strategy';
   card.style.minWidth='0';
   const heading=document.createElement('h3');heading.textContent=league.league+' · '+league.summary;card.append(heading);
+  const count=document.createElement('p');count.className='hint';
+  count.textContent='Fully covered past seasons: '+(report.fully_covered_historical_seasons?.[league.league]||0)+
+   ' / '+report.source_seasons_available+' available. Incomplete seasons are excluded from the season success rate.';
+  card.append(count);
   const last=document.createElement('p');last.className='hint';
   last.textContent='Current season '+league.current_season+' · Last completed matchday reported by provider: '+
     (league.actual_last_completed_matchday??'Unknown')+' · Last recorded with usable scores: '+
