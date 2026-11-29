@@ -781,6 +781,17 @@ def api_admin_rotation_lab_cached(request: Request, trigger: str = "total",
     return pattern_rotation.analyze(fixtures, trigger, ties, min_samples, window, minimum)
 
 
+@app.get("/api/admin/pattern-test/hunt")
+def api_admin_pattern_test_hunt(request: Request, league: str = "all",
+                                trigger: str = "total", ties: str = "all"):
+    _require_admin(request)
+    fixtures = pattern_rotation.cached_settled_fixtures(limit_rounds=1000)
+    try:
+        return pattern_rotation.hunt_summary(fixtures, league=league, trigger=trigger, ties=ties)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/admin")
 def admin_dashboard(request: Request):
     account = _session_account(request)
