@@ -71,7 +71,10 @@ class PatternBulkPublishTests(unittest.TestCase):
             premium_picks.publish_pattern_batch(example_report(),[
                 choice("BRE","SUN",1,"over35")],admin_id=1)
         stale=example_report()
-        stale["next_round_close_utc"]=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat()
+        # Keep the source round's start/close on the same past EAT date.
+        expired_start=(datetime.now(premium_picks.EAT)-timedelta(days=1)).replace(hour=15,minute=0,second=0,microsecond=0)
+        stale["next_round_open_utc"]=expired_start.astimezone(timezone.utc).isoformat()
+        stale["next_round_close_utc"]=(expired_start+timedelta(minutes=5)).astimezone(timezone.utc).isoformat()
         with self.assertRaisesRegex(ValueError,"expired"):
             premium_picks.publish_pattern_batch(stale,[choice("BRE","SUN",1,"over25")],admin_id=1)
         self.assertEqual(len(premium_picks.list_entries()),9)
