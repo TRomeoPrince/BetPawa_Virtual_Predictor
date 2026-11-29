@@ -125,7 +125,7 @@ $('walletPurchase').addEventListener('click',async()=>{
  if(!wallet||!currentQuote||$('walletPurchase').disabled)return;
  const plan=$('plan').value,promo=$('promo').value.trim(),price=currentQuote.price_ugx;
  const label=(catalog.plans.find(p=>p.code===plan)||{}).label||plan;
- if(!confirm('Use '+money(price)+' from your referral wallet to buy '+label+' VIP now?'))return;
+ if(!await BPVDialogs.confirm('Use '+money(price)+' from your referral wallet to buy '+label+' VIP now?',{title:'Confirm wallet purchase',okLabel:'Buy VIP'}))return;
  const btn=$('walletPurchase');btn.disabled=true;
  $('walletPayHelp').textContent='Processing wallet purchase…';
  if(!walletPaymentKey)walletPaymentKey=crypto.randomUUID();
