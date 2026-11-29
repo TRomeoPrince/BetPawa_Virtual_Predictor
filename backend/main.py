@@ -762,6 +762,7 @@ class RotationLabRequest(BaseModel):
 @app.post("/api/admin/rotation-lab/analyze")
 def api_admin_rotation_lab_analyze(payload: RotationLabRequest, request: Request):
     _require_admin(request)
+    _verify_write_origin(request)
     try:
         return pattern_rotation.analyze(
             payload.fixtures, payload.trigger, payload.ties,
