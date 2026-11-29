@@ -133,6 +133,16 @@ class FrontendSyntaxTests(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn(feedback,(FRONTEND / page).read_text(encoding="utf-8"))
 
+    def test_attachment_selection_has_accessible_local_feedback(self):
+        themes=(FRONTEND / "bpv-themes.js").read_text(encoding="utf-8")
+        styles=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertIn('input[type="file"]',themes)
+        self.assertIn('note.setAttribute("aria-live","polite")',themes)
+        self.assertIn('note.textContent=label+" · "+size',themes)
+        self.assertIn('server validation stays authoritative',themes)
+        self.assertIn('.bpv-file-selection{',styles)
+        self.assertIn('input[type="file"]:focus-visible',styles)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
