@@ -35,7 +35,7 @@ def _source_groups(rows, trigger, ties):
 def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   trigger="total", ties="all", min_tests=12, threshold=.60,
                   last_n=23, covered_seasons=None, expected_latest_matchday=None,
-                  eligible_past_seasons_by_league=None):
+                  eligible_past_seasons_by_league=None, source_expected_fixture_counts=None):
     """Select candidate using completed historical seasons; evaluate current separately.
 
     'Season succeeded' means its eligible followed fixtures reached the
@@ -127,7 +127,11 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                 "recent_window": last_n,
                 "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
             }
-            if latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg):
+            if (latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
+                    and source_expected_fixture_counts is not None
+                    and sum(1 for r in rows if r["league"] == lg and r["season"] == str(current_season)
+                            and r["matchday"] == latest) == source_expected_fixture_counts.get(lg, 0)
+                    and source_expected_fixture_counts.get(lg, 0) > 0):
                 source = [r for r in rows if r["league"] == lg and r["season"] == str(current_season)
                           and r["matchday"] == latest]
                 if source:
@@ -334,6 +338,13 @@ def _execute(feed, job):
                                                                 "matchday": latest+1, "round": current_round})
             except Exception:
                 pass
+        # Count the full provider fixture list before treating a scored source
+        # round as complete; otherwise a missing 6-3 match could change the trigger.
+        expected_source_counts = {}
+        source_payload = get_cached_round(current_round_id, require_settled=True)
+        if source_payload is not None:
+            all_source_fixtures = feed.normalize_round(source_payload, include_scores=False)
+            expected_source_counts = {lg: len(matches) for lg, matches in all_source_fixtures.items()}
         next_fixtures, next_md = {}, None
         try:
             next_fixtures, next_md = fetch_watchlist(feed, current, latest + 1)
@@ -357,7 +368,8 @@ def _execute(feed, job):
                                next_fixtures=next_fixtures,
                                league=job["league"], trigger=job["trigger"], ties=job["ties"],
                                expected_latest_matchday=latest + 1,
-                               eligible_past_seasons_by_league=eligible)
+                               eligible_past_seasons_by_league=eligible,
+                               source_expected_fixture_counts=expected_source_counts)
         report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16,
