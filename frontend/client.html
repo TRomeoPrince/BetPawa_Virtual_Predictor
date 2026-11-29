@@ -84,7 +84,7 @@
   <div class="premiumEyebrow">VIP shortlist · available during Free Access</div>
   <h2>VIP Top Recommended Premium Picks</h2>
   <p class="premiumInfo" id="premiumPicksMeta">Loading current Premium Picks · Uganda time (EAT)</p>
- </div><button type="button" class="btn" id="refreshPremiumPicks">Refresh picks</button></div>
+ </div><div class="actions"><button type="button" class="btn" id="premiumHistoryToggle" hidden>View older picks</button><button type="button" class="btn" id="refreshPremiumPicks">Refresh picks</button></div></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Scheduled premium selections">
   <thead><tr><th>Date (EAT)</th><th>Season</th><th>MD</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
   <tbody id="premiumPicksRows"></tbody>
@@ -320,7 +320,20 @@ function schedulePremiumResultRefresh(items){
  }
 }
 
+let premiumShowHistory=false;
+let premiumLastItems=[];
 function displayPremiumPicks(items){
+  premiumLastItems=[...items];
+  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Kampala',
+   year:'numeric',month:'2-digit',day:'2-digit'});
+  const dateParts=Object.fromEntries(clock.formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const eatToday=dateParts.year+'-'+dateParts.month+'-'+dateParts.day;
+  const yesterday=new Date(Date.parse(eatToday+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+  const older=items.filter(x=>(x.date_eat||'')<yesterday);
+  const toggle=$('premiumHistoryToggle');
+  toggle.hidden=!older.length;
+  toggle.textContent=premiumShowHistory?'Hide older picks':'View older picks ('+older.length+')';
+  if(!premiumShowHistory)items=items.filter(x=>(x.date_eat||'')>=yesterday);
   items=[...items].sort((a,b)=>(b.date_eat||'').localeCompare(a.date_eat||'')||
     (b.window_open_eat||'').localeCompare(a.window_open_eat||'')||
     Number(b.id||0)-Number(a.id||0));
@@ -630,6 +643,10 @@ $('passwordForm').addEventListener('submit',async event=>{
   }catch(error){showFeedback('passwordMessage',error.message,true)}
 });
 $('logout').addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST'})}finally{location.assign('/login')}});
+$('premiumHistoryToggle').addEventListener('click',()=>{
+ premiumShowHistory=!premiumShowHistory;
+ displayPremiumPicks(premiumLastItems);
+});
 $('refreshPremiumPicks').addEventListener('click',loadPremiumPicks);
 $('refreshModelRecommendations').addEventListener('click',loadModelRecommendations);
 $('refreshDcResearch').addEventListener('click',loadModelRecommendations);
