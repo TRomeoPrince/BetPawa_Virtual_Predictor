@@ -283,6 +283,19 @@ function renderPatternSeasonReport(report){
     'Last '+stats.recent_n+' eligible events: '+stats.recent_wins+'/'+stats.recent_n+
     ' ('+patternPct(stats.recent_rate)+')';
    card.append(recent);
+   if(stats?.recent_events?.length){
+    const events=document.createElement('details'), label=document.createElement('summary');
+    label.textContent='Inspect last '+stats.recent_n+' qualifying matchday tests';events.append(label);
+    const history=document.createElement('ol');
+    for(const ev of stats.recent_events){
+     const li=document.createElement('li');
+     li.textContent='MD '+ev.source_matchday+' → '+ev.target_matchday+': '+ev.trigger_fixture+
+       ' '+ev.trigger_score+' → '+ev.followed_fixtures.join(' + ')+' · '+ev.selection+
+       ' · '+(ev.success?'HIT':'MISS');
+     history.append(li);
+    }
+    events.append(history);card.append(events);
+   }
    if(league.prediction?.length){
     const title=document.createElement('strong');title.textContent='Next-round research selections';card.append(title);
     const list=document.createElement('ul');
