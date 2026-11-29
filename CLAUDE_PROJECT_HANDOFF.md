@@ -12,6 +12,30 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Premium Picks stale heading and settlement repair
+
+**Live user report:** Client dashboard at `/client#premiumPicksSection` still displayed “Friday, 13 November 2026 · English Virtual League” while presenting newly published matchday selections from other leagues (Spanish, German, French, Dutch, Portuguese). Their status remained “Awaiting official FT score” after settlement.
+
+**Root causes confirmed from main at commit `693c99e4`:**
+1. `frontend/client.html` hardcoded the **November 13, English-only heading**, completely independently of actual `premium_pick_entries` returned by the endpoint.
+2. `premium_picks.attach_results()` called `feed.completed_premium_rounds(due)` with the provider's default **English-only** result reader. New selections already supported all seven leagues, so their outcomes often could not be graded.
+3. Published Premium entries originally did not store the actual provider league or source fixture position; it depended on abbreviation/name matching only.
+4. Premium outcome grades were cached in the Python process memory (`_RESULTS`), disappearing on deploy/restart, and dashboard snapshot hid entries after just 24 hours.
+
+**Scoped repair under PR #57 `fix/premium-current-date-multileague-results`:**
+- `frontend/client.html`: replace the hardcoded date/league with a dynamic EAT date summary from the actual published records, add an explicit per-row Date (EAT), and accurately indicate the number of leagues in the returned shortlist. By default **show today's/yesterday's picks**, while preserving a `View older picks` control to reveal historical data rather than presenting November 13 as current.
+- `backend/premium_picks.py`: add non-destructive SQLite columns for `league`, `target_position`, `result_status`, `ft_score`, `result_summary`, `graded_at`, preserving all existing entry IDs and publication data. New Pattern Test published picks save their exact verified league and source fixture position. Existing legacy rows retain an empty/unknown league; their historical results are matched only if unambiguous. Editing a fixture or market clears an obsolete cached result rather than applying the former fixture's grade.
+- Fetch **all-league** official settled results for premium picks, use exact league and fixture identity, and allow source-position fallback only for source-confirmed league/position from a verified Pattern Test publication.
+- `frontend/admin.html` + `backend/main.py`: the **manual** Premium Publisher also offers an explicit seven-league selector. The API accepts optional league metadata, defaulting legacy English entries safely and preserving existing item league when editing without providing it.
+- Persist result grades atomically in SQLite instead of relying solely on in-memory cache; previously graded outcomes remain after deployment. Retain history for 30 days, with recent picks shown first in the client UI and older records behind an explicit toggle. Automatically poll unverified source rounds within the first 7 days after betting closes, rather than repeatedly loading old November 13 rounds forever.
+- Tests: confirm cross-league results, same fixture under multiple markets, durable grades through a simulated restart, and original legacy records after migration.
+
+**Important limitations:** An already published older non-English entry from before the change may have no league/position metadata. Its historical result can be recovered if the exact fixture is unambiguously identifiable from the provider; otherwise it must remain PENDING rather than guess. If necessary, backfill identity from trusted original source payloads/round cache only. Live authenticated settlement is still a required smoke test, independent of CI green and startup 200.
+
+**Release:** This section records the intended fix; check PR #57 merge commit, GitHub Actions outcome and Railway health **before** claiming deployment. The changes do not amend customer balance, subscriptions, payment ledger or navigation.
+
+---
+
 ## Latest progress update — 29 November 2026: Personal My Combo from Pattern Test
 
 **Owner requirement:** From the Pattern Test next-matchday research cards, select one or more eligible fixtures/markets and choose to **publish to Premium Picks**, **add privately to My Combo**, or both. A given match may have independent BTTS Yes and Over 2.5 selections. The site must later track each individual choice against official betPawa scores and show PENDING, WON or LOST, with personal hit rates.

@@ -278,6 +278,12 @@
    <label>Date (EAT)<input id="premiumDate" type="date" required></label>
    <label>Season ID<input id="premiumSeason" placeholder="139446" inputmode="numeric" required pattern="[0-9]{3,12}"></label>
    <label>Matchday (1–34)<input id="premiumMD" type="number" min="1" max="34" required></label>
+   <label>League<select id="premiumLeague" required>
+    <option value="English">English</option><option value="Spanish">Spanish</option>
+    <option value="Italian">Italian</option><option value="German">German</option>
+    <option value="French">French</option><option value="Dutch">Dutch</option>
+    <option value="Portuguese">Portuguese</option>
+   </select></label>
    <label>Fixture (home – away)<input id="premiumFixture" placeholder="BRE – SUN" required></label>
    <label>Selection<select id="premiumSelection" required>
      <option value="home">Home team WIN</option><option value="away">Away team WIN</option>
@@ -1114,6 +1120,7 @@ function editPremiumPick(item){
  premiumEditId=item.id;
  $('premiumDate').value=item.date_eat;$('premiumSeason').value=item.season;
  $('premiumMD').value=item.matchday;$('premiumFixture').value=item.fixture;
+ $('premiumLeague').value=item.league||'English';
  $('premiumSelection').value=premiumSelectionFromItem(item);
  $('premiumAlarm').value=item.alarm_eat;$('premiumOpen').value=item.window_open_eat;
  $('premiumClose').value=item.window_close_eat;
@@ -1149,7 +1156,7 @@ async function loadPremiumAdminPicks(){
       await loadPremiumAdminPicks();
      }catch(error){feedback(error.message,true)}
    }));
-   tr.append(td(item.season+' / MD '+item.matchday),td(item.fixture),sel,
+   tr.append(td(item.season+' / MD '+item.matchday),td((item.league||'Unspecified')+' · '+item.fixture),sel,
      td(item.date_eat+' · '+item.window_open_eat+'–'+item.window_close_eat),
      td(item.enabled?'PUBLISHED':'UNPUBLISHED'),actions);
    body.append(tr);
@@ -1171,6 +1178,7 @@ $('premiumAdminForm').addEventListener('submit',async event=>{
  const payload={
    date_eat:$('premiumDate').value,season:$('premiumSeason').value.trim(),
    matchday:Number($('premiumMD').value),fixture:$('premiumFixture').value.trim(),
+   league:$('premiumLeague').value,
    selection,alarm_eat:$('premiumAlarm').value,window_open_eat:$('premiumOpen').value,
    window_close_eat:$('premiumClose').value,enabled:$('premiumEnabled').checked
  };
