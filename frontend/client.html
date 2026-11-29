@@ -444,7 +444,7 @@ async function refreshMyWinProofs(){
    const label=document.createElement('strong');label.textContent='@'+item.username+' · '+item.status.toUpperCase();
    const remove=document.createElement('button');remove.className='btn';remove.type='button';remove.textContent='Remove';
    remove.addEventListener('click',async()=>{
-    if(!confirm('Remove this screenshot from Win Proof?'))return;
+    if(!await BPVDialogs.confirm('Remove this screenshot from Win Proof?'))return;
     try{await api('/api/win-proofs/'+item.id,{method:'DELETE'});await refreshMyWinProofs()}
     catch(e){showFeedback('winProofMessage',e.message,true)}
    });
