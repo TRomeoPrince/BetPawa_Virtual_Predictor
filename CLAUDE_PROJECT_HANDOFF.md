@@ -1,7 +1,7 @@
 # BPV — Complete Project Handover for Claude
 **Repository:** https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor  
 **Product name:** BPV / BetPawa Virtual Predictor  
-**Handover prepared:** 29 November 2026 (Africa/Kampala, UTC+3)  
+**Handover prepared and progress/roadmap expanded:** 29 November 2026 (Africa/Kampala, UTC+3)  
 **Source baseline reviewed:** main at 2772f838685ee60c711084a8eefc3e126d217274  
 **Canonical production website:** https://bpvirtual.cc.cd/  
 **Production administrator:** https://bpvirtual.cc.cd/admin  
@@ -9,6 +9,117 @@
 **Audience:** Claude, the incoming lead implementation and investigation assistant, and any collaborating engineers or research assistants.
 
 > **Scope and provenance.** This document combines a direct review of the main branch, included research/policy documents, confirmed GitHub Actions and Railway deployment records, and product requirements the owner communicated during prior BPV development. Some older repository documents describe earlier releases and may conflict with current code. Treat CURRENT CODE, actual production configuration and recent verified provider responses as authoritative for behavior; treat product intentions and older notes as requirements or historical context, not necessarily implemented features. No passwords, API keys, session tokens, database exports, or customer information are included.
+
+---
+
+## 0. Current progress, project vision and execution roadmap (read this first)
+
+This section was added after the original handover so the incoming developer can see **where BPV stands now, where the owner wants it to go, and what to build next** before diving into the older implementation narrative. Read the dated verification notes carefully. The statuses are **not** promises that every route has been manually tested end to end.
+
+### 0.1 Product mission and intended destination
+
+BPV should evolve from a rule-based virtual-football predictor into a **traceable, data-driven virtual-football research and member publishing platform**. Its competitive feature is not “AI predicts football” but: independently retrieving betPawa's current and historic seasons; preserving results, quotes and league/fixture identity; discovering repeatable patterns; testing them across unseen seasons and live matchdays; showing evidence per league and market; and allowing a human administrator to select and publish rigorously screened matches to paying subscribers.
+
+There are three interacting but separate product experiences:
+
+1. **Research workstation (admin):** History retrieval and season coverage, AI-assisted pattern generation, reproducible backtests, prospective forward testing, reliable live Over/Under/BTTS/1X2 quote capture, odds comparison, result settlement, and manual decision-making.
+2. **Subscription product (member):** Clear eligible picks, evidence and quoted odds, VIP/free permissions, My Combo, personal tracking, visible settlement, Premium Picks and consent-based Win Proof.
+3. **Operations/business platform (owner):** One-place management of users, promotions, manual payments, referrals, wallets, contributor submissions, client support, analytics, audit trails and reliable deployment.
+
+The longer-term aim is to reduce guesswork and manual back-and-forth between multiple AI assistants, not to auto-place bets. Strategies should remain **hypotheses until tested**; high win rates, short prices and selected historical examples cannot prove a future edge.
+
+### 0.2 Project progress dashboard — 29 November 2026
+
+| Workstream | Status at handover | What is concretely present | Remaining verification / delivery |
+|---|---|---|---|
+| GitHub / CI / Railway | **Deployed and CI-green** | main at handover-document commit `bfefa405`; GitHub Actions run `46272501390` succeeded; Railway corresponding deployment SUCCESS | Future commits require their own CI, production-health and live-flow verification |
+| Public/client/admin web app | **Implemented** | Landing, login/signup, client market pages, dashboard, admin with major functional tabs | Manual mobile/accessibility and full journey checks |
+| Original strategy engine | **Implemented; rules should remain frozen unless approved** | Backend-only rule definitions, multi-market predictions, personal selection and later grading | Revalidate older strategies with independent newer settled seasons; protect private logic |
+| Historical archive retrieval | **Implemented, incomplete research coverage** | Actual/past season catalog, settled caches, Pattern Test historical job and progress | Import/verify sufficiently many entire past seasons, detect missing rounds/scores; source route resilience |
+| Pattern Test — historical logic | **Implemented; evidence limited** | Winner/loser/both/position high-goal triggers, per-season screening, 3+ current-source-matchday gate, rolling 3/5/10/23 MD windows | Stronger holdout / prospective trials, full matchday audit, broaden pattern families |
+| Current next-matchday picks | **Implemented with safeguards** | Actual next-round fixture matching, alternative BTTS/Over/Under markets, confidence screening | Verify complete scores and valid upcoming fixtures at live run time; avoid stale candidates |
+| Live bookmaker odds | **Partially functioning** | BTTS odds have appeared; full-time Over/Under parser, refresh and diagnostic endpoints exist | Critical: verify real O/U market structure and event-detail API, freshness, time stamp and quote identity |
+| Pattern Test → Premium Picks | **Implemented and unit-tested** | Check multiple fixtures, choose one market each, confirm and submit atomically to existing publisher | Live authenticated publish/unpublish/visibility test across 7 leagues; full team names may fail legacy validator |
+| Premium Picks / featured section | **Implemented** | Manual editor, publication, toggles, settlement grading; separate conservative featured shortlist | Ensure member display reflects newly published picks and appropriate evidence/odds |
+| Free Access | **Implemented with editable controls** | Admin releases, enabled market family selection and times | Confirm exact permissions for new categories and scheduling on production |
+| Membership / plans / promos / payments | **Implemented with manual verification** | Admin users, invitations, VIP durations, promo quote, manual payment submissions/approval | Audit live account and purchase flows; do not automate payment confirmations without evidence |
+| Referrals / wallet | **Implemented; payout controlled by flags** | Referral visits/signups/conversions, commission ledger, wallet-funded VIP, withdrawal review APIs | Verify referrer counts and withdrawals; keep external payouts disabled unless explicitly enabled and operational |
+| Pattern partners / contributor rewards | **Implemented frameworks; policy disputed** | Pattern submission/review and separately gated contributor revenue share | Owner must resolve earlier “accepted → lifetime VIP” idea versus newer policy saying no automatic lifetime award |
+| Win Proof gallery | **Implemented with moderation** | Image upload, owner/admin review and moderated public gallery | Production storage/access and privacy review; ensure no unverified winner claims |
+| Admin analytics | **Implemented** | Online authenticated members, signups, VIP, revenue/referral summaries | Inspect actual production completeness and ensure honest metric labels |
+| ML/automatic AI pattern discovery | **Future / research goal; not proven production-ready** | Historical pattern infrastructure and old experiments provide a starting point | Create candidate registry, walk-forward engine, forward validation and owner approval; no auto-activation |
+| Continuous collector / settlement coverage | **Needs verification/improvement** | Cached rounds and manual/on-demand source refresh exist | Dedicated auditable collector with actual event+quote+settlement coverage, retention and gap alerts |
+
+**Status legend:** “Implemented” means code/routes/tests exist; “deployed” means deployed artifact reported healthy; neither means every live business flow was manually exercised. “Partially functioning” means some source behavior has been observed but important missing cases remain. “Future” means owner direction, not a claimed completed feature.
+
+### 0.3 Current user-facing flow and expected experience
+
+**Research administrator:** Open /admin → Pattern Test; select all leagues or one league, highest-total vs highest-winner score and tie handling; run Retrieve History & Hunt Patterns; wait for collected rounds and inspect coverage; view league cards in English, Spanish, Italian, German, French, Dutch, Portuguese order; see rule, historical seasons passed/considered, current-season rate, recent matchday performance; check actual next fixture with eligible alternative markets and real current bookmaker odds; click Refresh live odds if prices are stale/missing; inspect diagnostics if O/U markets say No quote; select one market for each of one or many fixtures; confirm Publish selected to Premium Picks; review entries in the Premium Picks tab; publish/unpublish/edit as needed. No prediction is auto-published.
+
+**Subscriber:** Register or sign in → Free or VIP access rules → browse eligible market picks and Premium Picks → optionally save a personal combo / journal → see later settlement and win/loss evidence. A user selection, bookmaker odds display and betting activity are not the same event; BPV does not place the wager.
+
+**Owner/operator:** Admin overview → review access/payment requests and manual settlement → manage subscriptions, allowed free markets, promotions, referral attribution, withdrawal claims, win proofs, contributor evidence and system health. Never assume a submitted payment proof is a received payment.
+
+### 0.4 Product roadmap by priority and acceptance criteria
+
+**Phase A — Production reliability and operational assurance (first priority)**
+
+- Confirm newest running commit, GitHub Actions, Railway release, volume backup and a test restore. Protect account balances, referral records, payment evidence, subscriptions and other live SQLite data.
+- Reproduce the real Pattern Test bulk-publish flow with a controlled, reversible admin test. Verify exact source fixture, EAT window, duplicate prevention, confirmation, published client visibility, eventual status/settlement and unpublish. Test English abbreviations and full team names in Italian/Spanish/Dutch/etc. **Acceptance:** one fixture and multi-fixture batch work or produce a clear reason with no partial writes, while no existing customer data is affected.
+- Inspect production diagnostics for missing O/U prices. Compare exact betPawa UI/event-detail network requests to round-level JSON. **Acceptance:** true 2.5 and 3.5 Over/Under prices show for applicable fixtures when offered and tradeable; absent/suspended/closed prices remain explicitly unavailable; BTTS remains correct. Store a quote timestamp and source market ID if extending this interface.
+- Verify app features after restart and migration and stop users receiving stale cards. **Acceptance:** clean startup, health 200, preserved subscriptions and available picks, no unnecessary changes in navigation.
+
+**Phase B — Full historical coverage and scientifically useful validation**
+
+- Build or improve a bounded, resumable season/backfill collector using the actual source catalog; record season ID, round ID, competition ID, MD, fixture position, teams, scores, timing, quote capture/settlement status, missing reasons and retry attempts. Distinguish *fetched* from *verified settled*.
+- Produce a concise per-league coverage grid: available seasons, fully settled seasons, missing MDs, last verified MD, latest target. **Acceptance:** a season counts toward X/Y only when its required history is complete; no inflated denominator or invented records.
+- Restore the historical archive documented in NEW_PATTERNS/README.md only from genuine source files and checksum/provenance; don't falsely claim older archives are already live.
+- Formalize discovery/training seasons versus untouched validation, prospectively frozen candidates and future round settlement. Calculate wins/tests, baseline rate, season consistency, longest losing streak, relevant odds/ROI where offered, and uncertainty for many-rule searches. **Acceptance:** every displayed result can be traced to exact source season+MD+fixture+market and independently replayed.
+- Provide optional research controls for **specific season, range of matchdays, league and market**, not just all-season pooled output. **Acceptance:** tests by day and by season are reproducible and clearly scoped.
+
+**Phase C — Broader research and high-quality recommendations**
+
+- Expand systematically beyond Over/Under/BTTS: 1X2 `1/X/2`, Double Chance `1X/X2/12`, HT/FT, next-round table-rank comparisons, same fixture position, highest win margin, winner vs loser, both home/away directions, and loss/recovery/transition hypotheses.
+- Respect market semantics. `1X` is double chance and must not be mislabeled `1`; assess bets only where that market is offered by betPawa. Do not prioritize a high-odds market with an unverified low hit-rate.
+- Implement an **AI Pattern Discovery Engine** as a supervised experimental workbench: candidate definition and unique ID, at least 30 independently verified tests, at least 60% screening hit rate, walk-forward / untouched holdout, audit of rejected ideas, and explicit admin acceptance before promotion. These minimums are owner-requested research screens, not guarantees of edge.
+- Rank candidates by independent evidence and meaningful sample counts, with price availability and a clearly labelled past/current split; avoid false confidence from repeated correlated fixtures. **Acceptance:** pattern suggestions are reproducible and no research-only rule reaches customers without approval.
+
+**Phase D — Member product improvements and publishing quality**
+
+- Add a compact publication preview: selected fixtures with their exact chosen market, historic numerator/denominator, current numerator/denominator, last refreshed bookmaker odds, target round and EAT window. Warn when any price is missing/stale; avoid silently swapping markets.
+- Optionally support multiple **separate** Premium Picks markets for the same fixture only after owner confirmation; current schema is one selected market per fixture. Requires additive migration and independent grading, no duplicate customer visibility.
+- Preserve client navigation. Enhance VIP Top Recommended Premium Picks and the moderated Win Proof display; clear selected/settled status and accurate live quote provenance.
+- Improve free-access user controls and explain locked/unlocked markets succinctly; test mobile responsiveness and error states.
+- Consider configurable matchday-based notifications/alerts and owner review summaries later, without overwhelming users or spamming.
+
+**Phase E — Long-term platform scale and business vision**
+
+- Improve self-service onboarding and verification, referral funnel reporting (visits → registrations → verified paying referrals), wallet transaction explanations and admin client activity metrics, while respecting consent and privacy.
+- Make finances independently auditable: payment receipts vs approved real transfer, commission locks, refunds/reversals, referral liabilities, manual withdrawals, contributor incentives and no duplicate credits.
+- Reconcile pattern contributor reward promise (lifetime VIP versus gated revenue pool) **with owner approval**, then implement one clear, public policy.
+- Upgrade the in-memory research job to a persisted queue / job ledger as needed, and migrate from single-replica SQLite only if scale demands it, with a tested and lossless migration. Add upstream feed health dashboards, backup restore drills and on-demand collector gap monitoring.
+- Allow controlled AI research collaboration via shared experiment specs and source-of-truth reports; hypothesis proposals from Claude, Gemini or others should enter the same evaluation gate and cannot bypass reproducible testing.
+- Broaden the validated predictor only where real outcome data and market quotes support an empirical advantage; do not promise profits or imply betting outcomes are certain.
+
+### 0.5 Owner decisions to ask *when they become relevant* (do not block unrelated work)
+
+- Should Premium Picks support two different markets from one match in the same round, or must the one-market-per-fixture limit remain?
+- How should “best” picks be ranked: pure historical hit rate, season consistency, recent consistency, or a combination with genuine decimal odds and an explicit minimum sample? Current filters are a starting heuristic, not a final profitability specification.
+- What reward should a successfully adopted external pattern receive—lifetime VIP or contributor share? Older requests and later financial policy conflict.
+- Should administrators be able to edit future premium picks after an odds refresh without overriding recorded publication-time odds? What historical published price is disclosed?
+- Which markets and quotas should Free Access permit now? Keep existing configured values until instructed.
+- Before expanding payouts or automation, what explicit legal/financial safeguards and approval checkpoints are required?
+
+### 0.6 Handover tracking checklist for Claude
+
+Maintain a short **current-progress log** (in a new repository document or tracked issues) for every substantive future change. Each record should state date/EAT, branch/PR, source problem, feature status BEFORE/AFTER, test suite/CI link, exact Railway deployed SHA, live manual verification outcome, which data was preserved, and unresolved follow-ups. Do not silently mark a feature “complete” because tests compiled.
+
+Use these distinctions in all updates:
+- **Done:** committed, tested and, if requested, confirmed live on production.
+- **Working but unverified:** implemented and apparently functioning, with missing live acceptance testing.
+- **Research-only:** hypotheses and experiments, no VIP publication.
+- **Planned:** future request, not implemented.
+- **Blocked:** the concrete dependency, such as a missing full betPawa market quote API or unavailable historical source archive.
 
 ---
 
