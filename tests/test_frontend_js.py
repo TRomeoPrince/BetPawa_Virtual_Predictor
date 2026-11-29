@@ -174,6 +174,32 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("document.getElementById('proofWindow').hidden=false;",home)
         self.assertNotIn("sample win rate",home.lower())
 
+    def test_account_menu_replaces_prominent_client_logout(self):
+        shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        client=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        self.assertIn('el("details","bpv-account-menu")',shell)
+        self.assertIn('el("summary","bpv-account-trigger")',shell)
+        self.assertIn('accountLink("My subscription","/client#subscriptionPlans")',shell)
+        self.assertIn('accountLink("Profile & security","/client#accountSecurity")',shell)
+        self.assertIn('el("button","bpv-account-link bpv-account-logout","Sign Out")',shell)
+        self.assertNotIn('nav.append(logOut)',shell)
+        self.assertIn('accountMenu.open=false',shell)
+        self.assertIn('accountMenu.addEventListener("toggle"',shell)
+        self.assertIn('picker.click()',shell)
+        self.assertIn('closeMenu();',shell)
+        self.assertIn('if(!response.ok)throw new Error("Sign out failed.',shell)
+        self.assertIn('id="subscriptionPlans"',client)
+        self.assertIn('id="accountSecurity"',client)
+        self.assertIn('href="#subscriptionPlans">Manage subscription',client)
+        self.assertNotIn('id="logout"',client)
+        self.assertIn('.bpv-account-trigger:focus-visible',css)
+        self.assertIn('.bpv-account-menu',css)
+        self.assertIn('.membershipManage',css)
+        for page in ("client.html","market.html","picks.html"):
+            content=(FRONTEND / page).read_text(encoding="utf-8")
+            self.assertIn('/bpv-stadium-dashboard.js?v=account-menu-20261129',content)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
