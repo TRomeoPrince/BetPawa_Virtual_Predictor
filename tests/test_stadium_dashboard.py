@@ -126,7 +126,10 @@ class StadiumDashboardTests(unittest.TestCase):
         for key in ("dashboard", "picks", "overs", "unders", "btts",
                     "wins", "proof", "vip", "admin", "logout"):
             self.assertIn(key + ':[', script)
-        self.assertIn('anchor.append(glyph,document.createTextNode(label))', script)
+        # Labels stay in the DOM for accessibility while desktop icon-rail
+        # mode may visually collapse them.
+        self.assertIn('anchor.append(glyph,el("span","bpv-side-label",label))', script)
+        self.assertIn('anchor.title=label', script)
         self.assertIn('navIcon("admin")', script)
         self.assertIn('navIcon("logout")', script)
         self.assertIn("BPV Sidebar Refresh", css)

@@ -96,7 +96,7 @@
  </div>
  <div id="premiumPicksPanel" role="tabpanel" aria-labelledby="premiumLatestTab">
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Scheduled premium selections">
-  <thead><tr><th>Date (EAT)</th><th>Season</th><th>MD</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
+  <thead><tr><th>Date (EAT)</th><th>Season</th><th>MD</th><th>League</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
   <tbody id="premiumPicksRows"></tbody>
  </table></div>
  <p class="premiumFoot">BTTS / Over 2.5 indicates two alternative markets, not a guaranteed combination. “Win/loss pattern” is a research watch, not a winner pick. Official match scores are checked after each betting window closes. Pending results remain pending until the source confirms settlement; older matchdays appear separately in Past Results for up to 30 days. Alarm times are reference reminders, not automatic notifications. Historical patterns do not guarantee results; no bets are placed through this page.</p>
@@ -390,7 +390,7 @@ function displayPremiumPicks(items){
     const eligible=account&&(account.role==='admin'||(account.subscription||{}).is_active);
     if(!eligible){section.hidden=true;return}
     const tr=document.createElement('tr'),td=document.createElement('td');
-    td.colSpan=9;td.textContent=premiumView==='latest'?
+    td.colSpan=10;td.textContent=premiumView==='latest'?
       'No latest matchday published within the past 24 hours. Older picks are in Past Results.':
       'No previous Premium Picks in the retained history.';
     td.className='premiumInfo';
@@ -415,7 +415,7 @@ function displayPremiumPicks(items){
     pill.className='premiumStatus '+(item.status||'');
     pill.textContent=item.result_summary||statuses[item.status]||'SCHEDULED';
     status.append(pill);
-    tr.append(makeCell(item.date_eat||'—'),makeCell(item.season),makeCell('MD '+item.matchday),makeCell(item.fixture,'fixture'),
+    tr.append(makeCell(item.date_eat||'—'),makeCell(item.season),makeCell('MD '+item.matchday),makeCell(item.league||'Unspecified'),makeCell(item.fixture,'fixture'),
       selection,makeCell(item.alarm_eat),makeCell(item.window_open_eat+'–'+item.window_close_eat),makeCell(item.ft_score||'—'),status);
     body.append(tr);
   });
@@ -665,7 +665,7 @@ async function loadReferrals(){
   await loadReferredPeople();
  }catch(e){$('referralStats').textContent='Referral data unavailable: '+e.message}
 }
-$('refreshReferredPeople').addEventListener('click',()=>loadReferrals());
+$('refreshReferredPeople').addEventListener('click',()=>BPVFeedback.run($('refreshReferredPeople'),loadReferrals));
 $('moreReferredPeople').addEventListener('click',()=>loadReferredPeople(false));
 $('copyReferral').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText($('referralLink').value);$('referralStats').textContent+=' Link copied.'}
@@ -683,9 +683,9 @@ $('passwordForm').addEventListener('submit',async event=>{
 $('logout').addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST'})}finally{location.assign('/login')}});
 $('premiumLatestTab').addEventListener('click',()=>selectPremiumView('latest'));
 $('premiumPastTab').addEventListener('click',()=>selectPremiumView('past'));
-$('refreshPremiumPicks').addEventListener('click',loadPremiumPicks);
-$('refreshModelRecommendations').addEventListener('click',loadModelRecommendations);
-$('refreshDcResearch').addEventListener('click',loadModelRecommendations);
+$('refreshPremiumPicks').addEventListener('click',()=>BPVFeedback.run($('refreshPremiumPicks'),loadPremiumPicks));
+$('refreshModelRecommendations').addEventListener('click',()=>BPVFeedback.run($('refreshModelRecommendations'),loadModelRecommendations));
+$('refreshDcResearch').addEventListener('click',()=>BPVFeedback.run($('refreshDcResearch'),loadModelRecommendations));
 load();
 setInterval(()=>{if(account&&document.visibilityState==='visible'){loadPremiumPicks();loadModelRecommendations()}},60000);
 

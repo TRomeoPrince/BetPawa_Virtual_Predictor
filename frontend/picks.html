@@ -264,14 +264,13 @@ $('newBet').addEventListener('click',()=>openForm());
 $('heroLog').addEventListener('click',()=>openForm());
 $('cancelBet').addEventListener('click',()=>{state.editId=null;$('journalForm').classList.add('hidden')});
 $('journalForm').addEventListener('submit',saveBet);
-$('refresh').addEventListener('click',async()=>{
-  $('refresh').disabled=true;status('Checking completed matchdays…');
+$('refresh').addEventListener('click',()=>BPVFeedback.run($('refresh'),async()=>{
+  status('Checking completed matchdays…');
   try{
     const data=await api('/api/client/picks/refresh',{method:'POST'});
     await load();status('Results refreshed. '+Number(data.graded_now||0)+' new outcome(s) graded.');
   }catch(error){status(error.message,true)}
-  finally{$('refresh').disabled=false}
-});
+}));
 // Check official results on the My Picks Hub after the published round closes.
 // One attempt per minute while the page is visible; unsettled picks stay PENDING.
 let lastAutomaticGrading=0, automaticGrading=false;

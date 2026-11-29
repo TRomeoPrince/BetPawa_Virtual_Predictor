@@ -51,6 +51,34 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('loadRecommended();',js)
         self.assertIn('loadJournal();',js)
 
+    def test_common_interactivity_and_sidebar_in_all_themes(self):
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        themes=(FRONTEND / "bpv-themes.js").read_text(encoding="utf-8")
+        shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("bpv-sidebar-collapse",shell)
+        self.assertIn("bpv-sidebar-collapsed-v1",shell)
+        self.assertIn("syncSidebar()",shell)
+        self.assertIn("bpv-collapsed",css)
+        self.assertIn("bpv-refreshing::before",css)
+        self.assertIn("@keyframes bpv-refresh-spin",css)
+        self.assertIn("prefers-reduced-motion:reduce",css)
+        self.assertIn("window.BPVFeedback",themes)
+        self.assertIn('button.setAttribute("aria-busy","true")',themes)
+        self.assertIn("finally{",themes)
+        for file,button in (
+            ("client.html","refreshPremiumPicks"),
+            ("admin.html","refreshAnalytics"),
+            ("picks.html","refresh"),
+            ("market.html","refresh"),
+        ):
+            with self.subTest(page=file):
+                source=(FRONTEND / file).read_text(encoding="utf-8")
+                self.assertIn("BPVFeedback.run",source)
+        client=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        self.assertIn("<th>League</th>",client)
+        self.assertIn("makeCell(item.league||'Unspecified')",client)
+        self.assertIn("td.colSpan=10",client)
+
     def test_inline_scripts_parse(self):
         for page in sorted(FRONTEND.glob("*.html")):
             scripts = re.findall(
