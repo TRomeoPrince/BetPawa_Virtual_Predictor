@@ -9,21 +9,29 @@ from collections import defaultdict
 
 from .providers.betpawa import BetPawaFeed, LEAGUE_IDS
 
-_MARKET_GOALS = ("total goals", "total match goals", "match total", "over/under",
-                 "over under", "total number of goals")
+_MARKET_GOALS = ("total goals", "total match goals", "match total",
+                 "over/under", "over / under", "over under", "over-under",
+                 "o/u", "o / u", "total number of goals", "goal total",
+                 "goals over", "goals under", "total", "goals")
 _MARKET_BTTS = ("both teams to score", "both teams score", "btts", "both teams will score")
 
 
 def _title(market):
     mt = market.get("marketType") or {}
     text = " ".join(str(x or "") for x in (
-        mt.get("name"), mt.get("displayName"), market.get("name"),
+        mt.get("name"), mt.get("displayName"), mt.get("label"),
+        market.get("name"), market.get("displayName"), market.get("label"),
     ))
     return re.sub(r"\s+", " ", text.lower()).strip()
 
 
 def _kind(title):
-    if "half" in title or "1st " in title or "first " in title or "2nd " in title or "second " in title:
+    # A generic "Total" must not be confused with team, corner, card or
+    # period totals, and a listed selection is never enough on its own.
+    if any(x in title for x in ("half", "1st ", "first ", "2nd ", "second ",
+                                "home team", "away team", "team total", "corners",
+                                "corner", "cards", "bookings", "handicap",
+                                "yellow card", "red card")):
         return None
     if any(x in title for x in _MARKET_BTTS):
         return "btts"
@@ -34,7 +42,9 @@ def _kind(title):
 
 def _line(title, row):
     title = " ".join((title, str(row.get("name") or ""),
-                     str(row.get("label") or ""))).lower()
+                     str(row.get("label") or ""),
+                     str(row.get("specification") or ""),
+                     str(row.get("specialOddsValue") or ""))).lower()
     vals = re.findall(r"(?<![0-9])(?:2\.5|3\.5)(?![0-9])", title)
     return vals[0] if len(set(vals)) == 1 and vals else None
 
@@ -54,9 +64,9 @@ def _selection(kind, title, row, price):
         limit = vals[0] if len(set(vals)) == 1 and vals else None
     if limit is None:
         return None
-    if re.match(r"^over\b", name) or name in ("o", "o"+limit):
+    if re.match(r"^(?:over|o)\b", name) or name in ("o", "o"+limit, "+"+limit):
         return "over"+limit.replace(".", "")
-    if re.match(r"^under\b", name) or name in ("u", "u"+limit):
+    if re.match(r"^(?:under|u)\b", name) or name in ("u", "u"+limit, "-"+limit):
         return "under"+limit.replace(".", "")
     return None
 

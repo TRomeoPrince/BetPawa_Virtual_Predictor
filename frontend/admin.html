@@ -333,18 +333,23 @@ function renderPatternSeasonReport(report){
      const proof=document.createElement('span');proof.className='patternMarketProof';
      proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
      const price=document.createElement('b');price.className='patternMarketOdds';
-     price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'Odds —';
-     price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'Current betPawa odds unavailable';
+     price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'No quote';
+     price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'No valid live betPawa quote was matched for this market and fixture';
      row.append(title,proof,price);marketRows.append(row);
     };
-    const markets=Array.isArray(item.markets)?item.markets:[];
-    const preferred=markets.filter(m=>m.primary||m.market==='over25'||m.market==='btts_yes');
-    const other=markets.filter(m=>!preferred.includes(m));
-    const featured=[...preferred,...other].slice(0,4);
+    const markets=(Array.isArray(item.markets)?item.markets:[])
+      .filter(m=>m.past_rate>=0.50&&m.current_rate>=0.50&&
+        (m.past_rate>=0.60||m.current_rate>=0.60));
+    const preferred=markets.filter(m=>m.primary);
+    const other=markets.filter(m=>!m.primary).sort((a,b)=>
+      Number(b.decimal_odds!=null)-Number(a.decimal_odds!=null)||
+      Math.max(b.past_rate,b.current_rate)-Math.max(a.past_rate,a.current_rate)||
+      (b.decimal_odds||0)-(a.decimal_odds||0));
+    const featured=[...preferred,...other].slice(0,3);
     featured.forEach(addMarket);
     if(markets.length>featured.length){
      const extra=document.createElement('details');extra.className='patternMarketExtra';
-     const label=document.createElement('summary');label.textContent='Other markets ('+(markets.length-featured.length)+')';extra.append(label);
+     const label=document.createElement('summary');label.textContent='More qualifying markets ('+(markets.length-featured.length)+')';extra.append(label);
      const hiddenRows=document.createElement('div');hiddenRows.className='patternMarketRows';
      const mainRows=marketRows;
      // Reuse the same row renderer but append hidden items to the disclosure.
@@ -355,7 +360,7 @@ function renderPatternSeasonReport(report){
       const proof=document.createElement('span');proof.className='patternMarketProof';
       proof.textContent='Past '+pct(market.past_rate)+' · Now '+pct(market.current_rate);
       const price=document.createElement('b');price.className='patternMarketOdds';
-      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'Odds —';
+      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'No quote';
       row.append(title,proof,price);hiddenRows.append(row);
      }
      extra.append(hiddenRows);fixture.append(marketRows,extra);

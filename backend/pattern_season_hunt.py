@@ -12,6 +12,9 @@ from . import pattern_rotation as rotation
 
 ROLES = ("winner", "loser", "both", "position_match")
 MARKETS = rotation.HUNT_MARKETS
+MIN_MARKET_PAST_RATE = .50  # Absolute exclusion: sub-50% historical markets
+MIN_MARKET_CURRENT_RATE = .50  # Avoid currently weak alternative markets
+MIN_STRONG_SUPPORT_RATE = .60  # Stronger in past OR current, never odds alone
 LABELS = {
     "winner": "Follow winner", "loser": "Follow loser",
     "both": "Follow both teams", "position_match": "Follow matching fixture position",
@@ -168,6 +171,15 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                         current_values = _successes(current, best["role"], candidate_market)
                         if len(past_values) < min_tests or not current_values:
                             continue
+                        past_rate = sum(past_values) / len(past_values)
+                        current_rate = sum(current_values) / len(current_values)
+                        # Best-picks list, not an exhaustive catalog of
+                        # outcomes: reject every historically sub-50% market.
+                        # Also require at least half of current test results.
+                        if (past_rate < MIN_MARKET_PAST_RATE
+                                or current_rate < MIN_MARKET_CURRENT_RATE
+                                or max(past_rate, current_rate) < MIN_STRONG_SUPPORT_RATE):
+                            continue
                         prior = next_round_watchlist(
                             source, next_fixtures[lg], best["role"],
                             candidate_market, trigger, ties,
@@ -199,11 +211,17 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                                 "quote_status": "live" if candidate_market in quoted else "unavailable",
                             })
                     for item in market_picks.values():
+                        # Primary is only a label when it itself passed all
+                        # minimum-quality gates. High-odds alternatives are
+                        # shown with their separate historic evidence.
                         item["markets"].sort(key=lambda m: (
                             not m["primary"], m["decimal_odds"] is None,
-                            -(m["decimal_odds"] or 0), -m["past_rate"],
+                            -m["past_rate"], -(m["decimal_odds"] or 0),
                         ))
-                    record["prediction"] = sorted(market_picks.values(), key=lambda p: p["position"])
+                    record["prediction"] = sorted(
+                        (item for item in market_picks.values() if item["markets"]),
+                        key=lambda p: p["position"],
+                    )
         if covered_seasons:
             record["coverage"] = covered_seasons.get(lg, [])
         results.append(record)
