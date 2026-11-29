@@ -813,6 +813,16 @@ class PatternPublishBatch(BaseModel):
     choices: list[PatternPublishChoice]
 
 
+@app.post("/api/admin/pattern-test/odds/refresh")
+def api_admin_pattern_odds_refresh(request: Request):
+    _require_admin(request)
+    _verify_write_origin(request)
+    try:
+        return pattern_season_hunt.refresh_current_market_odds(feed)
+    except ValueError as exc:
+        raise HTTPException(409,str(exc)) from exc
+
+
 @app.post("/api/admin/pattern-test/publish")
 def api_admin_pattern_publish(payload: PatternPublishBatch, request: Request):
     admin=_require_admin(request)
