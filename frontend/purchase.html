@@ -137,8 +137,9 @@ $('walletPurchase').addEventListener('click',async()=>{
   const body=await res.json().catch(()=>({}));
   if(!res.ok)throw Error(body.detail||'Unable to complete wallet purchase.');
   $('walletPayHelp').textContent='VIP activated. '+money(body.amount_ugx)+' deducted from the referral wallet.';
+   BPVUI.toast('VIP access activated from your referral wallet.');
   window.location.assign('/client');
- }catch(error){$('walletPayHelp').textContent=error.message;btn.disabled=false}
+ }catch(error){$('walletPayHelp').textContent=error.message;BPVUI.toast(error.message,{kind:'error'});btn.disabled=false}
 });
 $('purchaseForm').addEventListener('submit',async event=>{
  event.preventDefault();const status=$('status');status.textContent='';status.className='';
@@ -165,7 +166,8 @@ $('purchaseForm').addEventListener('submit',async event=>{
   if(!response.ok)throw Error(data.detail||'Unable to submit request.');
   $('purchaseForm').hidden=true;
   status.textContent='Payment request '+data.reference+' received. VIP is granted only after verification. Existing members retain their account; new buyers receive an activation link.';
- }catch(error){status.textContent=error.message;status.className='error'}
+   BPVUI.toast('Payment verification request submitted.');
+ }catch(error){status.textContent=error.message;status.className='error';BPVUI.toast(error.message,{kind:'error'})}
  finally{button.disabled=false;button.textContent='Request payment verification'}
 });
 </script></body></html>
