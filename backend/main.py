@@ -69,6 +69,12 @@ app = FastAPI(
 )
 feed = BetPawaFeed()
 
+@app.on_event("startup")
+def launch_one_time_pattern_history_study():
+    """Start the requested live history verification without blocking startup."""
+    pattern_season_hunt.start_production_history_once(feed)
+
+
 _bootstrap_password = ensure_bootstrap_admin()
 recover_admin_password_from_env()
 if _bootstrap_password:
