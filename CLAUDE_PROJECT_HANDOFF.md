@@ -12,6 +12,29 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Interactive BPV sitewide UX
+
+**Owner goal:** The entire website should feel responsive, lively and clearly interactive—not only buttons in Stadium Neon. Preserve existing subscription, market, payment, research and publishing behavior, but provide visible, consistent and accessible feedback on every page. The user may supply new theme palettes in future; the shared components must inherit CSS palette variables rather than hardcode colors.
+
+**Implemented on branch `feature/sitewide-interactive-feedback`:**
+- `frontend/bpv-themes.js` defines a common `BPVUI` API. Explicit `BPVUI.toast(message,{kind})` messages show after genuine actions; they are dismissible, screen-reader accessible, never insert HTML or scrape sensitive form data, and auto-dismiss after short time. Existing in-page feedback remains intact.
+- Shared click/tap ripple on actionable buttons, hover/focus transitions and animated state changes. The code honors reduced-motion settings and does not intercept API or form submissions.
+- Same-origin **page navigation** shows a slim progress strip. In-page anchor jumps, new-tab links, keyboard modifier shortcuts, current-page navigation, and forms do not fake progress. Browser `pageshow`/`pagehide` reset it.
+- Connectivity feedback only reacts to browser online/offline events, informing users when live retrieval may fail or resumes. This is a connectivity hint, not proof betPawa data is live or confirmed.
+- Required visible form fields show validity feedback after they are edited. Password and hidden fields are deliberately excluded; no credentials or form values are sent, logged or displayed.
+- A floating **Back to top** control appears after scrolling far down. Disabled state and preference for reduced motion are respected.
+- `frontend/bpv-themes.css` provides shared palette-adaptive toast, navigation progress, selection flash, ripple, card/table hover, required-field states, responsive placement and reduced-motion settings.
+- Page integration: `frontend/admin.html` preserves inline notices and adds toasts to existing admin action feedback; `client.html` does the same for user actions; `picks.html` shows action and settlement feedback but suppresses routine paginated loading banners; `market.html` gives immediate save/remove-selection toasts; `purchase.html` gives real, non-sensitive VIP wallet/purchase-request success or failure feedback. All existing backend routes and permission checks are unchanged.
+- `tests/test_frontend_js.py` verifies the shared component, safe text-only messaging, site-wide page hooks, motion preferences, retained business action paths and JS syntax.
+
+**Important boundaries:** No fabricated win/loss, odds, API status, or fake live-feed changes; the new visual feedback is *only* tied to real actions and browser events. A progress strip indicates navigation, not source-data completion. Do not auto-confirm payment, delete accounts, place bets, modify balances, or change markets. The UX is designed for all theme colors with exactly the same features.
+
+**Acceptance checks:** Test on desktop/mobile and at least a light and dark theme: click buttons (ripple and press), save/remove a prediction (toast), submit/admin publish (toast), click internal page links (progress), scroll far (top button), edit a required field (validity feedback), toggle offline/online (connection banner), keyboard focus, and reduced motion. A successful CI run plus Railway health do not replace manual browser checks.
+
+**Release status:** Verify branch PR, CI, merged main SHA, and Railway exact production deployment before declaring it live. Record follow-up visual polish with screenshots rather than assuming all layouts are perfect.
+
+---
+
 ## Latest progress update — 29 November 2026: Direct Premium Publish and unified confirmation dialogs
 
 **Owner feedback:** The browser-native `bpvirtual.cc.cd says: Publish 1 selected fixture/market pick(s)?` popup on admin Pattern Test is redundant, visually inconsistent with the themes, and interrupts the publishing flow. The owner explicitly wants the existing **Publish to Premium Picks** button to perform that action without a secondary confirmation. Other browser-native `confirm()`, `prompt()`, and `alert()` experiences should become more polished and responsive.
