@@ -69,6 +69,28 @@ class OddsExtractorTests(unittest.TestCase):
         found=quotes_for_round({"responses":[source_event(markets=markets)]})
         self.assertEqual(found[("Italian","rom","int")], {"btts_yes":1.61})
 
+    def test_total_goals_line_hidden_in_price_specifier(self):
+        payload={"responses":[source_event(markets=[{
+            "marketType":{"name":"Total Goals"},
+            "row":[{"prices":[
+                {"name":"Over","specialOddsValue":"2.5","odds":1.92,"suspended":False},
+                {"name":"Under","specialOddsValue":"2.5","odds":1.87,"suspended":False},
+            ]}],
+        }])]}
+        prices=quotes_for_round(payload)
+        self.assertEqual(prices[("Italian","rom","int")],
+                         {"over25":1.92,"under25":1.87})
+
+    def test_market_id_label_diagnostics_no_price_leak(self):
+        from backend.pattern_live_quotes import market_label_diagnostics
+        payload={"responses":[source_event(markets=[
+            {"marketType":{"name":"Total Goals","id":"1234"},
+             "row":[{"name":"2.5","prices":[{"name":"Over","odds":1.9,"suspended":False}]}]},
+        ])]}
+        result=market_label_diagnostics(payload)
+        self.assertEqual(result[0]["market_id"],"1234")
+        self.assertNotIn("1.9",str(result))
+
     def test_next_round_multiple_market_options_and_odds(self):
         fixtures=[]
         for season in ("101","102","103","104"):
