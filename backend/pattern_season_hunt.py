@@ -521,7 +521,16 @@ def _execute(feed, job):
                                eligible_past_seasons_by_league=eligible,
                                source_expected_fixture_counts=expected_source_counts,
                                next_quotes=next_quotes)
-        report.update({"next_matchday": next_md, "source_rounds_attempted": len(specs),
+        from datetime import datetime, timezone
+        next_spec=rounds[latest+1] if next_md is not None and latest+1<len(rounds) else None
+        next_times=(next_spec or {}).get("tradingTime") or {}
+        open_ts=_parse_ts(next_times.get("start"))
+        close_ts=_parse_ts(next_times.get("end"))
+        report.update({"next_matchday": next_md,
+                       "next_round_open_utc": datetime.fromtimestamp(open_ts,timezone.utc).isoformat() if open_ts else None,
+                       "next_round_close_utc": datetime.fromtimestamp(close_ts,timezone.utc).isoformat() if close_ts else None,
+                       "next_round_id": str(next_spec["id"]) if next_spec else None,
+                       "source_rounds_attempted": len(specs),
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16,
                        "fully_covered_historical_seasons": {k: len(v) for k,v in eligible.items()}})
