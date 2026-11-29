@@ -271,6 +271,99 @@ def save_user_prediction_batch(user_id: str, result: dict[str, Any]):
     con.close()
 
 
+def save_pattern_combo(user_id: str, report: dict, choices: list[dict]) -> int:
+    """Store verified Pattern Test picks in the existing personal prediction ledger.
+
+    The caller must be authenticated and submit a currently completed report's
+    actual next-round eligible markets. One row per fixture/market; writes are
+    atomic and do not overwrite an existing predictor-generated selection.
+    """
+    from datetime import datetime, timezone
+    if not report or not report.get("next_matchday") or not report.get("next_round_id"):
+        raise ValueError("No confirmed next-round fixture is available.")
+    if not 1 <= len(choices) <= 30:
+        raise ValueError("Select between 1 and 30 markets.")
+    end=report.get("next_round_close_utc")
+    if not end or datetime.fromisoformat(end).astimezone(timezone.utc) <= datetime.now(timezone.utc):
+        raise ValueError("This matchday has expired. Refresh the pattern hunt.")
+    season=str(report["current_season"]); md=str(report["next_matchday"])
+    available={}
+    for league in report.get("leagues",[]):
+        for item in league.get("prediction",[]):
+            for market in item.get("markets",[]):
+                if (market.get("past_rate",0)<.50 or market.get("current_rate",0)<.50
+                        or max(market.get("past_rate",0),market.get("current_rate",0))<.60):
+                    continue
+                key=(league["league"],item["home"],item["away"],int(item["position"]),market["market"])
+                available[key]=(item,market)
+    records=[]; seen=set()
+    for choice in choices:
+        if str(choice.get("season"))!=season or str(choice.get("matchday"))!=md:
+            raise ValueError("Outdated combo selection; refresh Pattern Test.")
+        key=(choice.get("league"),choice.get("home"),choice.get("away"),
+             int(choice.get("position",0)),choice.get("market"))
+        if key not in available:
+            raise ValueError("That fixture/market is not an eligible Pattern Test selection.")
+        if key in seen: raise ValueError("The same fixture and market was selected twice.")
+        seen.add(key)
+        item,market=available[key]
+        records.append((item,market,key))
+    now=_utc_now()
+    con=connect()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("""
+          INSERT INTO user_prediction_batches
+            (user_id,season,matchday,target_round_id,candidate_count,checked_at,
+             round_open_utc,round_close_utc)
+          VALUES(?,?,?,?,?,?,?,?)
+          ON CONFLICT(user_id,season,matchday) DO UPDATE SET
+            target_round_id=COALESCE(user_prediction_batches.target_round_id,excluded.target_round_id),
+            round_open_utc=COALESCE(user_prediction_batches.round_open_utc,excluded.round_open_utc),
+            round_close_utc=COALESCE(user_prediction_batches.round_close_utc,excluded.round_close_utc)
+        """,(user_id,season,md,str(report["next_round_id"]),0,now,
+             report.get("next_round_open_utc"),end))
+        inserted=0
+        for item,market,key in records:
+            prediction={
+                "league":key[0],"selected_team":None,"target_position":key[3],
+                "target_home":key[1],"target_away":key[2],
+                "expected":market["selection"],
+            }
+            pkey=_prediction_key(prediction)
+            cur=con.execute("""
+                INSERT INTO user_predictions
+                (user_id,season,matchday,target_round_id,prediction_key,
+                 league,target_position,target_home,target_away,expected,
+                 outcome,selected,selected_at,created_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,'PENDING',1,?,?)
+                ON CONFLICT(user_id,season,matchday,prediction_key)
+                DO UPDATE SET selected=1,
+                  selected_at=COALESCE(user_predictions.selected_at,excluded.selected_at)
+                WHERE user_predictions.outcome='PENDING'
+            """,(user_id,season,md,str(report["next_round_id"]),pkey,
+                 key[0],key[3],key[1],key[2],market["selection"],now,now))
+            inserted+=cur.rowcount
+        con.commit()
+        return inserted
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
+
+def pending_pattern_combo_rounds(user_id: str) -> list[tuple[str, int]]:
+    con=connect()
+    try:
+        return [(str(r["season"]),int(r["matchday"])) for r in con.execute("""
+            SELECT DISTINCT season,matchday FROM user_predictions
+            WHERE user_id=? AND selected=1 AND outcome='PENDING'
+            ORDER BY id DESC LIMIT 20
+        """,(user_id,)).fetchall()]
+    finally: con.close()
+
+
 def set_prediction_selected(
     user_id: str,
     season: str,
