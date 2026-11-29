@@ -155,6 +155,29 @@
     });
     syncMenu();
   }
+  // Shared feedback is independent of theme selection and feature logic.
+  // Refresh indicators stop only when the actual asynchronous operation settles.
+  window.BPVFeedback = Object.freeze({
+    run:async function(button,action){
+      if(!button || button.classList.contains("bpv-refreshing"))return;
+      var wasDisabled=button.disabled;
+      button.classList.add("bpv-refreshing");
+      button.setAttribute("aria-busy","true");
+      button.disabled=true;
+      try{return await action();}
+      finally{
+        button.classList.remove("bpv-refreshing");
+        button.removeAttribute("aria-busy");
+        button.disabled=wasDisabled;
+      }
+    }
+  });
+  document.addEventListener("click",function(event){
+    var button=event.target.closest("button,.bpv-side-link,.bpv-pill-link");
+    if(!button || button.disabled)return;
+    button.classList.add("bpv-clicked");
+    setTimeout(function(){button.classList.remove("bpv-clicked")},150);
+  },true);
   window.BPVThemes = Object.freeze({
     getChoice:function(){return selected;},
     getActive:function(){return current;},
