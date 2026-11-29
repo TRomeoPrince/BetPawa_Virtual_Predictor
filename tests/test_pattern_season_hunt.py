@@ -120,6 +120,11 @@ class PatternSeasonHistoryTests(unittest.TestCase):
         self.assertEqual(report["leagues"][0]["available_historical_seasons"],2)
         self.assertEqual(report["leagues"][0]["best"]["seasons_tested"],2)
 
+    def test_all_leagues_follow_betpawa_order(self):
+        report=season_report([],current_season="104",league="all",min_tests=5)
+        self.assertEqual([item["league"] for item in report["leagues"]],
+                         ["English","Spanish","Italian","German","French","Dutch","Portuguese"])
+
 
 if __name__ == "__main__":
     unittest.main()
