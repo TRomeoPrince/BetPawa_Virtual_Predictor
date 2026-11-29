@@ -321,6 +321,9 @@ function schedulePremiumResultRefresh(items){
 }
 
 function displayPremiumPicks(items){
+  items=[...items].sort((a,b)=>(b.date_eat||'').localeCompare(a.date_eat||'')||
+    (b.window_open_eat||'').localeCompare(a.window_open_eat||'')||
+    Number(b.id||0)-Number(a.id||0));
   const section=$('premiumPicksSection'),body=$('premiumPicksRows');
   body.replaceChildren();
   const dates=[...new Set(items.map(x=>x.date_eat).filter(Boolean))].sort().reverse();
