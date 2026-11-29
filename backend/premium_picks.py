@@ -112,6 +112,11 @@ def _connect():
                     f"SELECT {columns} FROM premium_pick_entries")
         con.execute("DROP TABLE premium_pick_entries")
         con.execute("ALTER TABLE premium_pick_entries_migrating RENAME TO premium_pick_entries")
+    # Legacy rows have unknown league; keep them and resolve by exact fixture
+    # only when unique across all leagues. New picks have explicit league.
+    columns={row["name"] for row in con.execute("PRAGMA table_info(premium_pick_entries)")}
+    if "league" not in columns:
+        con.execute("ALTER TABLE premium_pick_entries ADD COLUMN league TEXT NOT NULL DEFAULT ''")
     if not con.execute("SELECT 1 FROM premium_pick_metadata WHERE key='seed_v1'").fetchone():
         stamp=datetime.now(timezone.utc).isoformat()
         for season, md, fixture, selection, alarm, opened, closed, kind in PICKS:
@@ -132,6 +137,7 @@ def _dict(row):
     return {
         "id":int(row["id"]),"date_eat":row["date_eat"],"season":row["season"],
         "matchday":int(row["matchday"]),"fixture":row["fixture"],
+        "league":row["league"],
         "selection":row["selection"],"kind":row["kind"],
         "alarm_eat":row["alarm_eat"],"window_open_eat":row["window_open_eat"],
         "window_close_eat":row["window_close_eat"],"enabled":bool(row["enabled"]),
@@ -170,6 +176,9 @@ def _validated(data):
         if not match or match.group(1)==match.group(2):
             raise ValueError("Fixture must be HOME – AWAY, e.g. BRE – SUN.")
         d["fixture"]=match.group(1)+" – "+match.group(2)
+        d["league"]=str(data.get("league") or "English").strip()
+        if d["league"] not in ("English","Spanish","Italian","German","French","Dutch","Portuguese"):
+            raise ValueError("Choose a known virtual football league.")
         d["selection"]=str(data["selection"]).strip()
         choices=_ALLOWED_SELECTIONS | {match.group(1)+" WIN",match.group(2)+" WIN"}
         if d["selection"] not in choices:
@@ -214,23 +223,24 @@ def save_entry(data, admin_id: int, entry_id: int | None = None) -> dict:
             con.execute("""
                 UPDATE premium_pick_entries
                 SET date_eat=?,season=?,matchday=?,fixture=?,selection=?,alarm_eat=?,
-                    window_open_eat=?,window_close_eat=?,kind=?,enabled=?,
+                    window_open_eat=?,window_close_eat=?,kind=?,enabled=?,league=?,
                     edited_after_open=?,revised_from=?,updated_at=?,updated_by=?
                 WHERE id=?
             """, (d["date_eat"],d["season"],d["matchday"],d["fixture"],d["selection"],
                   d["alarm_eat"],d["window_open_eat"],d["window_close_eat"],d["kind"],
-                  int(d["enabled"]),int(late),revised,stamp,int(admin_id),int(entry_id)))
+                  int(d["enabled"]),d["league"] if data.get("league") else str(old["league"] or "English"),
+                  int(late),revised,stamp,int(admin_id),int(entry_id)))
             ident=int(entry_id)
         else:
             cur=con.execute("""
                 INSERT INTO premium_pick_entries
                 (date_eat,season,matchday,fixture,selection,alarm_eat,
-                 window_open_eat,window_close_eat,kind,enabled,
+                 window_open_eat,window_close_eat,kind,enabled,league,
                  edited_after_open,created_at,updated_at,updated_by)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (d["date_eat"],d["season"],d["matchday"],d["fixture"],d["selection"],
                   d["alarm_eat"],d["window_open_eat"],d["window_close_eat"],d["kind"],
-                  int(d["enabled"]),int(mid_window),stamp,stamp,int(admin_id)))
+                  int(d["enabled"]),d["league"],int(mid_window),stamp,stamp,int(admin_id)))
             ident=int(cur.lastrowid)
         con.commit()
         return _dict(con.execute("SELECT * FROM premium_pick_entries WHERE id=?",(ident,)).fetchone())
@@ -279,6 +289,7 @@ def snapshot(now: datetime | None = None) -> dict:
         else:
             item["status"]="upcoming"
         output.append(item)
+    output.sort(key=lambda item:(item["date_eat"],item["window_open_eat"],item["id"]),reverse=True)
     return {
         "timezone":"Africa/Kampala",
         "source":"admin-curated; scheduled EAT, results read from betPawa after settlement",
@@ -471,6 +482,7 @@ def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -
             "season":str(report["current_season"]),
             "matchday":int(report["next_matchday"]),
             "fixture":fixture["home"]+" – "+fixture["away"],
+            "league":key[0],
             "selection":market["selection"] if not market["selection"].startswith("BTTS ") else market["selection"].upper(),
             "alarm_eat":alarm.strftime("%H:%M"),
             "window_open_eat":starts.strftime("%H:%M"),
@@ -487,12 +499,12 @@ def publish_pattern_batch(report: dict, selections: list[dict], admin_id: int) -
             cur=con.execute("""
                 INSERT INTO premium_pick_entries
                 (date_eat,season,matchday,fixture,selection,alarm_eat,
-                 window_open_eat,window_close_eat,kind,enabled,
+                 window_open_eat,window_close_eat,kind,enabled,league,
                  edited_after_open,created_at,updated_at,updated_by)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,(d["date_eat"],d["season"],d["matchday"],d["fixture"],d["selection"],
                  d["alarm_eat"],d["window_open_eat"],d["window_close_eat"],
-                 d["kind"],1,0,stamp,stamp,int(admin_id)))
+                 d["kind"],1,d["league"],0,stamp,stamp,int(admin_id)))
             result.append(_dict(con.execute("SELECT * FROM premium_pick_entries WHERE id=?",(cur.lastrowid,)).fetchone()))
         con.commit()
         return result
