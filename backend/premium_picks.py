@@ -233,17 +233,29 @@ def save_entry(data, admin_id: int, entry_id: int | None = None) -> dict:
             if old["selection"]!=d["selection"] and not revised:
                 revised=str(old["selection"])
             late=bool(old["edited_after_open"]) or mid_window
+            new_league=d["league"] if data.get("league") else str(old["league"] or "English")
+            new_position=d["target_position"] if data.get("target_position") is not None else old["target_position"]
+            changed_identity=any((
+                old["date_eat"]!=d["date_eat"],old["season"]!=d["season"],
+                old["matchday"]!=d["matchday"],old["fixture"]!=d["fixture"],
+                old["selection"]!=d["selection"],old["league"]!=new_league,
+                old["target_position"]!=new_position,
+            ))
             con.execute("""
                 UPDATE premium_pick_entries
                 SET date_eat=?,season=?,matchday=?,fixture=?,selection=?,alarm_eat=?,
                     window_open_eat=?,window_close_eat=?,kind=?,enabled=?,league=?,target_position=?,
-                    edited_after_open=?,revised_from=?,updated_at=?,updated_by=?
+                    edited_after_open=?,revised_from=?,updated_at=?,updated_by=?,
+                    result_status=?,ft_score=?,result_summary=?,graded_at=?
                 WHERE id=?
             """, (d["date_eat"],d["season"],d["matchday"],d["fixture"],d["selection"],
                   d["alarm_eat"],d["window_open_eat"],d["window_close_eat"],d["kind"],
-                  int(d["enabled"]),d["league"] if data.get("league") else str(old["league"] or "English"),
-                  d["target_position"] if data.get("target_position") is not None else old["target_position"],
-                  int(late),revised,stamp,int(admin_id),int(entry_id)))
+                  int(d["enabled"]),new_league,new_position,
+                  int(late),revised,stamp,int(admin_id),
+                  None if changed_identity else old["result_status"],
+                  None if changed_identity else old["ft_score"],
+                  None if changed_identity else old["result_summary"],
+                  None if changed_identity else old["graded_at"],int(entry_id)))
             ident=int(entry_id)
         else:
             cur=con.execute("""
