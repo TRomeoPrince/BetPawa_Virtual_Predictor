@@ -785,9 +785,16 @@ def api_admin_rotation_lab_cached(request: Request, trigger: str = "total",
 def api_admin_pattern_test_hunt(request: Request, league: str = "all",
                                 trigger: str = "total", ties: str = "all"):
     _require_admin(request)
+    try:
+        refresh = pattern_rotation.refresh_recent_settled(feed, batch_limit=12)
+    except Exception as exc:
+        # Partial provider outages must not discard already collected research.
+        refresh = {"fetched": 0, "message": "Source refresh unavailable: " + type(exc).__name__}
     fixtures = pattern_rotation.cached_settled_fixtures(limit_rounds=1000)
     try:
-        return pattern_rotation.hunt_summary(fixtures, league=league, trigger=trigger, ties=ties)
+        report = pattern_rotation.hunt_summary(fixtures, league=league, trigger=trigger, ties=ties)
+        report["refresh"] = refresh
+        return report
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
