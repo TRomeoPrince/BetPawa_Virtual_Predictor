@@ -12,6 +12,25 @@
 
 ---
 
+## Latest progress update — 29 November 2026: Personal My Combo from Pattern Test
+
+**Owner requirement:** From the Pattern Test next-matchday research cards, select one or more eligible fixtures/markets and choose to **publish to Premium Picks**, **add privately to My Combo**, or both. A given match may have independent BTTS Yes and Over 2.5 selections. The site must later track each individual choice against official betPawa scores and show PENDING, WON or LOST, with personal hit rates.
+
+**Current implementation on feature branch `feature/pattern-test-multi-league-select`:**
+- Admin Pattern Test has separate **Add N markets to My Combo** and **Publish N markets to Premium Picks** actions, using the same checked fixture/market boxes but **different endpoints and storage effects**.
+- The admin-only `POST /api/admin/pattern-test/combo` verifies the current completed hunt's exact job ID, validates market choices against the actual report, and saves under the signed-in admin's account user key; it does **not** publish to VIP and does **not** place a bet.
+- `backend/db.py` uses the **existing** `user_prediction_batches` and `user_predictions` tables for selected personal picks, with one independent record per league/team/market. It preserves prior user records and supports selected-market deduplication. It rejects expired, stale or invented selections.
+- The existing **My Picks Hub** (`/client/picks`) reads account-scoped selections and computes personal wins, losses, pending, and graded hit rate.
+- `backend/providers/betpawa.py` supports the previous English-only Premium result reader and an opt-in all-league settled-round result lookup for My Combo. `POST /api/client/picks/refresh` resolves pending selections using source-completed explicit season/matchday pairs, then applies the existing `grade_user_predictions` official FT market grader.
+- `frontend/picks.html` keeps its manual Refresh outcomes button, plus automatically attempts settlement while My Picks Hub remains visible after a pending round's known close time + finality buffer. Missing scores must remain PENDING rather than being guessed.
+- `tests/test_pattern_combo.py` covers per-account isolation, two markets on one fixture, cross-league selections, duplicate behavior, strict report choice validation and correct WON/LOST settlement.
+
+**Do NOT conflate outcomes:** A saved My Combo item is a personal research selection, not an actual placed bet or money won. Premium Picks is an owner publication to subscribers, and a separate transaction from saving My Combo. Continue to grade each selected market independently even if they refer to the same fixture. No ROI or wagering proof can be inferred without real recorded stakes, bet slip and odds.
+
+**Live verification pending:** a signed-in administrator should select markets from Pattern Test, add them to My Combo, open /client/picks, wait for the official settled matchday, and verify per-market wins/losses. Also confirm correct behaviour when an older round is no longer in the current prediction context, with the exact historical round lookup. The tests are necessary but not proof of complete live operation.
+
+---
+
 ## Latest progress update — 29 November 2026: Combined-league Pattern Test filtering
 
 **Owner request:** On mobile, the Pattern Test league dropdown previously offered only one league or all seven. The owner wants to choose **any combination** of the seven leagues in a single historical hunt—for example English + Spanish + Italian—without being forced to include the rest.
@@ -57,7 +76,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 | Pattern Test — historical logic | **Implemented; evidence limited** | Winner/loser/both/position high-goal triggers, per-season screening, **select any combination of leagues**, 3+ current-source-matchday gate, rolling 3/5/10/23 MD windows | Stronger holdout / prospective trials, full matchday audit, broaden pattern families |
 | Current next-matchday picks | **Implemented with safeguards** | Actual next-round fixture matching, alternative BTTS/Over/Under markets, confidence screening | Verify complete scores and valid upcoming fixtures at live run time; avoid stale candidates |
 | Live bookmaker odds | **Partially functioning** | BTTS odds have appeared; full-time Over/Under parser, refresh and diagnostic endpoints exist | Critical: verify real O/U market structure and event-detail API, freshness, time stamp and quote identity |
-| Pattern Test → Premium Picks | **Implemented and unit-tested; multi-market upgrade pending final deploy** | Check multiple fixtures and multiple distinct markets per fixture, confirm and submit atomically through the upgraded premium entries schema | Live authenticated publish/unpublish/visibility test across 7 leagues; full team names may fail legacy validator |
+| Pattern Test → Premium Picks / My Combo | **Multi-market upgrade and private combo tracking implemented; final live verification required** | Check several distinct markets for one fixture, publish as separate premium entries and/or save to the current account's My Combo; independent official outcome grading | Live authenticated publish/unpublish and My Combo WON/LOST test across 7 leagues; full team names may fail legacy validator |
 | Premium Picks / featured section | **Implemented** | Manual editor, publication, toggles, settlement grading; separate conservative featured shortlist | Ensure member display reflects newly published picks and appropriate evidence/odds |
 | Free Access | **Implemented with editable controls** | Admin releases, enabled market family selection and times | Confirm exact permissions for new categories and scheduling on production |
 | Membership / plans / promos / payments | **Implemented with manual verification** | Admin users, invitations, VIP durations, promo quote, manual payment submissions/approval | Audit live account and purchase flows; do not automate payment confirmations without evidence |
@@ -72,7 +91,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 
 ### 0.3 Current user-facing flow and expected experience
 
-**Research administrator:** Open /admin → Pattern Test; select all leagues or one league, highest-total vs highest-winner score and tie handling; run Retrieve History & Hunt Patterns; wait for collected rounds and inspect coverage; view league cards in English, Spanish, Italian, German, French, Dutch, Portuguese order; see rule, historical seasons passed/considered, current-season rate, recent matchday performance; check actual next fixture with eligible alternative markets and real current bookmaker odds; click Refresh live odds if prices are stale/missing; inspect diagnostics if O/U markets say No quote; select one market for each of one or many fixtures; confirm Publish selected to Premium Picks; review entries in the Premium Picks tab; publish/unpublish/edit as needed. No prediction is auto-published.
+**Research administrator:** Open /admin → Pattern Test; select all leagues or one league, highest-total vs highest-winner score and tie handling; run Retrieve History & Hunt Patterns; wait for collected rounds and inspect coverage; view league cards in English, Spanish, Italian, German, French, Dutch, Portuguese order; see rule, historical seasons passed/considered, current-season rate, recent matchday performance; check actual next fixture with eligible alternative markets and real current bookmaker odds; click Refresh live odds if prices are stale/missing; inspect diagnostics if O/U markets say No quote; select one market for each of one or many fixtures; confirm Publish selected to Premium Picks **and/or Add selected markets to My Combo** for personal outcome tracking; review published entries in the Premium Picks tab and personal selections in My Picks Hub; publish/unpublish/edit as needed. No prediction is auto-published.
 
 **Subscriber:** Register or sign in → Free or VIP access rules → browse eligible market picks and Premium Picks → optionally save a personal combo / journal → see later settlement and win/loss evidence. A user selection, bookmaker odds display and betting activity are not the same event; BPV does not place the wager.
 
