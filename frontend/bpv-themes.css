@@ -2371,3 +2371,53 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  :root[data-bpv-theme] :is(.btn,.button,button,.bpv-side-link,.bpv-pill-link){transition:none}
  :root[data-bpv-theme] .bpv-refreshing::before{animation:none}
 }
+
+/* Consistent non-blocking browser-native modal with theme palette. */
+.bpv-dialog{
+ width:min(460px,calc(100vw - 32px));
+ max-height:min(84dvh,780px);
+ padding:0;border:1px solid var(--bpv-border);
+ border-radius:20px;
+ background:var(--bpv-surface);
+ color:var(--bpv-text);
+ box-shadow:0 26px 80px #0007,0 0 0 1px color-mix(in srgb,var(--bpv-primary) 26%,transparent);
+ overflow:auto;
+}
+.bpv-dialog::backdrop{background:rgba(0,9,17,.64);backdrop-filter:blur(7px)}
+.bpv-dialog[open]{animation:bpv-dialog-show .18s ease-out}
+@keyframes bpv-dialog-show{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.bpv-dialog-content{padding:24px;display:grid;gap:13px}
+.bpv-dialog-icon{
+ display:grid;place-items:center;
+ width:45px;height:45px;
+ border-radius:14px;
+ background:var(--bpv-positive-bg);
+ color:var(--bpv-primary);
+ font:800 23px/1 system-ui;
+}
+.bpv-dialog-icon.is-danger{background:var(--bpv-negative-bg);color:var(--bpv-danger)}
+.bpv-dialog h2{color:var(--bpv-text);font:800 22px/1.25 system-ui;margin:2px 0 0}
+.bpv-dialog-message{color:var(--bpv-muted);line-height:1.55;font-size:14px;white-space:pre-line;margin:0}
+.bpv-dialog-field{
+ width:100%;padding:13px;
+ border:1px solid var(--bpv-border);
+ border-radius:11px;
+ color:var(--bpv-text);
+ background:var(--bpv-raised);
+ font:inherit;
+}
+.bpv-dialog textarea.bpv-dialog-field{min-height:110px;resize:vertical}
+.bpv-dialog-field:focus-visible{outline:2px solid var(--bpv-primary);outline-offset:2px}
+.bpv-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.bpv-dialog-actions button{
+ padding:11px 20px;
+ border-radius:11px;
+ border:1px solid var(--bpv-border);
+ font:700 14px/1.3 system-ui;
+ cursor:pointer;
+}
+.bpv-dialog-cancel{background:var(--bpv-raised);color:var(--bpv-text)}
+.bpv-dialog-okay{background:var(--bpv-primary);color:var(--bpv-on-primary)}
+.bpv-dialog-okay.is-danger{background:var(--bpv-danger);color:#fff}
+@media(max-width:520px){.bpv-dialog-content{padding:18px}.bpv-dialog-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.bpv-dialog[open]{animation:none}.bpv-dialog::backdrop{backdrop-filter:none}}
