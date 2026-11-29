@@ -242,7 +242,7 @@
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
-<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">One market per match · Admin review required</span></div>
+<div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">Select any qualifying markets per match · Admin review required</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
 <p><a href="/admin/rotation-lab">Open advanced Rotation Lab (CSV, detailed statistics and rolling simulations)</a></p>
@@ -327,9 +327,14 @@ const patternPct=v=>v==null?'Not enough records':(100*v).toFixed(1)+'%';
 let patternPublishGroups=[];
 let patternPublishJobId=null;
 function updatePatternPublishCount(){
- const count=patternPublishGroups.filter(x=>x.checkbox.checked).length;
+ const count=patternPublishGroups.reduce((n,g)=>n+g.marketChoices.filter(x=>x.checked).length,0);
+ for(const group of patternPublishGroups){
+  const checked=group.marketChoices.filter(x=>x.checked).length;
+  group.checkbox.checked=checked>0;
+  group.checkbox.indeterminate=checked>0&&checked<group.marketChoices.length;
+ }
  const button=$('patternPublishButton');
- if(button){button.disabled=!count;button.textContent='Publish '+count+' selected to Premium Picks'}
+ if(button){button.disabled=!count;button.textContent='Publish '+count+' markets to Premium Picks'}
  const label=$('patternPublishCount');if(label)label.textContent=count+' selected';
 }
 function renderPatternSeasonReport(report, jobId){
@@ -381,7 +386,7 @@ function renderPatternSeasonReport(report, jobId){
     const tick=document.createElement('input');tick.type='checkbox';tick.className='patternPublishTick';
     const text=document.createElement('strong');text.textContent=item.fixture;
     choice.append(tick,text);fixture.append(choice);
-    const group='patternPick'+(patternPublishGroups.length+1);
+    const marketChoices=[];
     const marketRows=document.createElement('div');marketRows.className='patternMarketRows';
     const markets=(Array.isArray(item.markets)?item.markets:[])
      .filter(m=>m.past_rate>=.50&&m.current_rate>=.50&&(m.past_rate>=.60||m.current_rate>=.60));
@@ -394,9 +399,10 @@ function renderPatternSeasonReport(report, jobId){
     const addMarket=(market,parent,index)=>{
      const row=document.createElement('label');row.className='patternMarketRow patternPublishMarket';
      if(market.primary)row.classList.add('patternMarketPrimary');
-     const radio=document.createElement('input');radio.type='radio';radio.name=group;radio.value=market.market;
-     radio.checked=index===0;
-     radio.addEventListener('change',()=>{tick.checked=true;updatePatternPublishCount()});
+     const radio=document.createElement('input');radio.type='checkbox';radio.value=market.market;
+     radio.checked=false;
+     radio.addEventListener('change',updatePatternPublishCount);
+     marketChoices.push(radio);
      const title=document.createElement('span');title.className='patternMarketSelection';
      title.textContent=market.selection+(market.primary?' · Primary':'');
      const proof=document.createElement('span');proof.className='patternMarketProof';
@@ -416,8 +422,13 @@ function renderPatternSeasonReport(report, jobId){
      extra.append(rest);fixture.append(extra);
     }
     if(!ordered.length){tick.disabled=true;const note=document.createElement('p');note.textContent='No qualifying markets';fixture.append(note)}
-    tick.addEventListener('change',updatePatternPublishCount);
-    patternPublishGroups.push({checkbox:tick,fixture,marketGroup:group,item,league:league.league});
+    tick.addEventListener('change',()=>{
+     if(tick.checked){
+      if(!marketChoices.some(x=>x.checked) && marketChoices.length)marketChoices[0].checked=true;
+     }else marketChoices.forEach(x=>{x.checked=false});
+     updatePatternPublishCount();
+    });
+    patternPublishGroups.push({checkbox:tick,fixture,marketChoices,item,league:league.league});
     pick.append(fixture);
    }
    card.append(pick);
@@ -474,16 +485,16 @@ function renderPatternSeasonReport(report, jobId){
  updatePatternPublishCount();
 }
 async function publishPatternSelections(){
- const selected=patternPublishGroups.filter(x=>x.checkbox.checked);
+ const selected=patternPublishGroups.flatMap(group=>
+  group.marketChoices.filter(checkbox=>checkbox.checked).map(checkbox=>({group,checkbox})));
  if(!selected.length||!patternPublishJobId)return;
- const choices=selected.map(x=>{
-  const radio=Array.from(x.fixture.querySelectorAll('input[type=radio]')).find(r=>r.checked);
-  return {season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
-          league:x.league,home:x.item.home,away:x.item.away,
-          position:x.item.position,market:radio?.value};
- });
- if(choices.some(x=>!x.market)){feedback('Choose one market for each selected fixture.',true);return}
- if(!confirm('Publish '+choices.length+' selected match(es) to Premium Picks? This makes them visible to eligible subscribers.'))return;
+ const choices=selected.map(({group,checkbox})=>({
+  season:window.patternLastReportSeason,matchday:window.patternLastReportMatchday,
+  league:group.league,home:group.item.home,away:group.item.away,
+  position:group.item.position,market:checkbox.value
+ }));
+ if(choices.some(x=>!x.market)){feedback('Select at least one market.',true);return}
+ if(!confirm('Publish '+choices.length+' selected fixture/market pick(s) to Premium Picks? These become visible to eligible subscribers.'))return;
  const btn=$('patternPublishButton');btn.disabled=true;
  try{
   const result=await api('/api/admin/pattern-test/publish',{method:'POST',
