@@ -375,6 +375,17 @@
   #bpv-theme-toggle{font-size:12px;padding:9px 13px;min-height:43px}
   #bpv-theme-menu{max-height:min(70vh,520px)}
 }
+/* Locally selected attachments: compact, readable, accessible feedback. */
+:root[data-bpv-theme] .bpv-file-selection{
+ display:block;margin-top:6px;max-width:100%;font-size:12px;
+ line-height:1.5;color:var(--bpv-muted);overflow-wrap:anywhere;
+}
+:root[data-bpv-theme] input[type="file"]:focus-visible{
+ outline:2px solid var(--bpv-primary);outline-offset:3px;
+}
+:root[data-bpv-theme] :is(details,summary):focus-visible{
+ outline:2px solid var(--bpv-primary);outline-offset:3px;
+}
 @media(prefers-reduced-motion:reduce){
   #bpv-theme-root *{animation:none!important;transition:none!important}
 }
