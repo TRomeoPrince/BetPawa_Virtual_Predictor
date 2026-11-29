@@ -75,7 +75,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                     per_season.append({"season": sid, "wins": wins, "n": len(attempts),
                                        "rate": round(wins / len(attempts), 4),
                                        "successful": wins / len(attempts) >= threshold})
-                if len(per_season) < 3:
+                if not per_season:
                     continue
                 succeeded = sum(x["successful"] for x in per_season)
                 past_wins = sum(x["wins"] for x in per_season)
@@ -118,16 +118,36 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                     "selection": MARKET_LABELS[best["market"]], "success": bool(outcome[0]),
                 })
             recent = history[-last_n:]
+            # A matchday may have tied highest-scoring triggers. Count each
+            # source matchday ONCE when deciding whether current-season evidence
+            # is sufficient, to avoid three ties masquerading as three rounds.
+            day_records = {}
+            for item in history:
+                day_records.setdefault(item["source_matchday"], []).append(item)
+            distinct_days = sorted(day_records)
+            windows = []
+            for n_days in (3, 5, 10, 23):
+                selected_days = distinct_days[-n_days:]
+                outcomes = [item for day in selected_days for item in day_records[day]]
+                windows.append({"requested_matchdays": n_days,
+                                "actual_matchdays": len(selected_days),
+                                "wins": sum(item["success"] for item in outcomes),
+                                "n": len(outcomes),
+                                "rate": round(sum(item["success"] for item in outcomes)/len(outcomes), 4)
+                                        if outcomes else None})
+            enough_current = len(distinct_days) >= 3
             record["current"] = {
                 "wins": sum(item["success"] for item in history), "n": len(history),
                 "rate": round(sum(item["success"] for item in history)/len(history), 4) if history else None,
                 "recent_wins": sum(item["success"] for item in recent), "recent_n": len(recent),
                 "recent_rate": round(sum(item["success"] for item in recent)/len(recent), 4) if recent else None,
-                "recent_events": recent,
+                "recent_events": recent, "recent_windows": windows,
+                "distinct_matchdays_tested": len(distinct_days),
+                "minimum_matchdays_required": 3, "current_evidence_sufficient": enough_current,
                 "recent_window": last_n,
-                "note": "Recent figures count qualifying trigger opportunities, not every matchday.",
+                "note": "Current validation requires at least 3 distinct source matchdays. Tied triggers do not count as multiple matchdays.",
             }
-            if (latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
+            if (enough_current and latest is not None and latest == expected_latest_matchday and next_fixtures.get(lg)
                     and source_expected_fixture_counts is not None
                     and sum(1 for r in rows if r["league"] == lg and r["season"] == str(current_season)
                             and r["matchday"] == latest) == source_expected_fixture_counts.get(lg, 0)
@@ -147,8 +167,8 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
         "fixture_count": len(rows), "current_season": str(current_season),
         "leagues": results,
         "note": "Historical patterns are research candidates, not verified future advantages. "
-                "Season success counts eligible next-round triggers with >=60% hit rate; "
-                "past-season selection and current-season validation are kept separate.",
+                "The number of passing seasons is computed from available complete seasons, never a fixed 11/13 target. "
+                "Current-season selections require evidence from at least three distinct completed source matchdays.",
     }
 
 
