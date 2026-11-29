@@ -121,32 +121,33 @@ def _aggregate(events, min_samples=20):
 
 
 def _walk_forward(events, window=8, minimum=12):
-    """At each day, choose a role+market from only PRIOR completed matchdays.
+    """Choose the best prior-window inversion, across season boundaries.
 
-    Rankings compare performance against the base rate in the same rolling
-    lookback window. Subsequent fixtures never influence choice.
+    Seasons and matchdays are sorted chronologically per league. A candidate
+    only sees completed earlier rounds, never another fixture from its day.
     """
     by_league = defaultdict(lambda: defaultdict(list))
     for ev in events:
-        by_league[(ev["season"], ev["league"])][ev["matchday"]].append(ev)
+        by_league[ev["league"]][(ev["season"], ev["matchday"])].append(ev)
     predictions = []
-    for (season, league), days in sorted(by_league.items()):
-        day_numbers = sorted(days)
-        for day in day_numbers:
-            prior = [e for previous_day in day_numbers if day - window <= previous_day < day for e in days[previous_day]]
+    for league, days in sorted(by_league.items()):
+        keys = sorted(days, key=lambda key: (int(key[0]) if key[0].isdigit() else key[0], key[1]))
+        for index, key in enumerate(keys):
+            season, day = key
+            prior = [ev for earlier in keys[max(0, index - window):index] for ev in days[earlier]]
             candidates = []
             for role in ROLES:
                 for market in MARKETS:
-                    eligible = [e for e in prior if role == "both" or role in e["roles"]]
+                    eligible = [ev for ev in prior if role == "both" or role in ev["roles"]]
                     if len(eligible) < minimum:
                         continue
-                    rate = sum(e["outcomes"][market] for e in eligible) / len(eligible)
-                    base = sum(e["outcomes"][market] for e in prior) / len(prior)
+                    rate = sum(ev["outcomes"][market] for ev in eligible) / len(eligible)
+                    base = sum(ev["outcomes"][market] for ev in prior) / len(prior)
                     candidates.append((rate - base, len(eligible), role, market))
             if not candidates:
                 continue
             _, historical_n, role, market = max(candidates)
-            for ev in days[day]:
+            for ev in days[key]:
                 if role != "both" and role not in ev["roles"]:
                     continue
                 predictions.append({"season": season, "league": league, "matchday": day,
@@ -158,7 +159,7 @@ def _walk_forward(events, window=8, minimum=12):
         summaries.append({"league": league, "wins": sum(p["success"] for p in selected),
                           "n": len(selected), "hit_rate": round(sum(p["success"] for p in selected) / len(selected), 4)})
     return {"summaries": summaries, "predictions": predictions[:300], "total_predictions": len(predictions),
-            "note": "Retrospective walk-forward simulation. This does not prove a future edge; variants are selected only from preceding rounds."}
+            "note": "Retrospective walk-forward simulation across seasons. Only preceding rounds are used for selecting each variation."}
 
 
 def analyze(rows, trigger="total", ties="all", min_samples=20, window=8, minimum=12):
