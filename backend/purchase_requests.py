@@ -129,7 +129,7 @@ def _mime(data):
     if data.startswith(b"%PDF-"):
         # PDF uploads are downloaded only as admin-only attachments.
         # Reject truncation and common active actions before persistence.
-        if not re.match(rb"^%PDF-[12]\\.[0-9]",data[:9]) or b"%%EOF" not in data[-1024:]:
+        if not re.match(rb"^%PDF-[12]\.[0-9]",data[:9]) or b"%%EOF" not in data[-1024:]:
             raise ValueError("The payment PDF appears incomplete or invalid.")
         expanded=re.sub(rb"#([0-9a-fA-F]{2})",
             lambda m: bytes([int(m.group(1),16)]),data)
