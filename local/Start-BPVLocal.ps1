@@ -44,19 +44,62 @@ function Open-App {
     }
 }
 
-New-Item -ItemType Directory -Path $Work -Force | Out-Null
-$venvPython = Join-Path $Root '.venv-bpv-local\Scripts\python.exe'
-if (!(Test-Path $venvPython)) {
-    Write-Step 'Creating a separate Python virtual environment (first run only).'
-    $launcher = Get-Command py.exe -ErrorAction SilentlyContinue
-    if ($launcher) {
-        & $launcher.Source -3 -m venv (Join-Path $Root '.venv-bpv-local')
-    } else {
-        $launcher = Get-Command python.exe -ErrorAction SilentlyContinue
-        if (!$launcher) { throw 'Python 3.11+ is required. Install Python and rerun START_BPV_LOCAL.bat.' }
-        & $launcher.Source -m venv (Join-Path $Root '.venv-bpv-local')
+function Find-WorkingPython {
+    # Windows' py launcher can point at a Python installation that has been
+    # moved or uninstalled (e.g. D:\Python\python3.13t.exe). Never trust the
+    # existence of py.exe itself: execute and validate each candidate first.
+    $candidates = @()
+    $py = Get-Command py.exe -ErrorAction SilentlyContinue
+    if ($py) {
+        foreach ($version in @('-3.12','-3.11','-3.13','-3')) {
+            $candidates += [pscustomobject]@{
+                Exe = $py.Source; Args = @($version); Name = "py $version"
+            }
+        }
     }
-    if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed.' }
+    foreach ($cmd in @(Get-Command python.exe -All -ErrorAction SilentlyContinue)) {
+        if ($cmd -and $cmd.Source) {
+            $candidates += [pscustomobject]@{
+                Exe = $cmd.Source; Args = @(); Name = $cmd.Source
+            }
+        }
+    }
+    foreach ($candidate in $candidates) {
+        try {
+            # Prefer stable, GIL-enabled CPython 3.11–3.13; the 3.13t
+            # experimental free-threaded runtime is not used for BPV.
+            $test = 'import sys; assert sys.implementation.name == "cpython"; assert (3,11) <= sys.version_info[:2] < (3,14); assert "t" not in getattr(sys,"abiflags",""); print(sys.executable)'
+            $verified = & $candidate.Exe @($candidate.Args) -c $test 2>$null
+            if ($LASTEXITCODE -eq 0 -and $verified) {
+                Write-Step ("Using Python: " + ($verified | Select-Object -Last 1))
+                return $candidate
+            }
+        } catch {
+            # A broken launcher/Windows Store alias must not stop discovery.
+        }
+    }
+    return $null
+}
+
+New-Item -ItemType Directory -Path $Work -Force | Out-Null
+$venvDir = Join-Path $Root '.venv-bpv-local'
+$venvPython = Join-Path $venvDir 'Scripts\python.exe'
+if (!(Test-Path $venvPython)) {
+    $python = Find-WorkingPython
+    if (!$python) {
+        throw 'No working CPython 3.11, 3.12 or 3.13 (regular build) found. Install Python 3.12 for Windows, reopen PowerShell, then start BPV Local again. The broken py launcher must not be used.'
+    }
+    Write-Step 'Creating a separate Python virtual environment (first run only).'
+    # Recover from a previous failed creation in ONLY the dedicated virtualenv.
+    # Never touch the separate .local-bpv SQLite database or backups.
+    if (Test-Path $venvDir) {
+        Write-Step 'Recovering the incomplete .venv-bpv-local environment.'
+        Remove-Item -LiteralPath $venvDir -Recurse -Force
+    }
+    & $python.Exe @($python.Args) -m venv $venvDir
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path $venvPython)) {
+        throw 'Python virtual environment creation failed. Check Python installation and try again.'
+    }
 }
 if (!(Test-Path $venvPython)) { throw "Python executable not found: $venvPython" }
 $req = Join-Path $Root 'requirements.txt'
@@ -75,8 +118,9 @@ if (Test-Path $pidFile) {
     $savedPid = 0
     if ([int]::TryParse((Get-Content $pidFile -Raw).Trim(), [ref]$savedPid)) {
         $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$savedPid" -ErrorAction SilentlyContinue
-        if ($owner -and $owner.CommandLine -match 'uvicorn\s+backend\.main:app' -and
-                $owner.CommandLine -match '--port\s+8010' -and (Test-Ready)) {
+        if ($owner -and $owner.CommandLine.Contains('backend.main:app') -and
+                $owner.CommandLine.Contains('--port') -and
+                $owner.CommandLine.Contains('8010') -and (Test-Ready)) {
             Write-Step 'BPV Local is already running; opening the app.'
             if (!$NoBrowser) { Open-App }
             exit 0
