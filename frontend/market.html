@@ -87,6 +87,29 @@ body{background:var(--bg);color:var(--txt)}
 </style>
 <link rel="stylesheet" href="/bpv-themes.css?v=compact-live-20261130b">
 
+<style>
+/* Minimal settled-result cards; same layout on every BPV theme. */
+.marketResultGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.marketResultCard{min-width:0;border:1px solid var(--bpv-border,var(--line));
+ border-radius:12px;padding:13px 15px;background:var(--bpv-surface,var(--panel2));
+ color:var(--bpv-text,var(--txt));box-shadow:none}
+.marketResultHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.marketResultNames{min-width:0}
+.marketResultNames small{display:block;color:var(--bpv-muted,var(--muted));font-size:11px;margin-bottom:3px}
+.marketResultNames strong{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.marketResultCard .outcome{flex:none;margin:0;font-size:11px;padding:5px 9px}
+.marketResultFacts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;
+ padding-top:10px;border-top:1px solid var(--bpv-border,var(--line));font-size:13px;line-height:1.45}
+.marketResultFacts span{white-space:normal;overflow-wrap:anywhere}
+.marketResultFacts b{color:var(--bpv-muted,var(--muted));font-size:11px;margin-right:6px}
+.marketResultsMore{margin-top:12px}
+.marketResultsMore>summary{cursor:pointer;font-size:13px;font-weight:800;min-height:44px;
+ display:flex;align-items:center;color:var(--bpv-link,var(--green))}
+.marketResultsMore>summary:focus-visible{outline:2px solid var(--bpv-link,var(--green));outline-offset:2px}
+@media(max-width:760px){.marketResultGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .marketResultCard{padding:12px 14px}.marketResultFacts{gap:7px 14px}}
+</style>
+
 
 
 </head>
@@ -260,8 +283,51 @@ function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forE
 function bindPickButtons(){document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=async()=>{const p=latestPredictions.find(x=>keyOf(x)===btn.dataset.pick);if(!p||currentSeason==null||currentMatchday==null)return;const selected=!selectedKeys.has(keyOf(p));btn.disabled=true;try{await json('/api/selection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({season:String(currentSeason),matchday:String(currentMatchday),league:p.league,target_home:p.target_home,target_away:p.target_away,expected:p.expected,selected})});if(selected)selectedKeys.add(keyOf(p));else selectedKeys.delete(keyOf(p));
 BPVUI.toast(selected?'Added selection to My Combo.':'Removed selection from My Combo.');
 renderCurrent();await loadHistory()}catch(e){await BPVDialogs.alert(e.message,{title:'Could not update',notice:true})}finally{btn.disabled=false}})}
-function cardResult(p){const score=p.outcome==='PENDING'?'Awaiting result':((p.ft_home??'—')+' - '+(p.ft_away??'—'));return '<div class="card"><div class="row"><div><strong>'+esc(p.league)+'</strong><br><span class="outcome '+esc(p.outcome)+'">'+esc(p.outcome)+'</span></div><div class="rate">'+esc(score)+'</div></div><div class="fixture">'+esc(p.target_home)+' - '+esc(p.target_away)+'</div><div class="market">'+esc(p.expected)+'</div>'+timeComparison(p)+'</div>'}
-function renderHistory(h){h=h||{};const o=h.selected_overall||{wins:0,losses:0,pending:0,graded:0,win_rate:null};$('#stats').innerHTML='<div class="stat"><b>'+Number(o.wins||0)+'</b><span class="meta">My wins</span></div><div class="stat"><b>'+Number(o.losses||0)+'</b><span class="meta">My losses</span></div><div class="stat"><b>'+pct(o.win_rate)+'</b><span class="meta">My combo win rate</span></div><div class="stat"><b>'+Number(o.pending||0)+'</b><span class="meta">My pending</span></div>';const selected=h.selected_results||h.last_completed_selected_batch?.predictions||[];$('#selectedResults').innerHTML=selected.length?selected.map(cardResult).join(''):'<div class="empty">No selected result for this market yet.</div>';const last=h.last_batch||h.last_selected_batch;$('#last').innerHTML=last?.predictions?.length?'<div class="grid">'+last.predictions.map(p=>'<div class="card"><div class="fixture">'+esc(p.target_home)+' - '+esc(p.target_away)+'</div><div class="market">'+esc(p.expected)+'</div><div class="meta">'+esc(p.league)+' · '+(p.selected?'Selected':'Not selected')+'</div></div>').join('')+'</div>':'<div class="empty">No other saved result for this market yet.</div>';const rows=h.history||h.batches||[];$('#history').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.matchday||'—')+'</td><td>'+Number(r.wins||0)+' wins / '+Number(r.losses||0)+' losses</td><td>'+pct(r.win_rate)+'</td><td>'+Number(r.pending||0)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No graded history yet.</td></tr>'}
+// Settled results are records, not a fresh prediction report: only show the
+// user's bet/selection, actual goals and recorded outcome.
+function cardResult(p){
+ const raw=String(p.outcome||'PENDING').toUpperCase();
+ const outcome=['WON','LOST','PENDING','VOID'].includes(raw)?raw:'PENDING';
+ const hasScore=p.ft_home!=null&&p.ft_away!=null&&
+  String(p.ft_home).trim()!==''&&String(p.ft_away).trim()!=='';
+ const score=hasScore?esc(p.ft_home)+' – '+esc(p.ft_away):'Awaiting score';
+ const fixture=esc(p.target_home||'Home')+' – '+esc(p.target_away||'Away');
+ return '<article class="marketResultCard">'+
+  '<div class="marketResultHeader"><div class="marketResultNames">'+
+  '<small>'+esc(p.league||'')+'</small><strong>'+fixture+'</strong></div>'+
+  '<span class="outcome '+outcome+'">'+outcome+'</span></div>'+
+  '<div class="marketResultFacts">'+
+  '<span><b>Bet</b> '+esc(marketLabel(p)||'—')+'</span>'+
+  '<span><b>Result</b> '+score+'</span></div></article>';
+}
+function compactResultList(items,empty){
+ if(!items.length)return '<div class="empty">'+esc(empty)+'</div>';
+ const cards=rows=>'<div class="marketResultGrid">'+rows.map(cardResult).join('')+'</div>';
+ const first=cards(items.slice(0,6));
+ if(items.length<=6)return first;
+ return first+'<details class="marketResultsMore"><summary>Show '+
+  (items.length-6)+' more results</summary>'+
+  cards(items.slice(6))+'</details>';
+}
+function renderHistory(h){
+ h=h||{};
+ const o=h.selected_overall||{wins:0,losses:0,pending:0,graded:0,win_rate:null};
+ $('#stats').innerHTML='<div class="stat"><b>'+Number(o.wins||0)+'</b><span class="meta">My wins</span></div>'+
+  '<div class="stat"><b>'+Number(o.losses||0)+'</b><span class="meta">My losses</span></div>'+
+  '<div class="stat"><b>'+pct(o.win_rate)+'</b><span class="meta">My combo win rate</span></div>'+
+  '<div class="stat"><b>'+Number(o.pending||0)+'</b><span class="meta">My pending</span></div>';
+ const selected=h.selected_results||h.last_completed_selected_batch?.predictions||[];
+ $('#selectedResults').innerHTML=compactResultList(selected,'No selected results for this market yet.');
+ const last=h.last_batch||h.last_selected_batch;
+ const others=(last?.predictions||[]).filter(p=>!p.selected);
+ $('#last').innerHTML=compactResultList(others,'No other results for this market yet.');
+ const rows=h.history||h.batches||[];
+ $('#history').innerHTML=rows.length?rows.map(r=>
+  '<tr><td>'+esc(r.matchday||'—')+'</td><td>'+Number(r.wins||0)+
+  ' wins / '+Number(r.losses||0)+' losses</td><td>'+pct(r.win_rate)+
+  '</td><td>'+Number(r.pending||0)+'</td></tr>').join(''):
+  '<tr><td colspan="4" class="empty">No graded history yet.</td></tr>';
+}
 async function loadHistory(){try{const h=await json('/api/history/'+page);const current=h.last_batch;if(current&&String(current.season)===String(currentSeason)&&String(current.matchday)===String(currentMatchday)){selectedKeys=new Set((current.predictions||[]).filter(p=>p.selected).map(keyOf));if(latestPredictions.length)renderCurrent()}renderHistory(h)}catch(e){console.warn(e)}}
 async function check(){const go=$('#go');go.disabled=true;$('#msg').textContent='Opening prepared '+cfg.title+' matchday predictions…';try{const d=await json('/api/predict/'+page,{method:'POST'});isFree=!!d.free;currentSeason=d.season;currentMatchday=d.next_matchday;
 currentRoundOpenUtc=d.next_round_open_utc||null;
