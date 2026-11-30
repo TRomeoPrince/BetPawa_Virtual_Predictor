@@ -367,6 +367,32 @@
     stats.append(card);
   }
   overview.append(stats);
+  // Pause decorative movement when hidden/offscreen; data loading is unaffected.
+  const statCards=Array.from(stats.children);
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle("bpv-stat-visible",entry.isIntersecting);
+    },{threshold:0.05});
+    statCards.forEach(card=>observer.observe(card));
+  }else statCards.forEach(card=>card.classList.add("bpv-stat-visible"));
+  const syncStatVisibility=()=>stats.classList.toggle("bpv-stats-paused",document.hidden);
+  document.addEventListener("visibilitychange",syncStatVisibility);
+  syncStatVisibility();
+  function updateStatValue(id,value){
+    const node=document.getElementById(id);
+    if(!node)return;
+    const old=node.textContent;
+    node.textContent=value;
+    if(old!=="—"&&old!==value&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const card=node.closest(".stadium-stat");
+      if(card){
+        card.classList.remove("bpv-stat-updated");
+        void card.offsetWidth;
+        card.classList.add("bpv-stat-updated");
+        card.addEventListener("animationend",()=>card.classList.remove("bpv-stat-updated"),{once:true});
+      }
+    }
+  }
 
   const tablePanel = el("section","stadium-table-section");
   const tableHead = el("div","stadium-panel-header");
@@ -598,12 +624,12 @@
       ]);
       const summary=data.summary||{};
       const rate=summary.win_rate;
-      document.getElementById("stadium-win-rate").textContent=
-        rate==null?"—":(Number(rate)*100).toFixed(1)+"%";
-      document.getElementById("stadium-win-total").textContent=
-        Number(summary.wins||0).toLocaleString("en-UG");
-      document.getElementById("stadium-pick-total").textContent=
-        Number(summary.total||0).toLocaleString("en-UG");
+      updateStatValue("stadium-win-rate",
+        rate==null?"—":(Number(rate)*100).toFixed(1)+"%");
+      updateStatValue("stadium-win-total",
+        Number(summary.wins||0).toLocaleString("en-UG"));
+      updateStatValue("stadium-pick-total",
+        Number(summary.total||0).toLocaleString("en-UG"));
       // Never label unverified, expired, graded, or previous-season
       // selections as upcoming merely because the user saved them.
       const current=(data.items||[]).filter(item=>
@@ -620,7 +646,8 @@
       const data=await getJSON("/api/client/bet-journal?category=all&outcome=all&limit=1");
       const amount=Number(data.summary?.net_ugx||0);
       const field=document.getElementById("stadium-journal-profit");
-      field.textContent=(amount<0?"−":"") +"UGX "+money(Math.abs(amount));
+      updateStatValue("stadium-journal-profit",
+        (amount<0?"−":"")+"UGX "+money(Math.abs(amount)));
       field.classList.toggle("positive",amount>0);
       field.classList.toggle("negative",amount<0);
     }catch(_){/* leave placeholder, never invent data */}
