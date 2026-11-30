@@ -45,18 +45,12 @@ class StadiumDashboardTests(unittest.TestCase):
         source = (FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
         css = (FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
         home = (FRONTEND / "client.html").read_text(encoding="utf-8")
-        for label, path in (
-            ("Dashboard", "/client"),
-            ("My Picks Hub", "/client/picks"),
-            ("Overs", "/client/overs"),
-            ("Unders", "/client/unders"),
-            ("BTTS", "/client/btts"),
-            ("1X2", "/client/1x2"),
-            ("Win Proof", "/client#winProofSubmit"),
-            ("VIP Predictions", "/purchase"),
-        ):
-            with self.subTest(label=label):
-                self.assertIn('"' + label + '","' + path + '"', source)
+        for path in ("/client","/client#winProofSubmit","/client#modelRecommendationsSection"):
+            self.assertIn('"' + path + '"',source)
+        for market in ("overs","unders","btts","1x2"):
+            self.assertIn('["'+market+'"',source)
+        self.assertIn('marketGroup.append(marketLinks)',source)
+        self.assertIn('nav.insertBefore(marketGroup,nav.children[1])',source)
         self.assertIn('id="winProofSubmit"', home)
         self.assertIn('id="premiumPicksSection"', home)
         self.assertIn('nav.setAttribute("aria-label","BPV primary navigation")', source)
@@ -107,7 +101,10 @@ class StadiumDashboardTests(unittest.TestCase):
         self.assertIn('backdrop.addEventListener("click"', source)
         self.assertIn('event.key==="Escape"', source)
         self.assertIn('nav.addEventListener("click"', source)
-        self.assertIn('shell.append(mobileBar,backdrop,sidebar,main,rail)', source)
+        self.assertIn('shell.append(mobileBar,backdrop,sidebar,main)', source)
+        self.assertIn('calcPanel.id="dashboardRoiCalculator"',source)
+        self.assertIn('hub.insertAdjacentElement("afterend",calcPanel)',source)
+        self.assertIn('overview.insertAdjacentElement("afterend",myPicks)',source)
         self.assertNotIn("shell.append(nav,main", source)
         self.assertIn('grid-template-columns:minmax(205px,245px) minmax(0,1fr) minmax(248px,305px)', css)
         self.assertIn('position:sticky', css)
