@@ -156,11 +156,14 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.bpv-dialog-actions button',css)
         self.assertNotIn('font-family:"Times New Roman"',css)
 
-    def test_homepage_removes_demo_but_preserves_pricing_and_gallery(self):
+    def test_homepage_preview_is_restored_without_illustrative_badge(self):
         home=(FRONTEND / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn('data-demo-market=',home)
+        for market in ("overs", "unders", "btts", "wins"):
+            self.assertIn('data-demo-market="'+market+'"',home)
+        self.assertIn("function selectMarket(id)",home)
+        self.assertIn('id="demo-heading"',home)
+        self.assertIn('id="demo-description"',home)
         self.assertNotIn("Interactive demo · illustrative",home)
-        self.assertNotIn("function selectMarket(id)",home)
         self.assertIn('href="/signup"',home)
         self.assertIn('class="planGrid" aria-label="VIP subscription durations"',home)
         self.assertEqual(home.count('<article class="plan">'),5)
