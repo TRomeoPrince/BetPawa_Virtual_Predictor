@@ -3200,3 +3200,84 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 @media(prefers-reduced-motion:reduce){
   :root[data-bpv-theme] .bpv-home *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Admin compact home, using each theme's unchanged design tokens. */
+:root[data-bpv-theme] .bpv-admin-nav{align-items:flex-start;gap:10px}
+:root[data-bpv-theme] .bpv-admin-nav-group{
+ border:1px solid var(--bpv-border);border-radius:11px;
+ background:var(--bpv-surface);color:var(--bpv-text);min-width:0;
+}
+:root[data-bpv-theme] .bpv-admin-nav-group>summary{
+ list-style:none;cursor:pointer;min-height:43px;padding:11px 15px;
+ font-size:13px;font-weight:850;
+}
+:root[data-bpv-theme] .bpv-admin-nav-group>summary::-webkit-details-marker{display:none}
+:root[data-bpv-theme] .bpv-admin-nav-group>summary::after{content:"⌄";padding-left:12px;color:var(--bpv-muted)}
+:root[data-bpv-theme] .bpv-admin-nav-group[open]>summary::after{content:"⌃"}
+:root[data-bpv-theme] .bpv-admin-nav-sub{display:flex;flex-wrap:wrap;gap:7px;padding:0 10px 11px}
+:root[data-bpv-theme] .bpv-admin-nav-sub .btn{min-height:40px}
+:root[data-bpv-theme] .bpv-admin-overview{padding:18px}
+:root[data-bpv-theme] .bpv-admin-home{width:100%;min-width:0;color:var(--bpv-text)}
+:root[data-bpv-theme] .bpv-admin-hero{
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+ padding:22px 24px;border-radius:16px;border:1px solid var(--bpv-border);
+ background:linear-gradient(115deg,var(--bpv-hero),var(--bpv-hero-end));
+ color:var(--bpv-on-primary);margin-bottom:16px
+}
+:root[data-bpv-theme] .bpv-admin-hero h2{color:inherit;font-size:clamp(22px,2.8vw,31px);margin:4px 0 8px;letter-spacing:-.025em}
+:root[data-bpv-theme] .bpv-admin-hero p{color:inherit;opacity:.85;font-size:13px;margin:0;max-width:540px;line-height:1.5}
+:root[data-bpv-theme] .bpv-admin-eyebrow{letter-spacing:.1em;font-size:10px;font-weight:850}
+:root[data-bpv-theme] .bpv-admin-hero-action{
+ min-height:43px;padding:10px 16px;border-radius:10px;cursor:pointer;
+ border:1px solid var(--bpv-highlight);background:var(--bpv-primary);color:var(--bpv-on-primary);
+ font-weight:850
+}
+:root[data-bpv-theme] .bpv-admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+:root[data-bpv-theme] .bpv-admin-kpi{
+ display:flex;flex-direction:column;gap:10px;padding:17px 19px;
+ border:1px solid var(--bpv-border);border-radius:14px;
+ background:var(--bpv-raised);color:var(--bpv-text)
+}
+:root[data-bpv-theme] .bpv-admin-kpi span{font-size:12px;color:var(--bpv-muted);font-weight:750}
+:root[data-bpv-theme] .bpv-admin-kpi strong{
+ font-variant-numeric:tabular-nums;font-size:clamp(23px,3vw,31px);letter-spacing:-.03em
+}
+:root[data-bpv-theme] .bpv-admin-block{margin:18px 0}
+:root[data-bpv-theme] .bpv-admin-block h3{font-size:17px;margin:0 0 12px}
+:root[data-bpv-theme] .bpv-admin-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+:root[data-bpv-theme] .bpv-admin-shortcut{
+ min-height:65px;cursor:pointer;padding:12px;border-radius:12px;
+ border:1px solid var(--bpv-border);color:var(--bpv-text);
+ background:var(--bpv-surface);font-size:13px;font-weight:850
+}
+:root[data-bpv-theme] .bpv-admin-shortcut:hover,
+:root[data-bpv-theme] .bpv-admin-shortcut:focus-visible{
+ background:var(--bpv-raised);border-color:var(--bpv-primary)
+}
+:root[data-bpv-theme] .bpv-admin-queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root[data-bpv-theme] .bpv-admin-queue-row{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;
+ border:1px solid var(--bpv-border);background:var(--bpv-raised);border-radius:12px
+}
+:root[data-bpv-theme] .bpv-admin-queue-row strong{font-size:13px;display:block}
+:root[data-bpv-theme] .bpv-admin-queue-row small{color:var(--bpv-muted);display:block;margin-top:5px}
+:root[data-bpv-theme] .bpv-admin-queue-action{
+ background:var(--bpv-surface);color:var(--bpv-link);border:1px solid var(--bpv-border);
+ border-radius:9px;padding:9px 12px;min-height:40px;cursor:pointer;font-weight:800;font-size:12px
+}
+:root[data-bpv-theme] .bpv-admin-note{font-size:12px;color:var(--bpv-muted);line-height:1.55}
+:root[data-bpv-theme] .bpv-admin-analytics-details{
+ border-top:1px solid var(--bpv-border);margin-top:22px;padding-top:14px;
+}
+:root[data-bpv-theme] .bpv-admin-analytics-details>summary{
+ cursor:pointer;font-weight:850;color:var(--bpv-link);padding:8px 2px;
+}
+@media(max-width:750px){
+ :root[data-bpv-theme] .bpv-admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-bpv-theme] .bpv-admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-bpv-theme] .bpv-admin-queue{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:410px){
+ :root[data-bpv-theme] .bpv-admin-kpis{grid-template-columns:1fr}
+}
