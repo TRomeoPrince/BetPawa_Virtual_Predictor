@@ -31,6 +31,18 @@ class PreparedMarketTests(unittest.TestCase):
         self.patch.stop()
         self.temp.cleanup()
 
+    def test_collector_tracks_actual_round_boundary(self):
+        now=datetime(2026,11,30,4,45,0,tzinfo=timezone.utc)
+        close=(now+timedelta(seconds=70)).isoformat()
+        self.assertEqual(prepared_markets.seconds_until_next_check(close,now.timestamp()),72)
+        self.assertEqual(prepared_markets.seconds_until_next_check(close,now.timestamp()+400),
+                         prepared_markets.RETRY_SECONDS)
+        self.assertEqual(prepared_markets.seconds_until_next_check(None,now.timestamp()),
+                         prepared_markets.RETRY_SECONDS)
+        self.assertLessEqual(prepared_markets.seconds_until_next_check(
+            (now+timedelta(hours=2)).isoformat(),now.timestamp()),
+            prepared_markets.MAX_SLEEP_SECONDS)
+
     def test_read_prepared_without_provider_calls(self):
         self.assertIsNone(prepared_markets.load_snapshot())
         payload=prepared_markets.save_snapshot(context(),[{
