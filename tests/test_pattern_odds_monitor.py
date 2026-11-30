@@ -56,12 +56,12 @@ class PatternOddsMonitorTests(unittest.TestCase):
         self.assertEqual(alert["observed_max"],1.90)
         self.assertEqual(alert["matchdays"],8)
 
-    def test_opposite_direction_and_market_specific_history(self):
+    def test_downward_moves_do_not_raise_red_folder_and_markets_are_independent(self):
         for day,odds in enumerate([1.3,1.4,1.5,1.4,1.6,1.3,1.5,1.4],1):
             self._observe(day,odds)
         _,low=self._observe(9,1.01)
-        self.assertEqual(low["status"],"RED_FOLDER")
-        self.assertEqual(low["direction"],"decrease")
+        self.assertEqual(low["status"],"NORMAL")
+        self.assertIsNone(low["direction"])
         _,different=self._observe(9,2.5,market="over_35")
         self.assertEqual(different["status"],"LEARNING")
 
