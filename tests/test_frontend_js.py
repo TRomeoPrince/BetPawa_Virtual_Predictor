@@ -368,6 +368,20 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("winProofAttributions",admin)
         self.assertIn("archive_base64:archive,redaction_confirmed:true,attributions",admin)
 
+    def test_landing_community_highlights_use_approved_api_without_fake_profiles(self):
+        page=(FRONTEND/"index.html").read_text(encoding="utf-8")
+        self.assertIn('id="communityProofs"',page)
+        self.assertIn('id="communityProofGrid"',page)
+        self.assertIn('class="communityProofGrid"',page)
+        self.assertIn('renderCommunity(data.featured_community)',page)
+        self.assertIn('item.status===\'approved\'',page)
+        self.assertIn("item.source_type==='member'||item.source_type==='whatsapp'",page)
+        self.assertIn('communitySection.hidden=cards.length===0',page)
+        self.assertIn('setInterval(refreshHighlights,90000)',page)
+        self.assertIn('communityGrid.replaceChildren(...cards)',page)
+        self.assertIn('grid-template-columns:repeat(4,minmax(0,1fr))',page)
+        self.assertIn('prefers-reduced-motion:reduce',page)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js","bpv-live-status.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
