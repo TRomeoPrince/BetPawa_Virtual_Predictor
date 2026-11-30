@@ -248,7 +248,7 @@ def _make_public_candidate(item,league,role,market,history,forward,status,warnin
         "strategy_id":"adaptive_"+role+"_"+market,
         "historical_win_rate":rate,
         "wins":forward["wins"],"tests":forward["n"],
-        "research_status":"forward-validated" if rate is not None else "watch",
+        "research_status":"forward-validated" if rate is not None else "observation-only",
       }],
       "top_historical_win_rate":rate,
       "top_wins":forward["wins"],"top_tests":forward["n"],
@@ -261,17 +261,35 @@ def _make_public_candidate(item,league,role,market,history,forward,status,warnin
       "adaptive_season_training":{"wins":history.get("wins",0),"n":history.get("n",0)},
       "adaptive_warning":warning,
       "research_status":"adaptive-forward",
+      "prediction_status":"FORWARD_OBSERVED" if rate is not None else "OBSERVATION_ONLY",
       "time_status":"UNVERIFIED",
       "time_alignment_note":"Current source matchday window, not an individual kickoff or guaranteed timing rule.",
     }
 
 
-def advance(context, original):
-    """Return filtered predictions and monitoring summary from one shared scan.
+def _market_family(label):
+    """Only research-targeted categories are replaced. 1X2/DC stay unchanged."""
+    label=str(label or "").upper().strip()
+    if label.startswith("OVER "):return "overs"
+    if label.startswith("UNDER "):return "unders"
+    if label.startswith("BTTS "):return "btts"
+    return None
 
-    A regime does NOT replace a production market until its frozen rule
-    validates on subsequent independently observed completed matchdays.
+
+def _preserve_nonresearch_markets(predictions):
+    # Old Pattern 1 and Pattern 2 selections may remain in historical tables,
+    # but must never be served as current Overs, Unders or BTTS signals.
+    return [p for p in predictions if _market_family(p.get("expected")) is None]
+
+
+def advance(context, original):
+    """Serve Pattern Test, and only Pattern Test, in Overs/Unders/BTTS.
+
+    Observation candidates stay clearly labelled as unvalidated research;
+    confirmation requires NEW settled matchdays. Never silently fall back
+    to the frozen legacy markets or mislabel training rates as confidence.
     """
+    original=_preserve_nonresearch_markets(original)
     season=str(context.get("season") or "")
     next_md=int(context.get("next_matchday") or 0)
     target=context.get("next_target") or {}
@@ -356,10 +374,10 @@ def advance(context, original):
                 summaries.append({"league":league,"category":category,"market":market,
                   "status":status,"forward_wins":forward["wins"],
                   "forward_tests":forward["n"],"forward_matchdays":forward["matchdays"]})
-                # Only a frozen, prospectively confirmed hypothesis may replace
-                # the legacy market in the shared production prediction output.
-                if status not in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT"):
-                    continue
+                # Even while learning, show the qualifying source fixtures,
+                # explicitly as OBSERVATION, without a purported confidence.
+                # This meets the agreed exclusive Pattern Test market source
+                # while preserving the separate forward promotion gate.
                 matches=picks_by_role.get((league,role,market)) or []
                 for item in matches:
                     warn=count_surges.get((league,role,market))
@@ -393,42 +411,10 @@ def advance(context, original):
         annotate_report(odds_report,"total","all")
     except Exception:
         pass
-    promoted={(league,category) for league,category,*_ in activated}
-    # No global erasure: one validated league/category replaces ONLY its own
-    # legacy candidates. All other markets and all original 1X2/DC survive.
-    def category_of(label):
-        s=str(label or "").upper()
-        if s.startswith("OVER"):return "overs"
-        if s.startswith("UNDER"):return "unders"
-        if "BTTS" in s:return "btts"
-        return None
-    # Also show evidence-based Red Folder warnings on legacy fixtures while
-    # their new Pattern Test replacements are still prospectively learning.
-    # Warnings never remove these selections or assert bookmaker intent.
-    observed_warnings=defaultdict(list)
-    for (league,role,market,home,away),q in price_rows.items():
-        if q.get("odds_monitor",{}).get("status")=="RED_FOLDER":
-            observed_warnings[(league,home.casefold(),away.casefold(),LABELS[market])].append({
-                "status":"RED_FOLDER","reason":"UNUSUAL_ODDS_INCREASE",
-                "quoted_odds":q["odds_monitor"].get("quoted_odds"),
-                "observed_max":q["odds_monitor"].get("observed_max")})
-        surge=count_surges.get((league,role,market))
-        if surge and any(item["home"]==home and item["away"]==away
-                         for item in picks_by_role.get((league,role,market),[])):
-            observed_warnings[(league,home.casefold(),away.casefold(),LABELS[market])].append(surge)
-    retained=[]
-    for p in original:
-        if (p.get("league"),category_of(p.get("expected"))) in promoted:
-            continue
-        key=(p.get("league"),str(p.get("target_home","")).casefold(),
-             str(p.get("target_away","")).casefold(),
-             str(p.get("expected","")).strip())
-        warnings=observed_warnings.get(key,[])
-        if warnings:
-            copied=dict(p)
-            copied["adaptive_warning"]=list({w["reason"]:w for w in warnings}.values())
-            retained.append(copied)
-        else:retained.append(p)
+    # Legacy Overs/Unders/BTTS are excluded even if source data is delayed,
+    # the season is still being learned, or no forward rule qualifies.
+    # Experimental 1X2/DC and other unaffected categories remain.
+    retained=list(original)
     for league,category,role,market,item,training,forward,status,warning in activated:
         quote=price_rows.get((league,role,market,item["home"],item["away"]),{})
         odd_notice=quote.get("odds_monitor") or {}
@@ -459,7 +445,9 @@ def advance(context, original):
       "season":season,"matchday":next_md,
       "forward_selections_written":sum(
         len(p) for p in picks_by_role.values()),
-      "activated_market_groups":len(promoted),
+      "pattern_test_market_groups":len({(lg,cat) for lg,cat,*_ in activated}),
+      "forward_supported_groups":len({(lg,cat) for lg,cat,_,_,_,_,_,status,_ in activated
+                                       if status in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT")}),
       "red_folder_selection_surges":len(count_surges),
       "regimes":summaries,
     }
