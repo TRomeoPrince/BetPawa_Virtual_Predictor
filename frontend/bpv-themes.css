@@ -3660,8 +3660,13 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 :root[data-bpv-theme] .bpv-admin-signout:focus-visible{border-color:var(--bpv-link)}
 @media(max-width:760px){
  :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-client-view{
-  width:100%;min-width:0;min-height:44px;white-space:normal;
-  justify-content:flex-start;text-align:left;
+  display:inline-flex;flex:1 1 0;width:auto;min-width:0;min-height:43px;
+  white-space:nowrap;justify-content:center;text-align:center;
+  padding:8px 5px;font-size:12px;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav>button[data-tab="overview"],
+ :root[data-bpv-theme] .bpv-admin-mobile-toggle{
+  flex:1 1 0;padding:8px 4px;font-size:12px;letter-spacing:0;
  }
  :root[data-bpv-theme] .bpv-admin-footer{margin-top:18px;padding:14px}
 }
