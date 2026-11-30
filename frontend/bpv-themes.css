@@ -3601,13 +3601,15 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
   border-color:var(--bpv-link);color:var(--bpv-link);
  }
  :root[data-bpv-theme] .bpv-admin-menu-body{display:none}
+ :root[data-bpv-theme] .bpv-admin-nav.menu-open{
+  position:relative;top:auto;flex-wrap:wrap;
+ }
  :root[data-bpv-theme] .bpv-admin-nav.menu-open .bpv-admin-menu-body{
-  display:flex;position:absolute;
-  top:calc(100% + 5px);left:0;right:0;
+  display:flex;position:static;flex:1 0 100%;min-width:0;
   flex-direction:column;gap:7px;
-  max-height:calc(100dvh - 105px);overflow-y:auto;overscroll-behavior:contain;
+  max-height:none;overflow:visible;
   padding:10px;background:var(--bpv-bg);border:1px solid var(--bpv-border);
-  border-radius:12px;box-shadow:var(--bpv-shadow);
+  border-radius:12px;box-shadow:none;
  }
  :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-nav-group{
   display:block;min-width:0;width:100%;border-radius:10px;
