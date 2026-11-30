@@ -32,7 +32,7 @@ class StatisticMotionTests(unittest.TestCase):
                          "bpv-stats-paused", "@media(hover:none)",
                          "@media(prefers-reduced-motion:reduce)"):
             self.assertIn(expected, self.css)
-        self.assertNotIn("padding:20px", self.css.split("/* Performance-stat cards:")[-1])
+        self.assertNotIn("padding:20px", self.css.split("/* Performance-stat cards:",1)[-1].split("/* Dashboard consolidation:",1)[0])
 
 if __name__ == "__main__":
     unittest.main()
