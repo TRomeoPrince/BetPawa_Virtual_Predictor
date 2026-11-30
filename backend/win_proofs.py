@@ -55,6 +55,10 @@ def connect():
     existing = {str(row["name"]) for row in con.execute("PRAGMA table_info(win_proofs)").fetchall()}
     if "caption_override" not in existing:
         con.execute("ALTER TABLE win_proofs ADD COLUMN caption_override TEXT")
+    if "contributor_handle" not in existing:
+        con.execute("ALTER TABLE win_proofs ADD COLUMN contributor_handle TEXT")
+    if "source_type" not in existing:
+        con.execute("ALTER TABLE win_proofs ADD COLUMN source_type TEXT")
     con.execute("CREATE INDEX IF NOT EXISTS win_proofs_public_idx ON win_proofs(status, reviewed_at DESC, id DESC)")
     con.execute("CREATE INDEX IF NOT EXISTS win_proofs_owner_idx ON win_proofs(account_id, created_at DESC)")
     con.commit()
@@ -130,7 +134,8 @@ def submit(account_id: int, image_base64: str, consent: bool) -> int:
 
 
 
-def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirmed: bool) -> int:
+def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirmed: bool,
+                           attributions: dict | None = None) -> int:
     """Import reviewed owner-submitted screenshots from a small ZIP.
 
     Public captions explicitly attribute curated screenshots to the site owner.
@@ -159,12 +164,24 @@ def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirm
             if any(info.file_size > MAX_UPLOAD_BYTES for info in images):
                 raise ValueError("Every screenshot must be 3 MB or smaller.")
             sanitized = []
+            attributions = attributions or {}
+            if not isinstance(attributions, dict):
+                raise ValueError("Invalid screenshot attributions.")
+            names = {info.filename for info in images}
+            if any(name not in names for name in attributions):
+                raise ValueError("Attributions must refer to images in this ZIP.")
             for info in images:
                 with archive.open(info) as source:
                     data = source.read(MAX_UPLOAD_BYTES + 1)
                 if len(data) > MAX_UPLOAD_BYTES:
                     raise ValueError("Every screenshot must be 3 MB or smaller.")
-                sanitized.append(_decode_image(base64.b64encode(data).decode("ascii")))
+                handle = str(attributions.get(info.filename, "")).strip().lstrip("@").lower()
+                # Only assign real contributor labels when the administrator
+                # explicitly maps the actual screenshot filename to its source.
+                if handle and (len(handle)>32 or not all(c.isalnum() or c=="_" for c in handle)
+                               or handle not in {"king","unknown","notorious"}):
+                    raise ValueError("Use only confirmed contributor handles: king, unknown or notorious.")
+                sanitized.append((_decode_image(base64.b64encode(data).decode("ascii")),handle))
     except (zipfile.BadZipFile, RuntimeError, OSError) as exc:
         raise ValueError("Upload a valid ZIP containing screenshot images.") from exc
     con = connect()
@@ -173,7 +190,7 @@ def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirm
         con.execute("BEGIN IMMEDIATE")
         folder = _folder()
         folder.mkdir(parents=True, exist_ok=True)
-        for image in sanitized:
+        for image, handle in sanitized:
             name = secrets.token_hex(16) + ".webp"
             path = folder / name
             with path.open("xb") as dest:
@@ -181,9 +198,12 @@ def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirm
             created.append(path)
             con.execute(
                 """INSERT INTO win_proofs
-                (account_id, image_name, status, created_at, reviewed_at, reviewed_by, caption_override)
-                VALUES (?, ?, 'approved', ?, ?, ?, ?)""",
-                (admin_id, name, _now(), _now(), admin_id, "Owner-submitted betting result"),
+                (account_id, image_name, status, created_at, reviewed_at, reviewed_by, caption_override,
+                 contributor_handle, source_type)
+                VALUES (?, ?, 'approved', ?, ?, ?, ?, ?, ?)""",
+                (admin_id, name, _now(), _now(), admin_id,
+                 ("Submitted by @"+handle) if handle else "Owner-submitted betting result",
+                 handle or None, "whatsapp" if handle else "owner"),
             )
         con.commit()
         return len(created)
@@ -199,12 +219,30 @@ def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirm
 def _item(row):
     return {
         "id": int(row["id"]),
-        "username": str(row["username"]),
-        "caption": (str(row["caption_override"]).strip() if "caption_override" in row.keys() and row["caption_override"] else "Won by @" + str(row["username"])),
+        "username": (str(row["contributor_handle"]) if row["contributor_handle"]
+                     else str(row["username"])),
+        "source_type": (str(row["source_type"]) if row["source_type"] else
+                        ("owner" if str(row["username"]).lower()=="admin" else "member")),
+        "caption": (str(row["caption_override"]).strip() if row["caption_override"] else
+                    "Owner-submitted betting result" if str(row["username"]).lower()=="admin"
+                    else "Submitted by @" + str(row["username"])),
         "status": str(row["status"]),
         "created_at": str(row["created_at"]),
         "image_url": f"/api/win-proofs/{int(row['id'])}/image",
     }
+
+
+def public_approved_count():
+    """Count all approved public screenshots, not just the paginated gallery."""
+    con=connect()
+    try:
+        return int(con.execute("""
+            SELECT COUNT(*) FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id AND a.status='active'
+            WHERE p.status='approved'
+        """).fetchone()[0])
+    finally:
+        con.close()
 
 
 def public_gallery(limit=25):
