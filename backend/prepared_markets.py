@@ -144,6 +144,10 @@ def _loop(feed):
                 from .adaptive_market_engine import advance
                 predictions,regime_summary=advance(context,predictions)
             except Exception as exc:
+                # A research monitor failure must not re-enable old Pattern 1/2
+                # current-market signals. 1X2/DC are explicitly unaffected.
+                from .adaptive_market_engine import _preserve_nonresearch_markets
+                predictions=_preserve_nonresearch_markets(predictions)
                 regime_summary={"status":"MONITOR_FAILED","error":type(exc).__name__}
                 print("[BPV-ADAPTIVE] monitor error:",type(exc).__name__,flush=True)
             # Preserve E011 in a separate VIP-only field. Never mix into the

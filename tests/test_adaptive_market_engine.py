@@ -45,7 +45,13 @@ class AdaptiveForwardTests(unittest.TestCase):
             p.start()
             self.values.append(p)
         self.legacy=[{"league":"English","expected":"Over 2.5 FT",
-                      "target_home":"C","target_away":"D","strategy_family":"Legacy"}]
+                      "target_home":"C","target_away":"D","strategy_family":"Legacy"},
+                     {"league":"English","expected":"BTTS YES",
+                      "target_home":"C","target_away":"D","strategy_family":"Legacy"},
+                     {"league":"English","expected":"Under 3.5 FT",
+                      "target_home":"C","target_away":"D","strategy_family":"Legacy"},
+                     {"league":"English","expected":"1",
+                      "target_home":"A","target_away":"B","strategy_family":"Legacy 1X2"}]
 
     def tearDown(self):
         for p in reversed(self.values):p.stop()
@@ -54,24 +60,45 @@ class AdaptiveForwardTests(unittest.TestCase):
 
     def test_first_observation_does_not_replace_legacy(self):
         predictions,summary=adaptive.advance(_context(2),self.legacy)
-        self.assertEqual(predictions,self.legacy)
-        self.assertEqual(summary["activated_market_groups"],0)
+        self.assertFalse(any(p.get("strategy_family")=="Legacy" for p in predictions))
+        self.assertTrue(any(p["expected"]=="1" for p in predictions))
+        provisional=[p for p in predictions if p.get("research_status")=="adaptive-forward"]
+        self.assertTrue(provisional)
+        self.assertTrue(all(p["prediction_status"]=="OBSERVATION_ONLY" for p in provisional))
+        self.assertTrue(all(p["top_historical_win_rate"] is None for p in provisional))
+        self.assertEqual(summary["forward_supported_groups"],0)
         self.assertTrue(summary["regimes"])
         self.assertEqual(summary["regimes"][0]["status"],"OBSERVING")
 
     def test_only_later_settled_outcomes_can_promote(self):
         adaptive.advance(_context(2),self.legacy)
         predictions,summary=adaptive.advance(_context(3),self.legacy)
-        self.assertEqual(summary["activated_market_groups"],0)
-        self.assertEqual(predictions,self.legacy)
+        self.assertEqual(summary["forward_supported_groups"],0)
+        self.assertFalse(any(p.get("strategy_family")=="Legacy" for p in predictions))
+        self.assertTrue(any(p["expected"]=="1" for p in predictions))
         predictions,summary=adaptive.advance(_context(4),self.legacy)
-        self.assertGreaterEqual(summary["activated_market_groups"],1)
+        self.assertGreaterEqual(summary["forward_supported_groups"],1)
         replacements=[p for p in predictions if p.get("research_status")=="adaptive-forward"]
         self.assertTrue(replacements)
         self.assertTrue(all(p["adaptive_forward_tests"]>=2 for p in replacements))
         self.assertTrue(all(p["adaptive_status"]=="FORWARD_SUPPORTED" for p in replacements))
         self.assertFalse(any(p.get("strategy_family")=="Legacy" for p in predictions
                              if p.get("expected")=="Over 2.5 FT" and p.get("league")=="English"))
+
+    def test_no_legacy_overs_unders_btts_even_when_target_not_ready(self):
+        bad=_context(2)
+        bad["next_matchday"]=0
+        predictions,summary=adaptive.advance(bad,self.legacy)
+        self.assertEqual([p["expected"] for p in predictions],["1"])
+        self.assertEqual(summary["status"],"INSUFFICIENT_SOURCE")
+
+    def test_malformed_market_categories_do_not_affect_1x2(self):
+        source=[
+            {"expected":"BTTS NO"},{"expected":"Over 3.5 FT"},
+            {"expected":"Under 2.5 FT"},{"expected":"1"},
+            {"expected":"12"},{"expected":"HOME WIN"}]
+        self.assertEqual([p["expected"] for p in adaptive._preserve_nonresearch_markets(source)],
+                         ["1","12","HOME WIN"])
 
     def test_repeat_preparation_does_not_create_fake_extra_wins(self):
         adaptive.advance(_context(2),self.legacy)
@@ -103,7 +130,7 @@ class AdaptiveForwardTests(unittest.TestCase):
         bad=_context(2)
         bad["strategy_rounds"]=[]
         predictions,summary=adaptive.advance(bad,self.legacy)
-        self.assertEqual(predictions,self.legacy)
+        self.assertEqual(predictions,[self.legacy[3]])
         self.assertEqual(summary["status"],"INCOMPLETE_CURRENT_SOURCE")
 
 
