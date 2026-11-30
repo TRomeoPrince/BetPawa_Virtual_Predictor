@@ -114,6 +114,7 @@
 .premiumPastMetric strong{display:block;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.04em;color:var(--text,#174e3b);font-variant-numeric:tabular-nums}
 .premiumPastMetric span{display:block;font-size:12px;font-weight:800;margin-top:8px;color:var(--muted,#607768)}
 .premiumPastMetric.primary{border-color:var(--green,#07845d)}
+.vipEvidence{font-size:11px;display:block;margin:4px 0 0;color:var(--muted,#607768);font-weight:700;white-space:normal}
 .premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
 @media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
@@ -126,14 +127,20 @@
 <div id="preview" class="preview" hidden>Admin preview — you are viewing the same workspace clients use. Your admin account has full access.</div>
 <section class="statusCard membershipCard" aria-label="Subscription status"><div><div class="eyebrow" style="color:#c6eacb">Your access</div><h2 id="planTitle">Checking subscription…</h2><p id="subText" class="muted"></p></div><div class="membershipActions"><span id="subPill" class="pill inactive">CHECKING</span><a class="membershipManage" href="#subscriptionPlans">Manage subscription →</a></div></section>
 
+<section id="currentPatternPerformance" class="premiumSection" aria-label="Current season pattern win rates" hidden>
+ <div class="premiumHeader"><div><div class="premiumEyebrow">Current season · observed outcomes</div><h2>Current Pattern Win Rates</h2>
+ <p class="premiumInfo" id="currentPatternMeta">Loading current season evidence…</p></div></div>
+ <div class="premiumPastGrid" id="currentPatternStats"></div>
+ <p class="premiumPastNote">These are current-season observations from Pattern Test, not guaranteed probabilities or evidence of betting profit. Records without source observations show no rate.</p>
+</section>
 <section id="modelRecommendationsSection" class="premiumSection" aria-label="Current VIP market selections" hidden>
  <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">Live market overview · automatically refreshed</div>
-  <h2>Current Matchday · VIP Market Watch</h2>
+  <div class="premiumEyebrow">VIP picks · new Pattern Test engine</div>
+  <h2>VIP · Current Matchday Pattern Picks</h2>
   <p id="modelRecommendationsMeta" class="premiumInfo">Loading the next verified matchday…</p>
  </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
-  <thead><tr><th>League</th><th>Fixture</th><th>Available markets</th></tr></thead>
+  <thead><tr><th>League</th><th>Fixture</th><th>Current market / validation</th></tr></thead>
   <tbody id="modelRecommendationsRows"></tbody>
  </table></div>
  <p class="premiumFoot">Selections refresh from the verified next matchday. Percentage figures use completed matches in the current season, not past seasons. Bookmaker odds are shown only when a genuine quote was recorded for this round; prices may change. Unusual market activity is flagged without hiding selections.</p>
@@ -368,7 +375,9 @@ function displayModelRecommendations(data){
  const section=$('modelRecommendationsSection');
  const body=$('modelRecommendationsRows');
  body.replaceChildren();
- const picks=Array.isArray(data.predictions)?data.predictions:[];
+ const picks=(Array.isArray(data.predictions)?data.predictions:[])
+  .filter(p=>p.research_status==='adaptive-forward'&&
+    ['overs','unders','btts'].includes(marketCategory(p.expected)));
  const featured=new Set((data.featured_predictions||[]).map(p=>vipPickKey(p)));
  const saved=new Set((data.saved_selection_keys||[]).map(x=>x.join('|')));
  const grouped=new Map();
@@ -381,7 +390,7 @@ function displayModelRecommendations(data){
    markets:[],featured:0
   });
   const item=grouped.get(key);
-  const supported=featured.has(vipPickKey(pick));
+  const supported=['FORWARD_SUPPORTED','NEW_VALIDATED_SHIFT'].includes(pick.adaptive_status);
   item.featured+=Number(supported);
   const warning=(Array.isArray(pick.adaptive_warning)?pick.adaptive_warning:[])
    .filter(w=>w&&['RED_FOLDER','MODERATE_RISK','POSSIBLE_SHIFT','NEW_PATTERN_VERIFIED'].includes(w.status));
@@ -396,7 +405,7 @@ function displayModelRecommendations(data){
  };
  for(const item of choices){
   const tr=document.createElement('tr'),markets=td('');
-  for(const {pick,category,warning} of item.markets){
+  for(const {pick,category,warning,supported} of item.markets){
    // Group warnings inside the exact affected market, never after a row
    // where a user cannot tell whether BTTS, Overs or Unders is flagged.
    const block=document.createElement('span');block.className='vipMarketChoice';
@@ -413,12 +422,19 @@ function displayModelRecommendations(data){
    const hasOdds=pick.quote_status==='recorded_current_round'&&
     Number.isFinite(odds)&&odds>1;
    link.textContent=label+
-    (hasRate?' · '+rate.toFixed(1)+'% current':'')+
+    (hasRate?' · '+rate.toFixed(1)+'% current season':'')+
     (hasOdds?' · @ '+odds.toFixed(2):'');
+   const validation=document.createElement('small');
+   validation.className='vipEvidence';
+   const forwardWins=Number(pick.adaptive_forward_wins||0),forwardTests=Number(pick.adaptive_forward_tests||0);
+   validation.textContent=supported
+     ?'Forward validated · '+forwardWins+'/'+forwardTests+' observed'
+     :'Monitoring only · Not forward validated';
+   validation.title='Current-season training performance is not independently forward-validated performance.';
    link.title='View '+category+' market'+
     (hasOdds?' · bookmaker odds recorded at preparation':'');
-   actions.append(link);
-   if(data.combo_editable){
+   actions.append(link,validation);
+   if(data.combo_editable&&supported){
     const toggle=document.createElement('button');
     toggle.type='button';toggle.className='vipComboBtn';
     const isSaved=saved.has(vipPickKey(pick));
@@ -462,7 +478,7 @@ function displayModelRecommendations(data){
  }
  if(!choices.length){
   const tr=document.createElement('tr');
-  const cell=td('No current qualifying selections. New results will appear when the next verified matchday is prepared.');
+  const cell=td('No current Pattern Test signals for this verified matchday. No older manual predictions are substituted.');
   cell.colSpan=3;tr.append(cell);body.append(tr);
  }
  const roundWindow=window.BPVRoundTime?.roundWindow(
@@ -470,18 +486,48 @@ function displayModelRecommendations(data){
  $('modelRecommendationsMeta').textContent=
   'Season '+data.season+' · Matchday '+data.next_matchday+
   (roundWindow?' · '+roundWindow.text:'')+
-  ' · '+choices.length+' fixtures available'+
+  ' · '+choices.length+' Pattern Test fixtures ('+
+  choices.filter(x=>x.featured>0).length+' forward-supported)'+
   (data.prepared_at_utc?' · Updated '+new Date(data.prepared_at_utc).toLocaleTimeString():'')+
   ' · Current-season percentages are observed results, not predicted probabilities.';
  section.hidden=false;
+}
+function displayCurrentPatternStats(data){
+ const section=$('currentPatternPerformance'),grid=$('currentPatternStats');
+ const picks=(Array.isArray(data.predictions)?data.predictions:[])
+  .filter(p=>p.research_status==='adaptive-forward'&&p.current_season_win_rate_pct!=null);
+ const unique=new Map();
+ for(const pick of picks){
+  const trained=pick.adaptive_season_training||{};
+  const n=Number(trained.n),wins=Number(trained.wins),rate=Number(pick.current_season_win_rate_pct);
+  if(!Number.isInteger(n)||n<1||!Number.isInteger(wins)||wins<0||wins>n||
+     !Number.isFinite(rate)||rate<0||rate>100)continue;
+  const market=String(pick.expected||'');
+  const key=[pick.league,market,JSON.stringify(trained)].join('|');
+  if(!unique.has(key))unique.set(key,{league:pick.league,market,n,wins,rate});
+ }
+ const sorted=[...unique.values()].sort((a,b)=>b.n-a.n||b.rate-a.rate).slice(0,6);
+ grid.replaceChildren();
+ for(const item of sorted){
+  const metric=document.createElement('div');metric.className='premiumPastMetric';
+  const value=document.createElement('strong');value.textContent=item.rate.toFixed(1)+'%';
+  const label=document.createElement('span');label.textContent=item.league+' · '+item.market;
+  const detail=document.createElement('span');detail.textContent=item.wins+'/'+item.n+' current-season observations';
+  metric.append(value,label,detail);grid.append(metric);
+ }
+ $('currentPatternMeta').textContent='Season '+data.season+' · Matchday '+data.next_matchday+
+  ' · '+sorted.length+' observed market groups · Updates with verified prepared rounds';
+ section.hidden=!sorted.length;
 }
 async function loadModelRecommendations(){
  try{
   const data=await api('/api/recommended-picks',{cache:'no-store'});
   displayModelRecommendations(data);
-  displayDCResearch(data);
+  displayCurrentPatternStats(data);
+  $('dcResearchSection').hidden=true;
  }catch(e){
   $('modelRecommendationsSection').hidden=true;
+  $('currentPatternPerformance').hidden=true;
   $('dcResearchSection').hidden=true;
  }
 }
@@ -749,7 +795,6 @@ async function load(){
     if(account.must_change_password){location.assign('/password-setup');return}
     showAccount();
     refreshMyWinProofs();
-    loadPremiumPicks();
     loadModelRecommendations();
     loadPicksPreview();
     const [plans]=await Promise.all([api('/api/plans'),refreshRequests()]);
@@ -894,7 +939,7 @@ $('refreshPremiumPicks').addEventListener('click',()=>BPVFeedback.run($('refresh
 $('refreshModelRecommendations').addEventListener('click',()=>BPVFeedback.run($('refreshModelRecommendations'),loadModelRecommendations));
 $('refreshDcResearch').addEventListener('click',()=>BPVFeedback.run($('refreshDcResearch'),loadModelRecommendations));
 load();
-setInterval(()=>{if(account&&document.visibilityState==='visible'){loadPremiumPicks();loadModelRecommendations()}},60000);
+setInterval(()=>{if(account&&document.visibilityState==='visible')loadModelRecommendations()},60000);
 
 /* Presence counts only active, visible, signed-in browser tabs. */
 (()=>{
