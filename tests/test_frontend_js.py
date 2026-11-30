@@ -252,7 +252,7 @@ class FrontendSyntaxTests(unittest.TestCase):
     def test_adaptive_forward_labels_do_not_claim_guaranteed_wins(self):
         market=(FRONTEND / "market.html").read_text(encoding="utf-8")
         self.assertIn("function adaptiveInfo(p)",market)
-        self.assertIn("Not a guarantee",market)
+        self.assertIn("No guaranteed outcome",market)
         self.assertIn("Red Folder",market)
         self.assertIn("legacy",market.lower())
         self.assertIn("adaptive_monitor",market)
