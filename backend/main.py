@@ -621,6 +621,17 @@ def bpv_round_times_script():
     )
 
 
+@app.get("/.well-known/bpv-ownership.txt")
+def bpv_ownership_verification():
+    """Public, non-secret ownership challenge for an independent security reviewer."""
+    return FileResponse(
+        ROOT / "frontend" / ".well-known" / "bpv-ownership.txt",
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "no-cache, max-age=0, must-revalidate",
+                 "X-Content-Type-Options": "nosniff"},
+    )
+
+
 @app.get("/bpv-live-status.js")
 def bpv_live_status_script():
     """Shared read-only matchday status UI; all member routes use one module."""

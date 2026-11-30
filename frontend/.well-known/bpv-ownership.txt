@@ -1,0 +1,8 @@
+BPV ownership verification
+Domain: bpvirtual.cc.cd
+Repository: https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor
+Challenge: pIv_ylNqYn0MaTjRkv1wwdQCodtjeCTB
+Published: 2026-11-30
+Purpose: Demonstrate control of the BPV web application for an independent security review.
+Scope note: This file is proof of site control, NOT authorization for destructive testing, denial-of-service, password attacks, accessing other users' accounts, or scanning third-party infrastructure.
+For any active assessment, agree on the testing scope, rate limits, and dates with the owner separately.
