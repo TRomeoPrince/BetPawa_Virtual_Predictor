@@ -4,6 +4,29 @@ This is a **locally hosted copy of BP Virtual**, based on the same application c
 
 > This is a contingency instance, NOT a synced replica of the live Railway website. Local users, subscriptions, balances, receipts, and selected picks begin in a **separate local SQLite database**. Running this program does not automatically make `bpvirtual.cc.cd` available to other people. Do not copy production account information to GitHub or publish the localhost server directly to the internet.
 
+## Install without Git (recommended for first-time Windows setup)
+
+Your PowerShell message `git : The term 'git' is not recognized` means the download never happened; the later folder and launcher errors follow from that. You do **not** need Git to install the fallback.
+
+Open Windows PowerShell 5.1 and paste this entire block:
+
+```powershell
+$folder = Join-Path $env:USERPROFILE 'Desktop\Bots'
+New-Item -ItemType Directory -Force $folder | Out-Null
+$zip = Join-Path $env:TEMP 'BPV-Local.zip'
+Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/archive/refs/heads/local-fallback-windows.zip' -OutFile $zip
+Expand-Archive -LiteralPath $zip -DestinationPath $folder -Force
+$source = Join-Path $folder 'BetPawa_Virtual_Predictor-local-fallback-windows'
+$target = Join-Path $folder 'BPV Local'
+if (!(Test-Path $source)) { throw 'The BPV ZIP did not extract correctly.' }
+if (Test-Path $target) { throw 'BPV Local already exists. Do not overwrite an installation containing your database.' }
+Move-Item -LiteralPath $source -Destination $target
+Set-Location $target
+.\START_BPV_LOCAL.bat
+```
+
+Check that `py -V` or `python --version` works and Chrome is installed. This download is a snapshot of the branch, not a Git checkout; to update it later, make a private copy of `.local-bpv` and install newer source carefully. Never share the local database, log files or bootstrap password.
+
 ## One-time setup
 
 1. On Windows install **Python 3.11 or newer**, **Git**, and **Google Chrome** (Chrome supplies Selenium's browser engine; no betPawa login credentials or browser API key are required for public fixtures).
