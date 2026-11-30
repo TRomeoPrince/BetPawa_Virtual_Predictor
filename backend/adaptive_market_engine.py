@@ -319,15 +319,35 @@ def _admin_market_candidates(report):
 def _price_quotes(context):
     try:
         from .pattern_live_quotes import quotes_for_round
-        raw=get_cached_round(str(context["next_round_id"]),max_age_seconds=30)
+        # A verified virtual round runs about five minutes. The collector's
+        # admin-equivalent history analysis can take >30s, so a 30s cache
+        # cutoff discarded genuine same-round quotes before they reached UI.
+        # Never reuse another round, an expired source, or infer a market price.
+        raw=get_cached_round(str(context["next_round_id"]),max_age_seconds=240)
         if raw is None:return {}
         return quotes_for_round(raw)
     except Exception:
         return {}
 
 
-def _make_public_candidate(item,league,role,market,history,forward,status,warning):
+def _make_public_candidate(item,league,role,market,history,forward,status,warning,quote=None):
     rate=forward.get("rate") if status in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT") else None
+    recorded_wins=history.get("wins")
+    recorded_tests=history.get("n")
+    season_rate=None
+    if (isinstance(recorded_wins,int) and isinstance(recorded_tests,int)
+            and recorded_tests>0 and 0<=recorded_wins<=recorded_tests):
+        season_rate=round(100.0*recorded_wins/recorded_tests,1)
+    # Only carry a genuine, non-suspended quote from the source round.
+    # No previous matchday prices or inferred odds.
+    recorded_price=None
+    try:
+        from math import isfinite
+        observed=float(quote) if quote is not None else None
+        if observed is not None and isfinite(observed) and observed>1:
+            recorded_price=round(observed,2)
+    except (TypeError,ValueError,OverflowError):
+        pass
     return {
       "league":league,"target_position":item["position"],
       "target_home":item["home"],"target_away":item["away"],
@@ -348,6 +368,9 @@ def _make_public_candidate(item,league,role,market,history,forward,status,warnin
       "adaptive_forward_tests":forward["n"],
       "adaptive_forward_matchdays":forward["matchdays"],
       "adaptive_season_training":{"wins":history.get("wins",0),"n":history.get("n",0)},
+      "current_season_win_rate_pct":season_rate,
+      "decimal_odds":recorded_price,
+      "quote_status":"recorded_current_round" if recorded_price is not None else "unavailable",
       "adaptive_warning":warning,
       "research_status":"adaptive-forward",
       "prediction_status":"FORWARD_OBSERVED" if rate is not None else "OBSERVATION_ONLY",
@@ -559,7 +582,9 @@ def advance(context, original):
               "observed_matchdays":odd_notice.get("matchdays")})
         # Warn clearly; no selection is hidden or turned into a certain loss.
         retained.append(_make_public_candidate(item,league,role,market,
-                                                training,forward,status,warnings))
+                                                training,forward,status,warnings,
+                                                quote=quote.get("decimal_odds") if
+                                                quote.get("quote_status")=="live" else None))
     # Cross-category shifts (e.g. Under 3.5 -> Over 3.5 or BTTS YES)
     # can overlap an independently validated Over/BTTS strategy. Never show
     # duplicate fixture/market cards or count the same selection twice.

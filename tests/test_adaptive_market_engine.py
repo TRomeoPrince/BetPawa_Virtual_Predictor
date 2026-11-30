@@ -129,6 +129,53 @@ class AdaptiveForwardTests(unittest.TestCase):
         self.assertEqual(summary["admin_candidate_count"],2)
         self.assertFalse(any(p.get("strategy_family")=="Legacy" for p in predictions))
 
+    def test_current_season_rate_and_actual_quote_are_descriptive(self):
+        item={"position":1,"home":"A","away":"B"}
+        prospect={"wins":2,"n":4,"rate":.5,"matchdays":2}
+        training={"wins":9,"n":12,"past_wins":38,"past_n":50}
+        candidate=adaptive._make_public_candidate(
+            item,"English","winner","over25",training,prospect,"OBSERVING",[],
+            quote=1.67)
+        self.assertEqual(candidate["current_season_win_rate_pct"],75.0)
+        self.assertEqual(candidate["decimal_odds"],1.67)
+        self.assertEqual(candidate["quote_status"],"recorded_current_round")
+        # Current-season rate is separate from prospectively observed
+        # evidence and the historical record; never imply a 75% probability.
+        self.assertIsNone(candidate["top_historical_win_rate"])
+        self.assertEqual(candidate["adaptive_forward_tests"],4)
+
+    def test_missing_or_invalid_bookmaker_odds_never_become_zero_or_fake(self):
+        item={"position":1,"home":"A","away":"B"}
+        forward={"wins":0,"n":0,"rate":None,"matchdays":0}
+        for quote in (None,"not a number",0,1,float("inf"),float("nan")):
+            with self.subTest(quote=quote):
+                item_out=adaptive._make_public_candidate(
+                    item,"English","winner","btts_yes",
+                    {"wins":0,"n":0},forward,"OBSERVING",[],quote=quote)
+                self.assertIsNone(item_out["decimal_odds"])
+                self.assertIsNone(item_out["current_season_win_rate_pct"])
+                self.assertEqual(item_out["quote_status"],"unavailable")
+
+    def test_admin_selected_fixture_carries_only_matching_source_quote(self):
+        admin_report={
+          "leagues":[{"league":"English","prediction":[{
+            "role":"winner","home":"A","away":"B","position":1,
+            "markets":[{"market":"over25","current_wins":3,
+                        "current_n":4,"past_wins":40,"past_n":55}]}]}],
+        }
+        market_quotes={
+          ("English","a","b"):{"over25":1.42},
+          ("English","c","d"):{"over25":4.91},
+        }
+        with patch.object(adaptive,"_admin_equivalent_report",
+                          return_value=(admin_report,"ADMIN_CURRENT_ROUND")):
+            with patch.object(adaptive,"_price_quotes",return_value=market_quotes):
+                picks,_=adaptive.advance(_context(2),self.legacy)
+        selected=[p for p in picks if p.get("research_status")=="adaptive-forward"]
+        self.assertEqual(len(selected),1)
+        self.assertEqual(selected[0]["decimal_odds"],1.42)
+        self.assertEqual(selected[0]["current_season_win_rate_pct"],75.0)
+
     def test_admin_report_cannot_publish_fixtures_outside_verified_round(self):
         forged={"leagues":[{"league":"English","prediction":[{
             "role":"winner","home":"NOT","away":"LISTED","position":1,

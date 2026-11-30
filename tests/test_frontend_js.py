@@ -264,6 +264,25 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertNotIn("Pattern Test forward '+Number",market)
         self.assertNotIn("Pattern Test · Under observation (not validated)",market)
 
+    def test_current_season_rate_and_recorded_odds_in_market_and_vip(self):
+        market=(FRONTEND / "market.html").read_text(encoding="utf-8")
+        vip=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        self.assertIn("function seasonAndOdds(p)",market)
+        self.assertIn("current_season_win_rate_pct",market)
+        self.assertIn("Recorded odds ",market)
+        self.assertIn("quote_status==='recorded_current_round'",market)
+        self.assertIn("Odds unavailable",market)
+        self.assertIn("seasonAndOdds(p)+",market)
+        self.assertIn("adaptiveInfo(p)+",market)
+        self.assertIn(".stadium-market-shell :is(.fixtureList,.grid) .signal",market)
+        self.assertIn("color:var(--bpv-link)!important",market)
+        self.assertIn("current_season_win_rate_pct",vip)
+        self.assertIn("quote_status==='recorded_current_round'",vip)
+        self.assertIn("odds.toFixed(2)",vip)
+        self.assertIn("Percentage figures use completed matches in the current season",vip)
+        # User-facing markets must not expose internal forward-validation ratios.
+        self.assertNotIn("Pattern Test forward '+Number",market)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],

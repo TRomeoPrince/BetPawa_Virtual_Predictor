@@ -43,7 +43,33 @@ body{background:var(--bg);color:var(--txt)}
 .adaptiveTag.valid{color:var(--green)}
 .adaptiveRed{display:block;margin-top:8px;padding:8px 10px;border-left:3px solid var(--red);border-radius:7px;background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);font-size:12px;font-weight:850;line-height:1.5}
 </style>
+<style>
+/* Override shared form/signal rules, retaining the active theme's palette. */
+:root[data-bpv-theme] .stadium-market-shell :is(.fixtureList,.grid) .signal{
+ color:var(--bpv-link)!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ display:block;
+ padding:0!important;
+ font-weight:850;
+ letter-spacing:-.005em;
+}
+:root[data-bpv-theme] .stadium-market-shell .marketFacts{
+ display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+ margin:7px 0 0;font-size:12px;font-weight:650;line-height:1.45;
+}
+:root[data-bpv-theme] .stadium-market-shell .seasonWinRate{
+ color:var(--bpv-link);font-variant-numeric:tabular-nums;
+}
+:root[data-bpv-theme] .stadium-market-shell .marketOdds{
+ color:var(--bpv-muted);font-variant-numeric:tabular-nums;
+}
+:root[data-bpv-theme] .stadium-market-shell .marketOdds.unavailable{opacity:.78}
+</style>
 <link rel="stylesheet" href="/bpv-themes.css?v=floating-account-20261130">
+
+
 
 </head>
 <body>
@@ -106,6 +132,22 @@ function adaptiveInfo(p){
   ' Treat this selection with extra caution.</span>'
  ).join('');
 }
+function seasonAndOdds(p){
+ if(p.research_status!=='adaptive-forward')return '';
+ const rate=Number(p.current_season_win_rate_pct);
+ const trials=Number(p.adaptive_season_training?.n||0);
+ const validRate=p.current_season_win_rate_pct!==null&&
+  p.current_season_win_rate_pct!==undefined&&
+  Number.isFinite(rate)&&rate>=0&&rate<=100&&trials>0;
+ const price=Number(p.decimal_odds);
+ const hasQuote=p.quote_status==='recorded_current_round'&&
+  Number.isFinite(price)&&price>1;
+ return '<div class="marketFacts">'+
+  (validRate?'<span class="seasonWinRate">Current season '+rate.toFixed(1)+'%</span>':'')+
+  '<span class="marketOdds '+(hasQuote?'':'unavailable')+'">'+
+  (hasQuote?'Recorded odds '+price.toFixed(2):'Odds unavailable')+
+  '</span></div>';
+}
 function predictionCard(p,compact=false){
  const selected=selectedKeys.has(keyOf(p));
  const rank=p.research_status!=='adaptive-forward'&&p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
@@ -134,8 +176,9 @@ function predictionCard(p,compact=false){
     (p.research_status==='adaptive-forward'?'':pct(p.top_historical_win_rate))+
   '</div></div><div class="fixture">'+esc(p.target_home)+' - '+esc(p.target_away)+
   '</div><div class="market">'+esc(label)+(experimental?' · Experimental':'')+
-  '</div><div class="meta" style="margin-top:7px">'+esc(detail)+esc(support)+
-  '</div>'+adaptiveInfo(p)+price+time+button+'</div>';
+  '</div>'+seasonAndOdds(p)+
+  (detail?'<div class="meta" style="margin-top:7px">'+esc(detail)+esc(support)+'</div>':'')+
+  adaptiveInfo(p)+price+time+button+'</div>';
 }
 function renderFixtures(target){
  const groups=target||{};let html='';let total=0;
@@ -153,7 +196,7 @@ function renderFixtures(target){
     return '<div class="signal">'+esc(marketLabel(p))+
       (p.research_status==='adaptive-forward'?'':' · '+pct(p.top_historical_win_rate))+
       (p.research_status==='experimental'?' · Experimental':'')+
-      '</div>'+
+      '</div>'+seasonAndOdds(p)+
       adaptiveInfo(p)+
       '<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
       (selected?'✓ Selected for My Combo':'+ Select this prediction')+'</button>';
