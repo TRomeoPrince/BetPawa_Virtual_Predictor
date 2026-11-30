@@ -100,6 +100,46 @@ class AdaptiveForwardTests(unittest.TestCase):
         self.assertEqual([p["expected"] for p in adaptive._preserve_nonresearch_markets(source)],
                          ["1","12","HOME WIN"])
 
+    def test_admin_report_selections_are_visible_while_under_observation(self):
+        # The admin can select a past-season winner rule at MD3 even though
+        # current-season training alone has too few event groups. Both clients
+        # and admins must see the same provider-verified fixture/market.
+        admin_report={
+            "current_season":"139900","next_matchday":3,
+            "leagues":[{"league":"English","prediction":[{
+                "role":"winner","home":"A","away":"B","position":1,
+                "markets":[
+                    {"market":"over25","current_wins":2,"current_n":2,
+                     "past_wins":40,"past_n":55},
+                    {"market":"btts_yes","current_wins":2,"current_n":2,
+                     "past_wins":44,"past_n":55},
+                ]}]}],
+        }
+        with patch.object(adaptive,"_admin_equivalent_report",
+                          return_value=(admin_report,"ADMIN_CURRENT_ROUND")):
+            predictions,summary=adaptive.advance(_context(2),self.legacy)
+        selected=[p for p in predictions if p.get("research_status")=="adaptive-forward"]
+        self.assertEqual({p["expected"] for p in selected},
+                         {"Over 2.5 FT","BTTS YES"})
+        self.assertTrue(all(p["target_home"]=="A" and p["target_away"]=="B"
+                            for p in selected))
+        self.assertTrue(all(p["prediction_status"]=="OBSERVATION_ONLY" for p in selected))
+        self.assertTrue(all(p["top_historical_win_rate"] is None for p in selected))
+        self.assertEqual(summary["pattern_test_selection_source"],"ADMIN_CURRENT_ROUND")
+        self.assertEqual(summary["admin_candidate_count"],2)
+        self.assertFalse(any(p.get("strategy_family")=="Legacy" for p in predictions))
+
+    def test_admin_report_cannot_publish_fixtures_outside_verified_round(self):
+        forged={"leagues":[{"league":"English","prediction":[{
+            "role":"winner","home":"NOT","away":"LISTED","position":1,
+            "markets":[{"market":"over25","current_wins":1,"current_n":1,
+                        "past_wins":100,"past_n":100}]}]}]}
+        with patch.object(adaptive,"_admin_equivalent_report",
+                          return_value=(forged,"ADMIN_CURRENT_ROUND")):
+            predictions,summary=adaptive.advance(_context(2),self.legacy)
+        self.assertEqual(summary["admin_candidate_count"],0)
+        self.assertEqual([p["expected"] for p in predictions],["1"])
+
     def test_repeat_preparation_does_not_create_fake_extra_wins(self):
         adaptive.advance(_context(2),self.legacy)
         adaptive.advance(_context(2),self.legacy)
@@ -121,7 +161,7 @@ class AdaptiveForwardTests(unittest.TestCase):
         adaptive.advance(_context(2,season="139901"),self.legacy)
         con=db.connect()
         try:
-            for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts"):
+            for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts","adaptive_admin_candidates"):
                 found={r[0] for r in con.execute("SELECT DISTINCT season FROM "+table)}
                 self.assertEqual(found,{"139901"})
         finally:con.close()
