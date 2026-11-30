@@ -3059,3 +3059,144 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
   :root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc{grid-template-columns:1fr}
   :root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc-result{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* BPV unified dashboards. All colors are inherited from the CURRENT theme.
+   This stylesheet deliberately defines no new hex/rgb color values. */
+:root[data-bpv-theme] body.bpv-dashboard-home-mode .stadium-content > :not(#bpv-home-dashboard),
+:root[data-bpv-theme] body.bpv-dashboard-detail-mode .stadium-content > :not(.bpv-active-detail){
+  display:none!important;
+}
+:root[data-bpv-theme] .bpv-home{display:block;width:100%;min-width:0;color:var(--bpv-text);padding-bottom:24px}
+:root[data-bpv-theme] .bpv-home *, :root[data-bpv-theme] .bpv-admin-home *{box-sizing:border-box}
+:root[data-bpv-theme] .bpv-home-hero{
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);
+  gap:22px;align-items:center;padding:30px;
+  border:1px solid var(--bpv-border);border-radius:20px;
+  background:linear-gradient(120deg,var(--bpv-hero),var(--bpv-hero-end));
+  color:var(--bpv-on-primary);margin-bottom:18px;
+}
+:root[data-bpv-theme] .bpv-home-hero-copy{min-width:0}
+:root[data-bpv-theme] .bpv-home-kicker,
+:root[data-bpv-theme] .bpv-home-eyebrow{
+  text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:800;opacity:.85;margin:0 0 10px;
+}
+:root[data-bpv-theme] .bpv-home-hero h1{font-size:clamp(25px,3vw,39px);line-height:1.15;letter-spacing:-.04em;margin:0 0 10px;color:inherit}
+:root[data-bpv-theme] .bpv-home-subtitle{font-size:14px;line-height:1.6;opacity:.9;margin:0 0 20px;color:inherit}
+:root[data-bpv-theme] .bpv-home-actions{display:flex;flex-wrap:wrap;gap:10px}
+:root[data-bpv-theme] .bpv-home-primary,
+:root[data-bpv-theme] .bpv-home-secondary{
+  display:inline-flex;justify-content:center;align-items:center;
+  padding:10px 17px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:850;min-height:42px;
+}
+:root[data-bpv-theme] .bpv-home-primary{color:var(--bpv-on-primary);background:var(--bpv-primary);border:1px solid var(--bpv-highlight)}
+:root[data-bpv-theme] .bpv-home-secondary{color:inherit;border:1px solid currentColor;background:transparent}
+:root[data-bpv-theme] .bpv-home-subscription{
+  display:flex;flex-direction:column;gap:9px;border:1px solid currentColor;
+  border-radius:16px;padding:20px;background:var(--bpv-surface);color:var(--bpv-text)
+}
+:root[data-bpv-theme] .bpv-home-plan{font-size:clamp(20px,2vw,27px)}
+:root[data-bpv-theme] .bpv-home-muted{color:var(--bpv-muted);font-size:12px;line-height:1.5}
+:root[data-bpv-theme] .bpv-home-textlink{color:var(--bpv-link);font-weight:850;text-decoration:none;font-size:12px}
+:root[data-bpv-theme] .bpv-home-textlink:hover{text-decoration:underline}
+:root[data-bpv-theme] .bpv-home-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px
+}
+:root[data-bpv-theme] .bpv-home-stat,
+:root[data-bpv-theme] .bpv-home-panel,
+:root[data-bpv-theme] .bpv-home-shortcut{
+  min-width:0;background:var(--bpv-surface);border:1px solid var(--bpv-border);
+  border-radius:15px;box-shadow:var(--bpv-shadow);color:var(--bpv-text)
+}
+:root[data-bpv-theme] .bpv-home-stat{padding:17px;display:flex;flex-direction:column;gap:7px}
+:root[data-bpv-theme] .bpv-home-stat-label{font-size:12px;font-weight:750;color:var(--bpv-muted)}
+:root[data-bpv-theme] .bpv-home-stat-value{
+  font-size:clamp(20px,2.4vw,30px);font-weight:850;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+:root[data-bpv-theme] .bpv-home-section{margin:0 0 24px}
+:root[data-bpv-theme] .bpv-home-section h2,
+:root[data-bpv-theme] .bpv-home-panel h2{font-size:17px;line-height:1.3;letter-spacing:-.02em;margin:0}
+:root[data-bpv-theme] .bpv-home-section h2{margin-bottom:13px}
+:root[data-bpv-theme] .bpv-home-shortcuts{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;
+}
+:root[data-bpv-theme] .bpv-home-shortcut{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:14px 7px;min-height:96px;text-decoration:none;font-size:12px;font-weight:800;text-align:center;
+  box-shadow:none;
+}
+:root[data-bpv-theme] .bpv-home-shortcut:hover,
+:root[data-bpv-theme] .bpv-home-shortcut:focus-visible{
+  border-color:var(--bpv-primary);background:var(--bpv-raised);
+}
+:root[data-bpv-theme] .bpv-home-shortcut-icon{
+  display:grid;place-items:center;border-radius:10px;
+  background:var(--bpv-raised);color:var(--bpv-link);
+  min-width:34px;height:34px;padding:3px;font-size:19px;font-weight:850
+}
+:root[data-bpv-theme] .bpv-home-columns{
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;
+}
+:root[data-bpv-theme] .bpv-home-column{display:flex;flex-direction:column;gap:16px;min-width:0}
+:root[data-bpv-theme] .bpv-home-panel{padding:17px;box-shadow:none}
+:root[data-bpv-theme] .bpv-home-panel-head{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-bottom:14px
+}
+:root[data-bpv-theme] .bpv-home-filters{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+:root[data-bpv-theme] .bpv-home-filter{
+  font-size:12px;cursor:pointer;border-radius:9px;min-height:35px;padding:7px 11px;
+  color:var(--bpv-text);border:1px solid var(--bpv-border);background:var(--bpv-raised)
+}
+:root[data-bpv-theme] .bpv-home-filter.active{
+  color:var(--bpv-on-primary);background:var(--bpv-primary);border-color:var(--bpv-primary)
+}
+:root[data-bpv-theme] .bpv-home-pick{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--bpv-border)
+}
+:root[data-bpv-theme] .bpv-home-pick:last-child{border-bottom:0}
+:root[data-bpv-theme] .bpv-home-pick strong{display:block;font-size:13px;line-height:1.5}
+:root[data-bpv-theme] .bpv-home-pick small{display:block}
+:root[data-bpv-theme] .bpv-home-outcome{
+  font-size:11px;font-weight:750;padding:5px 8px;border-radius:9px;
+  background:var(--bpv-raised);color:var(--bpv-text)
+}
+:root[data-bpv-theme] .bpv-home-empty{color:var(--bpv-muted);font-size:13px;line-height:1.6;margin:12px 0}
+:root[data-bpv-theme] .bpv-home-account-row{
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  font-size:12px;padding:12px 0;border-bottom:1px solid var(--bpv-border)
+}
+:root[data-bpv-theme] .bpv-home-account-row span{color:var(--bpv-muted)}
+:root[data-bpv-theme] .bpv-home-account-row strong{text-align:right;overflow-wrap:anywhere}
+:root[data-bpv-theme] .bpv-home-wallet{display:block;font-size:27px;margin:4px 0 6px}
+:root[data-bpv-theme] .bpv-home-proof-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root[data-bpv-theme] .bpv-home-proof-count{
+  display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+  padding:12px 6px;background:var(--bpv-raised);border-radius:10px
+}
+:root[data-bpv-theme] .bpv-home-proof-count strong{font-size:22px;font-variant-numeric:tabular-nums}
+:root[data-bpv-theme] .bpv-home-proof-count span{font-size:11px;color:var(--bpv-muted)}
+:root[data-bpv-theme] .bpv-home-calculator{width:100%!important;margin:0!important;display:block!important}
+:root[data-bpv-theme] .bpv-home-calculator .stadium-calc{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-bpv-theme] .bpv-home-detail-header{padding:16px 0 8px;display:none}
+:root[data-bpv-theme] .bpv-dashboard-detail-mode .bpv-home-detail-header.bpv-active-detail{display:block}
+:root[data-bpv-theme] .bpv-home-detail-header h1{font-size:24px;margin:10px 0}
+:root[data-bpv-theme] .bpv-dashboard-detail-mode #accountSecurity{max-width:100%}
+@media(max-width:1180px){
+  :root[data-bpv-theme] .bpv-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root[data-bpv-theme] .bpv-home-columns{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  :root[data-bpv-theme] .bpv-home-hero{grid-template-columns:minmax(0,1fr);padding:19px}
+  :root[data-bpv-theme] .bpv-home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root[data-bpv-theme] .bpv-home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:410px){
+  :root[data-bpv-theme] .bpv-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root[data-bpv-theme] .bpv-home-hero{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-bpv-theme] .bpv-home *{scroll-behavior:auto!important;transition:none!important}
+}
