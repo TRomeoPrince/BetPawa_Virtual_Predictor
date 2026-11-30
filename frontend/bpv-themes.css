@@ -3629,3 +3629,39 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  }
 }
 /* A truly small bar stays reachable; menus only show while explicitly opened. */
+
+
+/* Admin account actions: navigation remains compact, logout stays in the footer. */
+:root[data-bpv-theme] .bpv-admin-client-view{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:43px;text-decoration:none;white-space:nowrap;
+ background:var(--bpv-surface);color:var(--bpv-text);
+ border:1px solid var(--bpv-border);border-radius:10px;
+ font-weight:800;padding:9px 14px;
+}
+:root[data-bpv-theme] .bpv-admin-client-view:hover,
+:root[data-bpv-theme] .bpv-admin-client-view:focus-visible{
+ border-color:var(--bpv-link);color:var(--bpv-link);
+}
+:root[data-bpv-theme] .bpv-admin-footer{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:24px 0 16px;padding:16px 18px;
+ border-top:1px solid var(--bpv-border);
+ background:var(--bpv-surface);border-radius:11px;
+ color:var(--bpv-muted);font-size:13px;
+}
+:root[data-bpv-theme] .bpv-admin-signout{
+ min-height:44px;padding:10px 18px;
+ color:var(--bpv-text);background:var(--bpv-raised);
+ border:1px solid var(--bpv-border);border-radius:10px;
+ font-weight:800;cursor:pointer;
+}
+:root[data-bpv-theme] .bpv-admin-signout:hover,
+:root[data-bpv-theme] .bpv-admin-signout:focus-visible{border-color:var(--bpv-link)}
+@media(max-width:760px){
+ :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-client-view{
+  width:100%;min-width:0;min-height:44px;white-space:normal;
+  justify-content:flex-start;text-align:left;
+ }
+ :root[data-bpv-theme] .bpv-admin-footer{margin-top:18px;padding:14px}
+}
