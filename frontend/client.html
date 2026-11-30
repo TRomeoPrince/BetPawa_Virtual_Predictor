@@ -141,7 +141,7 @@
 .premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
 @media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css?v=compact-live-20261130b">
+<link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201">
 </head>
 <body>
 <header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a></div></div></header>
@@ -151,11 +151,28 @@
 <section class="statusCard membershipCard" aria-label="Subscription status"><div><div class="eyebrow" style="color:#c6eacb">Your access</div><h2 id="planTitle">Checking subscription…</h2><p id="subText" class="muted"></p></div><div class="membershipActions"><span id="subPill" class="pill inactive">CHECKING</span><a class="membershipManage" href="#subscriptionPlans">Manage subscription →</a></div></section>
 
 <section id="modelRecommendationsSection" class="premiumSection" aria-label="Current VIP market selections" hidden>
- <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">Live market overview · automatically refreshed</div>
-  <h2>Current Matchday · VIP Market Watch</h2>
-  <p id="modelRecommendationsMeta" class="premiumInfo">Loading the next verified matchday…</p>
- </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
+ <div class="premiumHeader bpv-vip-banner" id="vipMarketBanner">
+  <div class="bpv-vip-banner-body">
+   <div class="bpv-vip-heading-row">
+    <div class="bpv-vip-state" role="status"><span class="bpv-vip-dot" aria-hidden="true"></span><span id="vipMarketStatus">CHECKING VERIFIED ROUND</span></div>
+    <button type="button" class="btn bpv-vip-refresh" id="refreshModelRecommendations">Refresh</button>
+   </div>
+   <h2>VIP Market Watch</h2>
+   <div class="bpv-vip-facts" aria-label="Verified matchday information">
+    <span id="vipMarketMatchday" class="bpv-vip-matchday">Matchday —</span>
+    <span class="bpv-vip-fact"><span class="bpv-vip-fact-icon" aria-hidden="true">◇</span><span id="vipMarketSeason">Season —</span></span>
+    <span class="bpv-vip-fact"><span class="bpv-vip-fact-icon" aria-hidden="true">▦</span><span id="vipMarketDate">Date unavailable</span></span>
+   </div>
+   <div class="bpv-vip-facts bpv-vip-facts-secondary">
+    <span class="bpv-vip-fact"><span class="bpv-vip-fact-icon" aria-hidden="true">◷</span><span id="vipMarketTime">Window unavailable · EAT</span></span>
+    <span id="vipMarketFixtures">— fixtures</span>
+    <span id="vipMarketUpdated">Waiting for verified update</span>
+   </div>
+   <p class="bpv-vip-hint">Tap a fixture to view markets and details.</p>
+   <p class="bpv-vip-caveat">Season results reflect past outcomes, not probabilities.</p>
+   <p id="modelRecommendationsMeta" class="bpv-vip-sr-description" aria-live="polite">Loading verified current-round information.</p>
+  </div>
+ </div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
   <thead><tr><th>League</th><th>Fixture</th><th>Markets · select fixture for details</th></tr></thead>
   <tbody id="modelRecommendationsRows"></tbody>
@@ -510,12 +527,43 @@ function displayModelRecommendations(data){
  }
  const roundWindow=window.BPVRoundTime?.roundWindow(
   data.next_round_open_utc,data.next_round_close_utc);
+ const parseDate=value=>{
+  if(!value)return null;
+  const date=new Date(value);
+  return Number.isFinite(date.getTime())?date:null;
+ };
+ const clock=date=>date.toLocaleTimeString('en-GB',{
+  timeZone:'Africa/Kampala',hour:'2-digit',minute:'2-digit',hour12:true
+ }).replace(/\s(am|pm)$/i,v=>' '+v.trim().toUpperCase());
+ const dateLabel=date=>date.toLocaleDateString('en-GB',{
+  timeZone:'Africa/Kampala',day:'numeric',month:'short',year:'numeric'
+ });
+ const open=parseDate(data.next_round_open_utc);
+ const close=parseDate(data.next_round_close_utc);
+ const updated=parseDate(data.prepared_at_utc);
+ const now=Date.now();
+ const verified=Boolean(open&&close&&close>=open&&updated);
+ const inWindow=verified&&now>=open.getTime()&&now<=close.getTime();
+ const upcoming=verified&&now<open.getTime();
+ $('vipMarketStatus').textContent=!verified?'ROUND NOT VERIFIED':
+  inWindow?'LIVE · AUTO REFRESH':upcoming?'UPCOMING · AUTO REFRESH':'LATEST VERIFIED ROUND';
+ $('vipMarketBanner').dataset.live=String(Boolean(inWindow));
+ $('vipMarketMatchday').textContent=data.next_matchday!=null?
+  'Matchday '+data.next_matchday:'Matchday —';
+ $('vipMarketSeason').textContent=data.season!=null?
+  'Season '+data.season:'Season —';
+ $('vipMarketDate').textContent=open?dateLabel(open):'Date unavailable';
+ $('vipMarketTime').textContent=roundWindow&&open&&close?
+  clock(open)+'–'+clock(close)+' EAT':'Window unavailable · EAT';
+ $('vipMarketFixtures').textContent=grouped.size+
+  (grouped.size===1?' fixture':' fixtures');
+ $('vipMarketUpdated').textContent=updated?
+  'Updated '+clock(updated)+' EAT':'Update time unavailable';
  $('modelRecommendationsMeta').textContent=
-  'Season '+data.season+' · Matchday '+data.next_matchday+
-  (roundWindow?' · '+roundWindow.text:'')+
-  ' · '+choices.length+' fixtures available · Expand a fixture to view odds, win rates and risk notices'+
-  (data.prepared_at_utc?' · Updated '+new Date(data.prepared_at_utc).toLocaleTimeString():'')+
-  ' · Current-season percentages are observed results, not predicted probabilities.';
+  (verified?'Verified matchday information. ':'Round timing not verified. ')+
+  grouped.size+' fixtures available; '+
+  (grouped.size>choices.length?'showing first '+choices.length+'. ':'')+
+  'Current-season percentages describe completed outcomes, not predicted probabilities.';
  section.hidden=false;
 }
 async function loadModelRecommendations(){
@@ -525,7 +573,23 @@ async function loadModelRecommendations(){
   // Keep 1X2 / Double Chance research on its dedicated market page.
   $('dcResearchSection').hidden=true;
  }catch(e){
-  $('modelRecommendationsSection').hidden=true;
+  // Keep the correctly labelled banner and an honest empty state visible.
+  $('modelRecommendationsRows').replaceChildren();
+  const row=document.createElement('tr');
+  const cell=document.createElement('td');
+  cell.colSpan=3;
+  cell.textContent='Verified VIP market data is currently unavailable. Refresh to try again.';
+  row.append(cell);$('modelRecommendationsRows').append(row);
+  $('vipMarketStatus').textContent='DATA UNAVAILABLE';
+  $('vipMarketBanner').dataset.live='false';
+  $('vipMarketMatchday').textContent='Matchday —';
+  $('vipMarketSeason').textContent='Season —';
+  $('vipMarketDate').textContent='Date unavailable';
+  $('vipMarketTime').textContent='Window unavailable · EAT';
+  $('vipMarketFixtures').textContent='— fixtures';
+  $('vipMarketUpdated').textContent='Awaiting verified update';
+  $('modelRecommendationsMeta').textContent='Verified live data could not be retrieved.';
+  $('modelRecommendationsSection').hidden=false;
   $('dcResearchSection').hidden=true;
  }
 }
