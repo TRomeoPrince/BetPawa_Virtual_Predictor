@@ -566,6 +566,68 @@ def advance(context, original):
         annotate_report(odds_report,"total","all")
     except Exception:
         pass
+    # Follow each previously flagged exact league / trigger-role / market
+    # across subsequent settled matchdays. The risk monitor runs only inside
+    # this shared background job, never on a user's Check or Combo click.
+    lifecycle={}
+    verified_alternatives=[]
+    try:
+        from . import pattern_risk_lifecycle as risk
+        risk_con=connect()
+        try:
+            risk.ensure_schema(risk_con)
+            # Season cleanup affects only the temporary risk-monitor tables.
+            for table in ("pattern_risk_events","pattern_risk_lifecycle"):
+                risk_con.execute("DELETE FROM "+table+" WHERE season<>?",(season,))
+            all_keys=set()
+            detected={}
+            for (league,role,market,home,away),quote in price_rows.items():
+                notice=quote.get("odds_monitor") or {}
+                if notice.get("status")=="RED_FOLDER":
+                    k=(league,role,market)
+                    all_keys.add(k)
+                    detected.setdefault(k,[]).append({
+                        "status":"RED_FOLDER","reason":"UNUSUAL_ODDS_INCREASE",
+                        "quoted_odds":notice.get("quoted_odds"),
+                        "observed_max":notice.get("observed_max")})
+            for k,alert in count_surges.items():
+                all_keys.add(k)
+                detected.setdefault(k,[]).append(alert)
+            for league,_,role,market,*_ in activated:
+                all_keys.add((league,role,market))
+            for record in risk_con.execute("""SELECT league,role,market
+                    FROM pattern_risk_lifecycle WHERE season=?""",(season,)):
+                all_keys.add((record["league"],record["role"],record["market"]))
+            for league,role,market in sorted(all_keys):
+                result=risk.observe(risk_con,season,next_md,league,role,market,
+                                    detected.get((league,role,market),[]))
+                if result is not None:
+                    lifecycle[(league,role,market)]=result
+            # A confirmed alternative must match a genuine forthcoming
+            # fixture, frozen rule and market; never invent a new match.
+            for regime in risk.verified_shifts(risk_con,season):
+                role=regime["challenger_role"];market=regime["challenger_market"]
+                league=regime["league"]
+                if not role or not market:continue
+                verified_forward=_forward(risk_con,season,league,role,market,
+                         int(regime["challenger_frozen_md"])+1)
+                for candidate in picks_by_role.get((league,role,market),()):
+                    verified_alternatives.append((
+                      league,_market_family(LABELS[market]),role,market,candidate,
+                      history.get(league,{}).get((role,market),{}),
+                      verified_forward,"NEW_VALIDATED_SHIFT",None
+                    ))
+            risk_con.commit()
+        finally:
+            risk_con.close()
+    except Exception as exc:
+        # Risk research must not prevent the shared collector from serving
+        # real selections. No fabricated green/recovery state on failure.
+        print("[BPV-RISK] monitor unavailable:",type(exc).__name__,flush=True)
+
+    # Independently confirmed alternatives join the existing next-round
+    # candidates without hiding or replacing the previously followed market.
+    activated.extend(verified_alternatives)
     # Legacy Overs/Unders/BTTS are excluded even if source data is delayed,
     # the season is still being learned, or no forward rule qualifies.
     # Experimental 1X2/DC and other unaffected categories remain.
@@ -580,6 +642,11 @@ def advance(context, original):
               "quoted_odds":odd_notice.get("quoted_odds"),
               "observed_max":odd_notice.get("observed_max"),
               "observed_matchdays":odd_notice.get("matchdays")})
+        risk_state=lifecycle.get((league,role,market))
+        # Current red is specific to the triggered fixture/market; following
+        # rounds show moderate / shift / verified state for that market only.
+        if risk_state and risk_state.get("status") not in ("HIGH_ALERT",):
+            warnings.append(risk_state)
         # Warn clearly; no selection is hidden or turned into a certain loss.
         retained.append(_make_public_candidate(item,league,role,market,
                                                 training,forward,status,warnings,
@@ -606,6 +673,9 @@ def advance(context, original):
       "forward_supported_groups":len({(lg,cat) for lg,cat,_,_,_,_,_,status,_ in activated
                                        if status in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT")}),
       "red_folder_selection_surges":len(count_surges),
+      "risk_states_active":sum(1 for state in lifecycle.values()
+             if state.get("status") in ("MODERATE_RISK","POSSIBLE_SHIFT","NEW_PATTERN_VERIFIED")),
+      "verified_alternative_candidates":len(verified_alternatives),
       "pattern_test_selection_source":admin_source,
       "admin_candidate_count":len(activated) if admin_report is not None else 0,
       "regimes":summaries,
