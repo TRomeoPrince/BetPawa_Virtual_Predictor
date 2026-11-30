@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, RedirectResponse, Response as FileRe
 from urllib.parse import urlparse
 from pydantic import BaseModel
 
-from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets
+from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets, og_preview
 from .providers.betpawa import BetPawaFeed
 from .predictor import build_prediction
 from .time_windows import time_priority, TIME_WINDOW_HISTORY, EAT, estimate_target_datetime_eat
@@ -744,6 +744,28 @@ def bpv_theme_script():
         ROOT / "frontend" / "bpv-themes.js",
         media_type="text/javascript; charset=utf-8",
         headers={"Cache-Control": "no-cache, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/social-preview.jpg")
+def public_social_preview():
+    """Public JPEG for WhatsApp, Telegram, X and other link-preview crawlers."""
+    return Response(
+        content=og_preview.render_social_preview(),
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@app.head("/social-preview.jpg")
+def public_social_preview_head():
+    return Response(
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=86400",
+                 "X-Content-Type-Options": "nosniff"},
     )
 
 
