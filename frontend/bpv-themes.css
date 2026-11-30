@@ -3004,3 +3004,58 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  :root[data-bpv-theme] .stadium-stat::after{opacity:0!important}
  :root[data-bpv-theme] .stadium-stat.bpv-stat-updated{animation:none!important}
 }
+
+
+/* Dashboard consolidation: one content column, no permanent calculator rail. */
+:root[data-bpv-theme] .stadium-shell.bpv-wide-content,
+:root[data-bpv-theme="stadium"] .stadium-shell.bpv-wide-content{
+  grid-template-columns:minmax(218px,252px) minmax(0,1fr);
+}
+:root[data-bpv-theme] .stadium-shell.bpv-wide-content.bpv-collapsed{
+  grid-template-columns:72px minmax(0,1fr);
+}
+:root[data-bpv-theme] .stadium-shell.bpv-wide-content .stadium-content{
+  grid-column:2;grid-row:1;min-width:0;
+}
+:root[data-bpv-theme] .bpv-market-nav{min-width:0}
+:root[data-bpv-theme] .bpv-market-nav>summary{list-style:none;cursor:pointer}
+:root[data-bpv-theme] .bpv-market-nav>summary::-webkit-details-marker{display:none}
+:root[data-bpv-theme] .bpv-market-nav>summary:after{
+  content:"⌄";margin-left:auto;font-size:15px;transition:transform .18s ease;
+}
+:root[data-bpv-theme] .bpv-market-nav[open]>summary:after{transform:rotate(180deg)}
+:root[data-bpv-theme] .bpv-market-nav-links{padding:4px 0 6px 17px;border-left:1px solid var(--bpv-border);margin-left:20px}
+:root[data-bpv-theme] .bpv-market-nav-links .bpv-side-link{min-height:39px;padding:7px 10px;font-size:13px}
+:root[data-bpv-theme] .bpv-market-nav-links .bpv-side-icon{width:17px;height:17px}
+:root[data-bpv-theme] .stadium-shell .bpv-dashboard-calculator{
+  margin:16px 0 24px;border-radius:15px;
+  color:var(--bpv-text);background:var(--bpv-surface);
+  border:1px solid var(--bpv-border);box-shadow:none;
+}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-panel-header{
+  border-bottom:1px solid var(--bpv-border);padding:14px 17px;
+}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-panel-header h2{color:var(--bpv-text);font-size:17px}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;
+  align-items:end;padding:16px;
+}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc label{margin:0;color:var(--bpv-text)}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc-result{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc-result b{color:var(--bpv-link)}
+:root[data-bpv-theme] .bpv-dashboard-calculator .stadium-muted{grid-column:1/-1}
+:root[data-bpv-theme] #picksHub{margin-top:16px;padding:18px 20px}
+:root[data-bpv-theme] #picksHub h2{font-size:22px}
+@media(max-width:760px){
+  :root[data-bpv-theme] .stadium-shell.bpv-wide-content,
+  :root[data-bpv-theme="stadium"] .stadium-shell.bpv-wide-content{
+    grid-template-columns:minmax(0,1fr);
+  }
+  :root[data-bpv-theme] .stadium-shell.bpv-wide-content .stadium-content{
+    grid-column:1;grid-row:2;
+  }
+  :root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc{grid-template-columns:1fr}
+  :root[data-bpv-theme] .bpv-dashboard-calculator .stadium-calc-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
