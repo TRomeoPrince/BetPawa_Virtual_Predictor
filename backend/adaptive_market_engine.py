@@ -442,7 +442,19 @@ def advance(context, original):
         # Warn clearly; no selection is hidden or turned into a certain loss.
         retained.append(_make_public_candidate(item,league,role,market,
                                                 training,forward,status,warnings))
-    return retained,{
+    # Cross-category shifts (e.g. Under 3.5 -> Over 3.5 or BTTS YES)
+    # can overlap an independently validated Over/BTTS strategy. Never show
+    # duplicate fixture/market cards or count the same selection twice.
+    unique={}
+    for p in retained:
+        key=(p.get("league"),p.get("target_home"),p.get("target_away"),
+             p.get("expected"))
+        previous=unique.get(key)
+        if previous is None or (
+            p.get("research_status")=="adaptive-forward"
+            and previous.get("research_status")!="adaptive-forward"):
+            unique[key]=p
+    return list(unique.values()),{
       "status":"MONITORING",
       "season":season,"matchday":next_md,
       "forward_selections_written":sum(
