@@ -90,13 +90,14 @@ function marketLabel(p){
  return label[key]||p.expected;
 }
 function adaptiveInfo(p){
- if(p.research_status!=='adaptive-forward')return '';
+ const adaptive=p.research_status==='adaptive-forward';
+ const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
+ if(!adaptive&&!warnings.length)return '';
  const n=Number(p.adaptive_forward_tests||0),wins=Number(p.adaptive_forward_wins||0);
  const days=Number(p.adaptive_forward_matchdays||0);
  const label=p.adaptive_status==='NEW_VALIDATED_SHIFT'?'New forward-observed shift':'Pattern Test · Forward observed';
- const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
- return '<span class="adaptiveTag valid">'+esc(label)+' · '+wins+'/'+n+
-  ' completed prospective tests across '+days+' matchdays · Not a guarantee</span>'+
+ return (adaptive?'<span class="adaptiveTag valid">'+esc(label)+' · '+wins+'/'+n+
+  ' completed prospective tests across '+days+' matchdays · Not a guarantee</span>':'')+
   warnings.map(w=>'<span class="adaptiveRed">Red Folder · '+
     esc(w.reason==='UNUSUAL_ODDS_INCREASE'?'Exceptional current-season odds increase':
         'Unusual increase in qualifying matches')+
