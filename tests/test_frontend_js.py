@@ -283,6 +283,22 @@ class FrontendSyntaxTests(unittest.TestCase):
         # User-facing markets must not expose internal forward-validation ratios.
         self.assertNotIn("Pattern Test forward '+Number",market)
 
+    def test_vip_market_direct_combo_and_specific_alert_disclosures(self):
+        page=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        self.assertIn("async function changeVipCombo(pick,button)",page)
+        self.assertIn("'/api/client/vip-combo'",page)
+        self.assertIn("round_id:String(data.next_round_id)",page)
+        self.assertIn("data.saved_selection_keys=result.saved_selection_keys",page)
+        self.assertIn("if(data.combo_editable)",page)
+        self.assertIn("toggle.setAttribute('aria-pressed'",page)
+        self.assertIn("vipRiskDetails(warning)",page)
+        self.assertIn("w.reason==='UNUSUAL_ODDS_INCREASE'",page)
+        self.assertIn("w.reason==='SELECTION_COUNT_SURGE'",page)
+        self.assertIn("odds.quoted_odds",page)
+        self.assertIn("surge.current_count",page)
+        self.assertIn("block.append(disclosure)",page)
+        self.assertNotIn("alert.textContent='Unusual market activity · review carefully'",page)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
