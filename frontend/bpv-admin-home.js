@@ -98,6 +98,6 @@
   if(typeof showTab==="function")showTab(tab);
   const clicked=document.querySelector('[data-tab="'+tab+'"]');
   const group=clicked?.closest("details");
-  if(group)group.open=true;
+  if(group&&!window.matchMedia('(max-width:760px)').matches)group.open=true;
  };
 })();

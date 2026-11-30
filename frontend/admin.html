@@ -134,13 +134,16 @@
 .winProofImportBody{margin-top:10px!important}
 @media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
 
-</style><link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201">
+</style><link rel="stylesheet" href="/bpv-themes.css?v=admin-mobile-menu-20261201">
 <script defer src="/bpv-admin-home.js?v=compact-live-20261130b"></script>
 </head><body>
 <main class="wrap">
-<header class="top"><div><div class="brand">Admin Console</div><div class="muted">Supervised client invitations, subscriptions and private strategies</div></div><div><a class="btn" href="/client">Client view</a> <button class="btn" id="logout">Sign out</button></div></header>
+<header class="top"><div><div class="brand">Admin Console</div><div class="muted">Supervised client invitations, subscriptions and private strategies</div></div></header>
 <nav class="tabs bpv-admin-nav" aria-label="Admin sections">
 <button type="button" class="btn active" data-tab="overview">Dashboard</button>
+<a class="btn bpv-admin-client-view" href="/client">Client view</a>
+<button type="button" class="bpv-admin-mobile-toggle" id="bpvAdminMenuToggle" aria-expanded="false" aria-controls="bpvAdminMenuSections">☰ Sections</button>
+<div class="bpv-admin-menu-body" id="bpvAdminMenuSections">
 <details class="bpv-admin-nav-group"><summary>Members &amp; payments</summary><div class="bpv-admin-nav-sub">
 <button type="button" class="btn" data-tab="clients">Clients &amp; Invitations</button>
 <button type="button" class="btn" data-tab="requests">Membership Requests</button>
@@ -156,6 +159,7 @@
 <button type="button" class="btn" data-tab="free-releases">Free Access</button>
 <button type="button" class="btn" data-tab="promotions">Promotions</button>
 <button type="button" class="btn" data-tab="security">Security</button></div></details>
+</div>
 </nav>
 <section id="overview" class="tab panel bpv-admin-overview">
 <div id="bpvAdminHome" class="bpv-admin-home" aria-label="BPV administration overview"></div>
@@ -389,6 +393,7 @@
 </section>
 <section id="security" class="tab panel hidden"><h2>Administrator password</h2><p class="muted">Use a unique password of at least 12 characters. Changing it signs out all your sessions.</p><form id="securityForm" class="form"><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Current password" required><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="New password (12+)" required><button type="submit" class="btn primary">Change password</button></form></section>
 <div id="status" class="status" role="status" aria-live="polite"></div>
+<footer class="bpv-admin-footer" aria-label="Admin account actions"><span>Admin account</span><button type="button" class="btn bpv-admin-signout" id="logout">Sign out</button></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -757,11 +762,42 @@ async function runPatternTest(){
  }catch(error){btn.disabled=false;$('patternTestStatus').textContent='Could not start historical hunt: '+error.message;}
 }
 $('patternTestRun').addEventListener('click',runPatternTest);
+const bpvAdminNav=document.querySelector('.bpv-admin-nav');
+const bpvAdminMenuToggle=document.getElementById('bpvAdminMenuToggle');
+const bpvAdminMenuGroups=Array.from(bpvAdminNav.querySelectorAll('.bpv-admin-nav-group'));
+const bpvAdminMobile=()=>window.matchMedia('(max-width:760px)').matches;
+function closeAdminMobileMenu(){
+ bpvAdminNav.classList.remove('menu-open');
+ bpvAdminMenuToggle.setAttribute('aria-expanded','false');
+ for(const group of bpvAdminMenuGroups)group.open=false;
+}
+bpvAdminMenuToggle.addEventListener('click',()=>{
+ const expanded=bpvAdminNav.classList.toggle('menu-open');
+ bpvAdminMenuToggle.setAttribute('aria-expanded',String(expanded));
+ if(!expanded)for(const group of bpvAdminMenuGroups)group.open=false;
+});
+for(const group of bpvAdminMenuGroups){
+ group.addEventListener('toggle',()=>{
+  if(!bpvAdminMobile()||!group.open)return;
+  for(const other of bpvAdminMenuGroups)if(other!==group)other.open=false;
+ });
+}
+window.addEventListener('scroll',()=>{
+ if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open'))closeAdminMobileMenu();
+},{passive:true});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closeAdminMobileMenu();
+});
+document.addEventListener('pointerdown',event=>{
+ if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open')&&
+  !bpvAdminNav.contains(event.target))closeAdminMobileMenu();
+});
 function showTab(name){
  const chosen=document.querySelector('[data-tab="'+name+'"]');
- if(chosen?.closest('details'))chosen.closest('details').open=true;
+ if(!bpvAdminMobile()&&chosen?.closest('details'))chosen.closest('details').open=true;
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('hidden',el.id!==name));
+ if(bpvAdminMobile())closeAdminMobileMenu();
  if(name==='overview')loadAnalytics();
  if(name==='win-proofs')loadWinProofReviews();
  if(name==='premium-picks')loadPremiumAdminPicks();
