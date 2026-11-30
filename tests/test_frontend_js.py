@@ -398,6 +398,25 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('word-break:normal',page)
         self.assertIn('An unusual price does not guarantee a win or loss.',page)
 
+    def test_admin_win_proof_queue_compact_paginated_and_archived(self):
+        admin=(FRONTEND/"admin.html").read_text(encoding="utf-8")
+        self.assertIn('<option value="pending" selected>Pending review</option>',admin)
+        self.assertIn('id="winProofQueueCounts"',admin)
+        self.assertIn('id="winProofPager" hidden',admin)
+        self.assertIn('class="winProofImportPanel"',admin)
+        self.assertIn('id="adminWinProofList" class="winProofQueueList"',admin)
+        self.assertIn("'&page='+winProofPage+'&per_page=12'",admin)
+        self.assertIn('let winProofPage=1;',admin)
+        self.assertIn("winProofPage=Number(result.page)||1;",admin)
+        self.assertIn("preview.className='winProofQueuePreview'",admin)
+        self.assertIn("if(serial!==winProofRequestId)return;",admin)
+        self.assertIn("item.status==='approved'",admin)
+        self.assertIn("await decideWinProof(item.id,'approved')",admin)
+        self.assertIn("await decideWinProof(item.id,'rejected')",admin)
+        self.assertIn("()=>loadWinProofReviews(true)",admin)
+        self.assertIn('.winProofQueueItem{',admin)
+        self.assertNotIn('id="adminWinProofList" class="grid"',admin)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js","bpv-live-status.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
