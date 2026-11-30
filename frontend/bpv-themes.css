@@ -3572,3 +3572,60 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  background:linear-gradient(90deg,var(--bpv-link),var(--bpv-highlight),transparent);
  border-radius:4px;opacity:.72;
 }
+
+
+/* Admin mobile navigation: a 52px bar, never a permanently floating four-button
+   grid. Sections are deliberately closed when scrolling the working page. */
+:root[data-bpv-theme] .bpv-admin-mobile-toggle{display:none}
+:root[data-bpv-theme] .bpv-admin-menu-body{display:contents}
+@media(max-width:760px){
+ :root[data-bpv-theme] .bpv-admin-nav{
+  display:flex;flex-wrap:nowrap;align-items:center;gap:8px;
+  position:sticky;top:0;z-index:120;
+  width:100%;max-width:100%;min-height:56px;
+  padding:6px 8px;margin-bottom:14px;
+  overflow:visible;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav>button[data-tab="overview"],
+ :root[data-bpv-theme] .bpv-admin-mobile-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:1 1 0;min-width:0;min-height:43px;
+  border-radius:10px;padding:8px 11px;
+  white-space:nowrap;font-size:13px;font-weight:800;
+ }
+ :root[data-bpv-theme] .bpv-admin-mobile-toggle{
+  cursor:pointer;background:var(--bpv-surface);
+  color:var(--bpv-text);border:1px solid var(--bpv-border);
+ }
+ :root[data-bpv-theme] .bpv-admin-mobile-toggle[aria-expanded="true"]{
+  border-color:var(--bpv-link);color:var(--bpv-link);
+ }
+ :root[data-bpv-theme] .bpv-admin-menu-body{display:none}
+ :root[data-bpv-theme] .bpv-admin-nav.menu-open .bpv-admin-menu-body{
+  display:flex;position:absolute;
+  top:calc(100% + 5px);left:0;right:0;
+  flex-direction:column;gap:7px;
+  max-height:calc(100dvh - 105px);overflow-y:auto;overscroll-behavior:contain;
+  padding:10px;background:var(--bpv-bg);border:1px solid var(--bpv-border);
+  border-radius:12px;box-shadow:var(--bpv-shadow);
+ }
+ :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-nav-group{
+  display:block;min-width:0;width:100%;border-radius:10px;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-nav-group>summary{
+  min-height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 13px;font-size:13px;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-nav-group[open] .bpv-admin-nav-sub{
+  position:static;inset:auto;z-index:auto;
+  display:flex;flex-direction:column;flex-wrap:nowrap;
+  width:100%;min-width:0;max-height:none;overflow:visible;
+  margin:0;padding:0 8px 8px;
+  border:0;background:transparent;box-shadow:none;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav .bpv-admin-nav-sub .btn{
+  width:100%;min-height:44px;white-space:normal;
+  padding:10px 12px;text-align:left;border-radius:8px;
+ }
+}
+/* A truly small bar stays reachable; menus only show while explicitly opened. */
