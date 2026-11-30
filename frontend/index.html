@@ -135,7 +135,7 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
     pic.addEventListener('click',()=>window.open(pic.src,'_blank','noopener'));
     const caption=document.createElement('figcaption');
     caption.textContent=item.caption || ('Won by @'+item.username);
-    const small=document.createElement('small');small.textContent='Community shared · reviewed for public display';
+    const small=document.createElement('small');small.textContent=(item.caption === 'Owner-submitted betting result' ? 'Owner-submitted · reviewed for public display' : 'Member-submitted · reviewed for public display');
     caption.appendChild(small);fig.append(pic,caption);group.appendChild(fig);
    }
    return group;
