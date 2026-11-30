@@ -1025,3 +1025,23 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 **Operational constraints:** This is a scheduling fix, not a new scraping process or per-user fetch. Provider/catalogue settlement may still lag past the close, in which case the next attempt may fail and recover on bounded retry. Never invent next-round matches, odds or high win rates to fill the gap. Continue using the existing Railway persistent volume. Preserve all user accounts, Free/VIP gates, private selected history, and the manual admin-curated Premium Picks pipeline.
 
 **Deployment validation:** Confirm last PR CI success, squash-merge exactly the tested head, verify Railway deployment of the merge SHA reports SUCCESS and 1/1 replicas with no pending work, then observe several successive actual round rollovers; successful deployment is not equivalent to evidence that *every* matchday can be fetched promptly. If runtime logs show exceptions around close, investigate provider lag/cache and consider measured retry tuning without increasing baseline Railway cost recklessly.
+
+
+---
+
+## 31. Local Windows contingency instance and Railway cost assessment — 2026-11-30
+
+**User request:** Their Railway Billing screenshot showed trial workspace credit **$1.36 remaining** and **12 days remaining**; trial status says deployments shut down when credits run out. The screenshot of Railway Hobby showed **$5 minimum monthly spend** including **$5 of monthly usage credits**. The owner asked whether $5 would be sufficient and requested a **Windows locally hosted fallback, launcher and desktop-app-like experience**, isolated on a GitHub branch with clear instructions.
+
+**Actual pricing economics:** Railway's publicly documented RAM rate is ~$10 per GB-month, CPU ~$20 per vCPU-month, with additional storage/egress. The previous BPV 7-day metrics estimated ~0.86 GB average RAM: if that continued 24/7 for 30 days, memory alone would be ~$8.60, so $5/month is **unlikely** to cover the unchanged always-on BPV deployment, despite Hobby including $5 usage credits. Actual billed consumption is shown in Railway Usage, not inferred from trial days alone. No Hobby subscription was purchased, no card added, and no plan or live Railway resources were changed.
+
+**Created on `local-fallback-windows` branch (also intended to merge to main for maintenance):**
+- `START_BPV_LOCAL.bat` and `local/Start-BPVLocal.ps1`: first-run isolated `.venv-bpv-local` Python environment with dependency installation only when requirements change, port-safety checks (do not kill unrelated processes), localhost-only `uvicorn backend.main:app` on `127.0.0.1:8010`, local `PREDICTOR_DB_PATH=.local-bpv/predictor.db`, own local signup/account lifecycle, Chrome `--app` window, and an optional `BPV Local.lnk` desktop shortcut. Chrome/Selenium and network still needed for live bookmaker data. The existing production deployed code and admin market/odds engine are reused; no alternate mock strategy.
+- `STOP_BPV_LOCAL.bat` / `local/Stop-BPVLocal.ps1`: uses verified recorded PID, refuses to kill unrelated apps.
+- `BACKUP_BPV_LOCAL.bat` / `local/Backup-BPVLocal.ps1`: SQLite transactional backup to private `.local-bpv/backups` path.
+- `LOCAL_FALLBACK_README.md`: complete copy-paste Windows setup steps, launch/stop, logging and credential guidance, privacy, hosting limits, pricing and portability cautions.
+- `.gitignore`: excludes both local storage and virtualenv; CI source contract checks `tests/test_local_fallback.py`.
+
+**Critical caveats:** A locally running BPV app is **not** a live production backup and is not reachable at `bpvirtual.cc.cd` without additional private migration and network hosting. Local accounts, payments, wallets, subscriptions, saved picks and referral data are separate from Railway until a privately verified export/restore is performed. No production Railway database was copied, altered, exposed in GitHub, or uploaded into a local repo. Do not sync private database files into git. Without the PC on and connected to the internet, the collector cannot acquire live source data. Launchers were authored/reviewed and Linux CI can statically check them; only a Windows host can verify the full Chrome launch and desktop shortcut.
+
+**Next priorities:** Measure actual latest Railway Usage and cut Chrome/Selenium idle RAM if possible. Avoid paying Hobby assuming $5 caps resource costs. Decide separately on secure transfer of the production SQLite database and whether local-only access is sufficient, versus needing a public HTTPS hosting replacement. Keep user data and publication access guarded.
