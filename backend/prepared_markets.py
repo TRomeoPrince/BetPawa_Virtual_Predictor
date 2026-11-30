@@ -53,7 +53,7 @@ def _schema(con):
     """)
 
 
-def save_snapshot(context, predictions, experimental_predictions=None):
+def save_snapshot(context, predictions, experimental_predictions=None, adaptive_summary=None):
     season=str(context["season"])
     matchday=int(context["next_matchday"])
     round_id=str(context["next_round_id"])
@@ -79,6 +79,7 @@ def save_snapshot(context, predictions, experimental_predictions=None):
       "next_target":context.get("next_target") or {},
       "predictions":predictions,
       "experimental_predictions":experimental_predictions or [],
+      "adaptive_monitor_summary":adaptive_summary or {"status":"NOT_YET_MONITORED"},
       "double_chance_research":context.get("double_chance_research") or [],
       "prepared_at_utc":datetime.now(timezone.utc).isoformat(),
     }
@@ -136,10 +137,19 @@ def _loop(feed):
             context=feed.prediction_context()
             result=build_prediction(context)
             predictions=list(result.get("predictions") or [])
+            # Learn on the provider's verified current season; use the new
+            # Pattern Test regimes only after separately frozen prospective
+            # observations have qualified. A failure never blocks legacy picks.
+            try:
+                from .adaptive_market_engine import advance
+                predictions,regime_summary=advance(context,predictions)
+            except Exception as exc:
+                regime_summary={"status":"MONITOR_FAILED","error":type(exc).__name__}
+                print("[BPV-ADAPTIVE] monitor error:",type(exc).__name__,flush=True)
             # Preserve E011 in a separate VIP-only field. Never mix into the
             # normal/free recommended markets, even in a shared cache.
             experiments=one_x_two_market.from_context(context)
-            snapshot=save_snapshot(context,predictions,experiments)
+            snapshot=save_snapshot(context,predictions,experiments,regime_summary)
             _STATE.update(status="ready",checked_at=time.time(),error=None)
             pause=seconds_until_next_check(snapshot["next_round_close_utc"])
         except Exception as exc:
