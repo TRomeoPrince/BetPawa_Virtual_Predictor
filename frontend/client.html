@@ -108,6 +108,14 @@
  background:transparent;color:inherit;font:inherit;font-weight:800;padding:10px 15px}
 .premiumViewTab.active{background:var(--green,#07845d);color:#fff;border-color:var(--green,#07845d)}
 .premiumViewTab:focus-visible{outline:3px solid #09bd87;outline-offset:2px}
+.premiumPastStats{margin:15px 0 6px}
+.premiumPastGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.premiumPastMetric{padding:18px 16px;border:1px solid var(--line,#dce8d9);border-radius:15px;background:var(--card,#f6faf5);min-width:0}
+.premiumPastMetric strong{display:block;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.04em;color:var(--text,#174e3b);font-variant-numeric:tabular-nums}
+.premiumPastMetric span{display:block;font-size:12px;font-weight:800;margin-top:8px;color:var(--muted,#607768)}
+.premiumPastMetric.primary{border-color:var(--green,#07845d)}
+.premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
+@media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
 <link rel="stylesheet" href="/bpv-themes.css?v=floating-account-20261130">
 </head>
@@ -142,7 +150,8 @@
   <button type="button" class="premiumViewTab" id="premiumPastTab" role="tab" aria-selected="false" aria-controls="premiumPicksPanel">Past Results</button>
  </div>
  <div id="premiumPicksPanel" role="tabpanel" aria-labelledby="premiumLatestTab">
- <div class="premiumTableWrap"><table class="premiumTable" aria-label="Scheduled premium selections">
+ <div id="premiumPastStats" class="premiumPastStats" aria-label="Past results performance statistics" hidden><div id="premiumPastGrid" class="premiumPastGrid"></div><p id="premiumPastNote" class="premiumPastNote"></p></div>
+  <div id="premiumLatestTable" class="premiumTableWrap"><table class="premiumTable" aria-label="Scheduled premium selections">
   <thead><tr><th>Date (EAT)</th><th>Season</th><th>MD</th><th>League</th><th>Fixture</th><th>Selection</th><th>Alarm</th><th>Betting window</th><th>FT score</th><th>Status</th></tr></thead>
   <tbody id="premiumPicksRows"></tbody>
  </table></div>
@@ -529,6 +538,9 @@ function displayPremiumPicks(items){
   const past=items.filter(x=>!isLatest(x));
   $('premiumPastTab').textContent='Past Results ('+past.length+')';
   items=premiumView==='latest'?items.filter(isLatest):past;
+  const viewingPast=premiumView==='past';
+  $('premiumPastStats').hidden=!viewingPast;
+  $('premiumLatestTable').hidden=viewingPast;
   items=[...items].sort((a,b)=>(b.date_eat||'').localeCompare(a.date_eat||'')||
     (b.window_open_eat||'').localeCompare(a.window_open_eat||'')||
     Number(b.id||0)-Number(a.id||0));
@@ -545,6 +557,38 @@ function displayPremiumPicks(items){
    ' · Uganda time (EAT)':
    (premiumView==='latest'?'No current Premium Picks. Previous matchdays are in Past Results.':
     'No past matches in the retained results history.');
+  if(viewingPast){
+    const counts={won:0,lost:0,mixed:0,pending:0,watch:0};
+    for(const item of items){
+      if(item.kind==='watch'||item.status==='watch-result'){counts.watch++;continue}
+      if(item.status==='won'||item.status==='lost'||item.status==='mixed'){
+        counts[item.status]++;
+      }else{counts.pending++}
+    }
+    const graded=counts.won+counts.lost;
+    const hitRate=graded?((counts.won/graded)*100).toFixed(1)+'%':'—';
+    const stats=[
+      ['Historical selections',items.filter(item=>item.kind!=='watch'&&item.status!=='watch-result').length],
+      ['Graded hit rate',hitRate],['Wins',counts.won],['Losses',counts.lost],
+      ['Mixed outcomes',counts.mixed],['Awaiting results',counts.pending]
+    ];
+    const grid=$('premiumPastGrid');grid.replaceChildren();
+    for(const [label,value] of stats){
+      const metric=document.createElement('div');
+      metric.className='premiumPastMetric'+(label==='Graded hit rate'?' primary':'');
+      const number=document.createElement('strong');number.textContent=String(value);
+      const name=document.createElement('span');name.textContent=label;
+      metric.append(number,name);grid.append(metric);
+    }
+    $('premiumPastNote').textContent=
+      'Last 30 days of retained published records · Hit rate uses '+graded+
+      ' definitive win/loss decisions only. Mixed outcomes ('+counts.mixed+
+      ') contain both winning and losing alternative markets and are excluded from the rate. '+
+      counts.watch+' research-only watches excluded. Pending results are not graded. '+
+      'Statistics describe published selections, not independently verified bets or profits.';
+    section.hidden=false;
+    return;
+  }
   if(!items.length){
     // Show a real empty state for VIP/admin users. Without this, the VIP
     // navigation points to a hidden section and appears unresponsive.
