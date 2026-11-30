@@ -227,6 +227,90 @@ def _promote_status(con,regime,season,league,category,md):
     return {"status":status,"role":role,"market":market,"forward":baseline}
 
 
+def _admin_equivalent_report(context, rows):
+    """Run the very SAME admin Pattern Test selector on already-cached history.
+
+    The live collector already fetched the current and upcoming fixture lists.
+    Reuse those exact lists and the existing settled SQLite archive; never
+    invoke a second provider request or a separate expensive browser. A
+    current/round-matched admin report can be used directly.
+    """
+    season=str(context["season"])
+    target_md=int(context["next_matchday"])
+    round_id=str(context.get("next_round_id") or "")
+    job=hunt.job_status()
+    report=job.get("report") if job.get("status")=="complete" and (
+        job.get("trigger")=="total" and job.get("ties")=="all"
+        and job.get("league")=="all") else None
+    if (isinstance(report,dict) and
+        str(report.get("current_season"))==season and
+        report.get("next_matchday")==target_md and
+        str(report.get("next_round_id"))==round_id):
+        return report,"ADMIN_CURRENT_ROUND"
+
+    # Only settled rows: capped to avoid unbounded full-history rescans.
+    # Current-season context is authoritative, not a previous round cache.
+    cached=rotation.cached_settled_fixtures(limit_rounds=360)
+    past=[r for r in cached if str(r.get("season"))!=season
+          and r.get("league") in rotation.LEAGUE_NAMES]
+    if not past:
+        return None,"NO_COMPLETE_HISTORICAL_ARCHIVE"
+
+    # Do not treat isolated or partially collected seasons as verified evidence.
+    # Unlike admin's catalog, the collector has no full past-season schedule in
+    # this context. Count a season only if its league has >=20 continuous
+    # settled matchdays, each with at least one scored match.
+    grouped=defaultdict(set)
+    for r in past:
+        grouped[(str(r["season"]),r["league"])].add(int(r["matchday"]))
+    eligible=defaultdict(set)
+    for (sid,league),days in grouped.items():
+        if len(days)>=20 and set(range(1,max(days)+1))==days:
+            eligible[league].add(sid)
+    past=[r for r in past if str(r["season"]) in eligible.get(r["league"],set())]
+    if not past:
+        return None,"HISTORICAL_ARCHIVE_INCOMPLETE"
+
+    target=context.get("next_target") or {}
+    expected=(context.get("strategy_rounds") or [])
+    source_round=expected[int(context["strategy_target_index"])-1] if (
+        isinstance(context.get("strategy_target_index"),int)
+        and 0<int(context["strategy_target_index"])<=len(expected)) else {}
+    expected_counts={lg:len(fx) for lg,fx in source_round.items()}
+    return hunt.season_report(
+        past+rows,current_season=season,next_fixtures=target,
+        league="all",trigger="total",ties="all",
+        expected_latest_matchday=target_md-1,
+        eligible_past_seasons_by_league=eligible,
+        source_expected_fixture_counts=expected_counts,
+        trusted_cache=True,
+    ),"CACHED_ADMIN_EQUIVALENT"
+
+
+def _admin_market_candidates(report):
+    """Translate vetted admin report picks, with matching role/market IDs."""
+    result=[]
+    for group in report.get("leagues",[]):
+        league=group["league"]
+        for item in group.get("prediction",[]):
+            for market_row in item.get("markets",[]):
+                market=market_row["market"]
+                if market not in LABELS:
+                    continue
+                result.append((league,item["role"],market,{
+                    "position":int(item["position"]),
+                    "home":item["home"],"away":item["away"],
+                    "trigger_position":None,
+                    "trigger_fixture":item.get("trigger_fixture"),
+                },{
+                    "wins":int(market_row["current_wins"]),
+                    "n":int(market_row["current_n"]),
+                    "past_wins":int(market_row["past_wins"]),
+                    "past_n":int(market_row["past_n"]),
+                }))
+    return result
+
+
 def _price_quotes(context):
     try:
         from .pattern_live_quotes import quotes_for_round
