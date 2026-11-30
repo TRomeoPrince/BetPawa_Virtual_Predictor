@@ -29,13 +29,14 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 .proofWindow{overflow:hidden;width:100%;margin-top:26px}
 .proofTrack{display:flex;width:max-content;align-items:stretch}
 .proofGroup{display:flex;gap:16px;padding-right:16px}
-.proofTrack.moving{animation:proofSlide 34s linear infinite}
-.proofWindow:hover .proofTrack{animation-play-state:paused}
+.proofTrack.moving{animation:proofSlide var(--proof-scroll-duration,34s) linear infinite;will-change:transform}
+.proofWindow:hover .proofTrack,.proofWindow:focus-within .proofTrack{animation-play-state:paused}
 @keyframes proofSlide{to{transform:translateX(-50%)}}
 .winCard{width:275px;flex:0 0 275px;background:#fff;border:1px solid #d7e7d4;border-radius:18px;overflow:hidden;box-shadow:0 10px 27px #154d3510}
 .winCard img{display:block;width:100%;height:190px;object-fit:contain;background:#e6f1e3;cursor:zoom-in}
 .winCard figcaption{padding:14px 16px;font-weight:900;color:#17694c;font-size:14px}
 .winCard small{display:block;font-size:11px;color:#5c7467;font-weight:500;margin-top:5px;line-height:1.5}
+.proofCount{display:inline-block;vertical-align:middle;font-size:12px;font-weight:700;letter-spacing:0;padding:6px 10px;border-radius:99px;background:var(--bpv-raised,#e6f1e3);color:var(--bpv-text,#17694c);border:1px solid var(--bpv-border,#c6ddce)}
 .winProofEmpty{margin-top:24px;padding:24px;border:1px dashed #b7d2b7;border-radius:16px;background:#fff;color:var(--muted);font-size:14px}
 .winProofFoot{font-size:12px;color:var(--muted);margin-top:17px;line-height:1.65}
 @media(prefers-reduced-motion:reduce){.proofTrack.moving{animation:none}.proofWindow{overflow-x:auto}}
@@ -75,7 +76,7 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 <section id="features" class="section"><div class="wrap"><div class="sectionHead"><div class="kicker">Your workspace</div><h2>Useful insights, without the clutter.</h2><p>Predictions, matchday fixtures and your own tracked results stay organized by market.</p></div><div class="featureGrid"><article class="feature"><div class="symbol" aria-hidden="true">◈</div><h3>Market-specific picks</h3><p>View qualifying predictions by league and market. Some markets may have no picks when no rule qualifies.</p></article><article class="feature"><div class="symbol" aria-hidden="true">☷</div><h3>My Combo</h3><p>Select the predictions you want to follow and revisit their final results.</p></article><article class="feature"><div class="symbol" aria-hidden="true">◷</div><h3>Personal performance</h3><p>See won, lost and pending outcomes for your saved prediction history.</p></article></div></div></section>
 
 <section id="win-proof" class="winProofSection" aria-label="Win Proof">
- <div class="wrap winProofIntro"><div><div class="kicker">Our community</div><h2>Win Proof</h2><p>A moving gallery of submitted betting-result screenshots. Owner-submitted examples and member submissions are attributed separately. Each post is reviewed for public display before appearing here.</p></div><a class="button alt" href="/client">Share your win</a></div>
+ <div class="wrap winProofIntro"><div><div class="kicker">Our community</div><h2>Win Proof <span id="winProofCount" class="proofCount" hidden></span></h2><p>A moving gallery of submitted betting-result screenshots. Owner-submitted examples and member submissions are attributed separately. Each post is reviewed for public display before appearing here.</p></div><a class="button alt" href="/client">Share your win</a></div>
  <div class="proofWindow" id="proofWindow" hidden><div class="proofTrack" id="proofTrack"></div></div>
  <div class="wrap"><div id="winProofEmpty" class="winProofEmpty" hidden>No community screenshots have been approved yet. Members can submit screenshots for moderation from their dashboard. We never invent or substitute example wins.</div><div class="winProofFoot">Submitted screenshots, including those from the site owner, are not independent verification of a bet or payout. Results vary; historical wins do not guarantee future outcomes. Please hide personal and financial details before sharing.</div></div>
 </section>
@@ -118,33 +119,80 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 })();
 
 (async function loadWinProofGallery(){
- const track=document.getElementById('proofTrack'),empty=document.getElementById('winProofEmpty');
+ const track=document.getElementById('proofTrack');
+ const empty=document.getElementById('winProofEmpty');
+ const windowEl=document.getElementById('proofWindow');
+ const countEl=document.getElementById('winProofCount');
  try{
   const res=await fetch('/api/win-proofs',{cache:'no-store'});
   if(!res.ok)throw Error('gallery');
-  const list=(await res.json()).items||[];
-  if(!list.length){empty.hidden=false;return;}
-  document.getElementById('proofWindow').hidden=false;
-  const makeGroup=(duplicated=false)=>{
-   const group=document.createElement('div');group.className='proofGroup';
-   if(duplicated)group.setAttribute('aria-hidden','true');
-   for(const item of list){
-    const fig=document.createElement('figure');fig.className='winCard';fig.style.margin='0';
-    const pic=document.createElement('img');pic.loading='lazy';pic.src=item.image_url;
-    pic.alt='Reviewed win screenshot: '+(item.caption||item.username);
-    pic.addEventListener('click',()=>window.open(pic.src,'_blank','noopener'));
-    const caption=document.createElement('figcaption');
-    caption.textContent=item.caption || ('Won by @'+item.username);
-    const small=document.createElement('small');small.textContent='Community shared · reviewed for public display';
-    caption.appendChild(small);fig.append(pic,caption);group.appendChild(fig);
-   }
-   return group;
+  const data=await res.json();
+  const list=Array.isArray(data.items)?data.items:[];
+  const count=Number.isInteger(data.approved_count)?data.approved_count:list.length;
+  if(count>0){
+   countEl.textContent=count+' approved screenshot'+(count===1?'':'s');
+   countEl.hidden=false;
+  }
+  if(!list.length){
+   empty.hidden=false;
+   empty.textContent='No approved screenshots to display yet. Members can submit betting-result screenshots for moderation.';
+   return;
+  }
+  const makeCard=item=>{
+   const fig=document.createElement('figure');fig.className='winCard';fig.style.margin='0';
+   const pic=document.createElement('img');pic.loading='lazy';pic.src=item.image_url;
+   pic.alt='Submitted betting-result screenshot: '+(item.caption||item.username||'Unattributed');
+   pic.addEventListener('click',()=>window.open(pic.src,'_blank','noopener'));
+   const caption=document.createElement('figcaption');
+   caption.textContent=item.caption||('Submitted by @'+item.username);
+   const small=document.createElement('small');
+   small.textContent=item.source_type==='owner'?'Owner submitted · approved for display':
+    item.source_type==='whatsapp'?'WhatsApp contributor · approved for display':
+    'Member submitted · approved for display';
+   caption.append(small);fig.append(pic,caption);
+   return fig;
   };
-  track.appendChild(makeGroup());
-  if(list.length>=3){track.appendChild(makeGroup(true));track.classList.add('moving')}
-  else document.getElementById('proofWindow').style.overflowX='auto';
- }catch(e){empty.hidden=false;empty.textContent='Win Proof gallery is unavailable at the moment.';}
-})();
+  // Repeat the REAL approved cards until one group is wider than the
+  // viewport, then mirror the entire group. Translating exactly 50% is
+  // seamless even when only 1–2 approved screenshots exist.
+  let scheduled=false;
+  function layout(){
+   scheduled=false;
+   track.classList.remove('moving');
+   track.replaceChildren();
+   const viewport=Math.max(320,windowEl.clientWidth);
+   const cardWidth=291;
+   const repeats=Math.max(1,Math.ceil((viewport+cardWidth)/Math.max(cardWidth,list.length*cardWidth)));
+   const makeGroup=(duplicate=false)=>{
+    const group=document.createElement('div');group.className='proofGroup';
+    if(duplicate)group.setAttribute('aria-hidden','true');
+    for(let n=0;n<repeats;n++)for(const item of list)group.append(makeCard(item));
+    return group;
+   };
+   const original=makeGroup(),mirror=makeGroup(true);
+   track.append(original,mirror);
+   const distance=Math.max(1,original.getBoundingClientRect().width);
+   track.style.setProperty('--proof-scroll-duration',(distance/43).toFixed(2)+'s');
+   windowEl.hidden=false;
+   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    // Restart animation on a new frame after layout recomputation.
+    requestAnimationFrame(()=>track.classList.add('moving'));
+   }
+  }
+  const redraw=()=>{
+   if(scheduled)return;
+   scheduled=true;requestAnimationFrame(layout);
+  };
+  windowEl.hidden=false;
+  layout();
+  if('ResizeObserver' in window){
+   const observer=new ResizeObserver(redraw);observer.observe(windowEl);
+  }else window.addEventListener('resize',redraw,{passive:true});
+ }catch(e){
+  empty.hidden=false;
+  empty.textContent='Win Proof gallery is temporarily unavailable.';
+ }
+})();;
 </script>
 </body>
 </html>
