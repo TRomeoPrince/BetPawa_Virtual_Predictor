@@ -72,8 +72,8 @@ const $=s=>document.querySelector(s);const page=location.pathname.split('/').fil
 const config={overs:{title:'OVERS',button:'Check Overs',desc:'Goal-over predictions only.'},unders:{title:'UNDERS',button:'Check Unders',desc:'Goal-under predictions only.'},btts:{title:'BTTS',button:'Check BTTS',desc:'Both Teams To Score predictions only.'},'1x2':{title:'1X2',button:'Check 1X2',desc:'Full-time 1 / X / 2 and Double Chance 1X / X2 / 12. Each selection uses its own bookmaker market; research candidates only appear when qualified.'}};const cfg=config[page]||config.overs;
 if(page==='1x2')$('#oneXTwoGuide').hidden=false;
 else {
- $('#topPicksHeading').textContent='Featured selections';
- $('#topPicksSubheading').textContent='Qualified fixtures from the latest prepared matchday';
+ $('#topPicksHeading').textContent='Selections at a glance';
+ $('#topPicksSubheading').textContent='Current-round fixtures · selected markets';
 }document.title=cfg.title+' · BetPawa Predictor';$('#title').textContent=cfg.title;$('#subtitle').textContent=cfg.desc;$('#go').textContent=cfg.button;$('#currentTitle').textContent='Current '+cfg.title+' predictions';document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pct=v=>v==null?'—':(Number(v)*100).toFixed(1)+'%';
 async function json(url,opt){const r=await fetch(url,opt);const t=await r.text();let d;try{d=JSON.parse(t)}catch{d={detail:t}}if(r.status===401){location.href='/login';throw new Error('Please sign in.')}if(r.status===403){throw new Error(d.detail||'Active subscription required.')}if(!r.ok)throw new Error(d.detail||t||r.statusText);return d}
@@ -99,7 +99,7 @@ function adaptiveInfo(p){
  // are internal. The customer only sees actionable risk notices.
  const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
  return warnings.filter(w=>w&&w.status==='RED_FOLDER').map(w=>
-  '<span class="adaptiveRed">Unusual market activity · '+
+  '<span class="adaptiveRed">Market alert · '+
   esc(w.reason==='UNUSUAL_ODDS_INCREASE'
     ?'Odds have risen sharply compared with the current season’s observed prices.'
     :'More matches than usual qualify for this selection.')+
@@ -108,13 +108,13 @@ function adaptiveInfo(p){
 }
 function predictionCard(p,compact=false){
  const selected=selectedKeys.has(keyOf(p));
- const rank=p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
+ const rank=p.research_status!=='adaptive-forward'&&p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
  const experimental=p.research_status==='experimental';
  const research=(p.supports||[]).find(s=>s.research_status);
  const detail=experimental
   ? 'E011 experimental · '+Number(p.top_wins||0).toLocaleString('en-UG')+'/'+Number(p.top_tests||0).toLocaleString('en-UG')+' historical wins/tests · Not a proven profitable strategy'
   :p.research_status==='adaptive-forward'
-    ? 'Selection based on current-season match records'
+    ? ''
     :research?(research.research_status==='watch'?'Limited research evidence':'Recorded historical selection')
   :((p.top_wins!=null&&p.top_tests!=null)?p.top_wins+'/'+p.top_tests+' historical tests':'Historical pattern');
  const support=p.support_count>1?' · '+p.support_count+' private supports':'';
@@ -126,10 +126,7 @@ function predictionCard(p,compact=false){
  const time=experimental
   ?'<div class="meta" style="margin-top:7px">Current round: '+esc(schedule?schedule.text:'Time unavailable')+
    ' · No validated timing pattern</div>'
-  :(p.research_status==='adaptive-forward'
-     ? '<div class="meta" style="margin-top:8px">Verified source matchday window: '+
-       esc(schedule?schedule.text:'Unavailable')+' · No individual kickoff or guaranteed timing rule.</div>'
-     : timeComparison(p));
+  :(p.research_status==='adaptive-forward'?'':timeComparison(p));
  const button=compact?'':'<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
   (selected?'✓ In My Combo':'+ Add to My Combo')+'</button>';
  return '<div class="card '+(selected?'selected':'')+'"><div class="row"><div>'+rank+
