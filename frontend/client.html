@@ -462,18 +462,13 @@ function displayModelRecommendations(data){
   head.setAttribute('aria-label','Show available markets for '+item.home+' versus '+item.away);
   // Only advertise market FAMILIES at fixture level. Exact betting options,
   // win rates, odds and the Combo action belong in expanded fixture details.
-  const groups=new Map([
-   ['btts',null],['overs',null],['unders',null]
-  ]);
   const marketTitles={btts:'BTTS',overs:'OVERS',unders:'UNDERS'};
-  for(const {category} of item.markets){
-   if(groups.has(category)&&groups.get(category)===null){
-    const label=document.createElement('span');
-    label.className='fixtureMarketTag';
-    label.textContent=marketTitles[category];
-    head.append(label);
-   }
-   if(groups.has(category)&&groups.get(category)===null)groups.set(category,true);
+  for(const category of ['btts','overs','unders']){
+   if(!item.markets.some(x=>x.category===category))continue;
+   const label=document.createElement('span');
+   label.className='fixtureMarketTag';
+   label.textContent=marketTitles[category];
+   head.append(label);
   }
   const cue=document.createElement('span');cue.className='fixtureExpandCue';
   cue.textContent='Details';head.append(cue);
