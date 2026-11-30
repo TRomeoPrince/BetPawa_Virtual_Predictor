@@ -26,7 +26,7 @@ class ApiBoundaryTests(unittest.TestCase):
                 with self.subTest(url=url):
                     response=client.get(url)
                     self.assertIn(response.status_code,(401,403))
-                    self.assertEqual(response.headers.get("cache-control"),"private, no-store")
+                    self.assertEqual(response.headers.get("cache-control"),"no-store, private")
 
     def test_public_routes_remain_accessible(self):
         with TestClient(app) as client:
