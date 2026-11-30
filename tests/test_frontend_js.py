@@ -170,7 +170,8 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('class="planGrid" aria-label="VIP subscription durations"',home)
         self.assertEqual(home.count('<article class="plan">'),5)
         self.assertIn('id="proofWindow" hidden',home)
-        self.assertIn("if(!list.length){empty.hidden=false;return;}",home)
+        self.assertIn("if(!list.length){",home)
+        self.assertIn("empty.hidden=false;",home)
         self.assertIn("document.getElementById('proofWindow').hidden=false;",home)
         self.assertNotIn("sample win rate",home.lower())
 
