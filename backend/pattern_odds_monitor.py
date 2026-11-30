@@ -4,6 +4,7 @@ Never invent quotes. Compare only the same league, rule role, market and
 trigger settings from earlier matchdays of the same virtual season.
 The storage holds the first valid quoted price per fixture/market/matchday.
 Subsequent refreshes cannot rewrite history or make the baseline self-referential.
+The baseline is the entire observed CURRENT SEASON, never merely yesterday.
 This is a monitoring signal, never a prediction or a trading instruction.
 """
 from __future__ import annotations
@@ -58,18 +59,19 @@ def _range_status(rows, odds):
     # The observed extrema and robust dispersion are computed entirely from
     # prior quotes; no static 1.40/2.00/2.50 market price is assumed.
     low,high=min(values),max(values)
+    # Owner's Red Folder policy: investigate exceptional upward movements only.
+    # A lower-than-normal price is not a Red Folder trigger in this version.
     unusual_high=odds>high and (odds-middle)>2.5*deviation
-    unusual_low=odds<low and (middle-odds)>2.5*deviation
     return {
-        "status":"RED_FOLDER" if unusual_high or unusual_low else "NORMAL",
-        "direction":"increase" if unusual_high else "decrease" if unusual_low else None,
+        "status":"RED_FOLDER" if unusual_high else "NORMAL",
+        "direction":"increase" if unusual_high else None,
         "observations":len(values),
         "matchdays":days,
         "observed_min":round(low,2),
         "observed_max":round(high,2),
         "observed_median":round(middle,2),
         "observed_mad":round(deviation,3),
-        "note":"Unusual price relative to earlier quoted selections; not proof of a pattern shift."
+        "note":"Unusually high quoted price relative to the current-season range; not proof of manipulation, a loss, or a pattern shift."
     }
 
 
