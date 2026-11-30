@@ -76,6 +76,45 @@ class WinProofTests(unittest.TestCase):
         self.assertEqual(self.guest.get("/api/win-proofs").json()["items"],[])
         self.assertEqual(self.guest.get(f"/api/win-proofs/{proof_id}/image").status_code,404)
 
+    def test_featured_community_is_approved_recent_distinct_and_excludes_owner(self):
+        from backend import win_proofs
+        img=screenshot()
+        owner=self.admin.post("/api/win-proofs",json={"image_base64":img,"consent":True})
+        self.assertEqual(owner.status_code,200,owner.text)
+        self.assertEqual(self.admin.post(
+            "/api/admin/win-proofs/{}/review".format(owner.json()["id"]),
+            json={"decision":"approved"}).status_code,200)
+        self.assertEqual(self.guest.get("/api/win-proofs").json()["featured_community"],[])
+
+        first=self.member.post("/api/win-proofs",json={"image_base64":img,"consent":True})
+        self.assertEqual(first.status_code,200,first.text)
+        self.assertEqual(self.admin.post(
+            "/api/admin/win-proofs/{}/review".format(first.json()["id"]),
+            json={"decision":"approved"}).status_code,200)
+        featured=self.guest.get("/api/win-proofs").json()["featured_community"]
+        self.assertEqual(len(featured),1)
+        self.assertEqual(featured[0]["username"],"proofuser")
+        self.assertEqual(featured[0]["id"],first.json()["id"])
+        self.assertNotIn(owner.json()["id"],[x["id"] for x in featured])
+
+        # Later approvals replace older screenshots for the same contributor.
+        second=self.member.post("/api/win-proofs",json={"image_base64":img,"consent":True})
+        self.assertEqual(second.status_code,200,second.text)
+        self.assertEqual(self.admin.post(
+            "/api/admin/win-proofs/{}/review".format(second.json()["id"]),
+            json={"decision":"approved"}).status_code,200)
+        featured=self.guest.get("/api/win-proofs").json()["featured_community"]
+        self.assertEqual(featured[0]["id"],second.json()["id"])
+        self.assertLessEqual(len(featured),4)
+
+        # A later moderation rejection removes the screenshot from the live list.
+        self.assertEqual(self.admin.post(
+            "/api/admin/win-proofs/{}/review".format(second.json()["id"]),
+            json={"decision":"rejected"}).status_code,200)
+        featured=self.guest.get("/api/win-proofs").json()["featured_community"]
+        self.assertEqual([x["id"] for x in featured],[first.json()["id"]])
+        self.assertEqual(win_proofs.featured_community(1)[0]["id"],first.json()["id"])
+
     def test_admin_bulk_import_labels_as_community_without_exposing_admin_as_winner(self):
         image_bytes = base64.b64decode(screenshot().split(",", 1)[1])
         stream = io.BytesIO()
