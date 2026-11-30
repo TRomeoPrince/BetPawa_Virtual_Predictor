@@ -84,14 +84,27 @@
 <div id="preview" class="preview" hidden>Admin preview — you are viewing the same workspace clients use. Your admin account has full access.</div>
 <section class="statusCard membershipCard" aria-label="Subscription status"><div><div class="eyebrow" style="color:#c6eacb">Your access</div><h2 id="planTitle">Checking subscription…</h2><p id="subText" class="muted"></p></div><div class="membershipActions"><span id="subPill" class="pill inactive">CHECKING</span><a class="membershipManage" href="#subscriptionPlans">Manage subscription →</a></div></section>
 
-<section id="premiumPicksSection" class="premiumSection" aria-label="VIP Top Recommended Premium Picks" hidden>
+<section id="modelRecommendationsSection" class="premiumSection" aria-label="Current VIP market selections" hidden>
  <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">VIP shortlist · available during Free Access</div>
-  <h2>VIP Top Recommended Premium Picks</h2>
-  <p class="premiumInfo" id="premiumPicksMeta">Loading current Premium Picks · Uganda time (EAT)</p>
+  <div class="premiumEyebrow">Live market overview · automatically refreshed</div>
+  <h2>Current Matchday · VIP Market Watch</h2>
+  <p id="modelRecommendationsMeta" class="premiumInfo">Loading the next verified matchday…</p>
+ </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
+ <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
+  <thead><tr><th>League</th><th>Fixture</th><th>Available markets</th></tr></thead>
+  <tbody id="modelRecommendationsRows"></tbody>
+ </table></div>
+ <p class="premiumFoot">Selections refresh from the verified next matchday. Market warnings appear when unusual activity is detected. Research observations are not guarantees of future results. No selections are invented.</p>
+</section>
+
+<section id="premiumPicksSection" class="premiumSection" aria-label="Previously published premium picks and results" hidden>
+ <div class="premiumHeader"><div>
+  <div class="premiumEyebrow">Published selections · results archive</div>
+  <h2>Published Picks &amp; Results</h2>
+  <p class="premiumInfo" id="premiumPicksMeta">Loading published records · Uganda time (EAT)</p>
  </div><button type="button" class="btn" id="refreshPremiumPicks">Refresh picks</button></div>
  <div class="premiumViewTabs" role="tablist" aria-label="VIP predictions view">
-  <button type="button" class="premiumViewTab active" id="premiumLatestTab" role="tab" aria-selected="true" aria-controls="premiumPicksPanel">Latest Picks</button>
+  <button type="button" class="premiumViewTab active" id="premiumLatestTab" role="tab" aria-selected="true" aria-controls="premiumPicksPanel">Latest Published</button>
   <button type="button" class="premiumViewTab" id="premiumPastTab" role="tab" aria-selected="false" aria-controls="premiumPicksPanel">Past Results</button>
  </div>
  <div id="premiumPicksPanel" role="tabpanel" aria-labelledby="premiumLatestTab">
@@ -101,19 +114,6 @@
  </table></div>
  <p class="premiumFoot">BTTS / Over 2.5 indicates two alternative markets, not a guaranteed combination. “Win/loss pattern” is a research watch, not a winner pick. Official match scores are checked after each betting window closes. Pending results remain pending until the source confirms settlement; older matchdays appear separately in Past Results for up to 30 days. Alarm times are reference reminders, not automatic notifications. Historical patterns do not guarantee results; no bets are placed through this page.</p>
  </div>
-</section>
-
-<section id="modelRecommendationsSection" class="premiumSection" aria-label="Top Recommended Picks by market" hidden>
- <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">Automatically prepared · independently screened markets</div>
-  <h2>VIP Recommended Picks · Highest Screened Hit Rates</h2>
-  <p id="modelRecommendationsMeta" class="premiumInfo">Checking the next published matchday…</p>
- </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
- <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
-  <thead><tr><th>League</th><th>Fixture</th><th>Market selections and historical support</th></tr></thead>
-  <tbody id="modelRecommendationsRows"></tbody>
- </table></div>
- <p class="premiumFoot">Featured research requires the exact home/away fixture and specific selection with historical validation (at least 70% over 8 or more matches) and a separate small recent check. BTTS, Overs and Wins remain independent. CRY–TOT requires further verification; BRE–SUN is excluded. No result or return is guaranteed, and unavailable matches are not invented.</p>
 </section>
 
 <section id="dcResearchSection" class="premiumSection" aria-label="Double Chance experimental research" hidden>
@@ -247,72 +247,74 @@ function displayModelRecommendations(data){
  const section=$('modelRecommendationsSection');
  const body=$('modelRecommendationsRows');
  body.replaceChildren();
- const all=data.featured_predictions||[];
- const watches=data.research_watchlist||[];
+ const picks=Array.isArray(data.predictions)?data.predictions:[];
+ const featured=new Set((data.featured_predictions||[]).map(p=>
+  [p.league,p.target_home,p.target_away,p.expected].join('|')));
  const grouped=new Map();
- for(const pick of all){
+ for(const pick of picks){
   const category=marketCategory(pick.expected);
   if(!category)continue;
   const key=[pick.league,pick.target_home,pick.target_away].join('|');
   if(!grouped.has(key))grouped.set(key,{
-   league:pick.league,home:pick.target_home,away:pick.target_away,markets:[],
-   best:0,bestSample:0,hasPair:false
+   league:pick.league,home:pick.target_home,away:pick.target_away,
+   markets:[],featured:0,warnings:0
   });
   const item=grouped.get(key);
-  const research=(pick.supports||[]).find(s=>s.research_status);
-  item.hasPair ||= !!research;
-  const evidence=pick.research_evidence||{};
-  const wins=Number(evidence.validation_wins),tests=Number(evidence.validation_tests);
-  if(Number.isInteger(wins)&&Number.isInteger(tests)&&tests>0&&wins/tests>=item.best){
-   item.best=wins/tests;item.bestSample=tests;
-  }
-  item.markets.push({pick,category,research});
+  const supported=featured.has([pick.league,pick.target_home,pick.target_away,pick.expected].join('|'));
+  item.featured+=Number(supported);
+  const warning=(Array.isArray(pick.adaptive_warning)?pick.adaptive_warning:[])
+   .filter(w=>w&&w.status==='RED_FOLDER');
+  item.warnings+=warning.length;
+  item.markets.push({pick,category,supported,warning});
  }
+ // Show fresh selections without suggesting that unvalidated observations
+ // are independently confirmed winners. Prefer forward-supported matches,
+ // then stable navigation order; do not rank by retrospective hit rate.
  const choices=[...grouped.values()].sort((a,b)=>
-  b.best-a.best||b.bestSample-a.bestSample||Number(b.hasPair)-Number(a.hasPair)
- ).slice(0,12);
- // Empty archive research is not a featured recommendation. Do not display
- // a large blank VIP panel unless there are real current-round selections.
- if(!choices.length){section.hidden=true;return;}
+  b.featured-a.featured||a.league.localeCompare(b.league)||
+  a.home.localeCompare(b.home)).slice(0,12);
  const td=(value,cls)=>{
   const el=document.createElement('td');el.textContent=String(value);
   if(cls)el.className=cls;return el;
  };
  for(const item of choices){
   const tr=document.createElement('tr'),markets=td('');
-  for(const {pick,category,research} of item.markets){
+  for(const {pick,category,supported,warning} of item.markets){
    const link=document.createElement('a');
    link.href='/client/'+category;
    link.className='recMarket';
    const label=pick.expected==='HOME WIN'?item.home+' WIN':
     pick.expected==='AWAY WIN'?item.away+' WIN':pick.expected;
-   const wins=pick.research_evidence?.validation_wins??research?.wins??pick.top_wins;
-   const tests=pick.research_evidence?.validation_tests??research?.tests??pick.top_tests;
-   const evidence=Number.isInteger(wins)&&Number.isInteger(tests)?
-    ' · '+wins+'/'+tests:'';
-   const kind=pick.research_status==='adaptive-forward'
-    ?' · Pattern Test forward-observed (not guaranteed)'
-    :pick.research_evidence?' · screened H2H':' · research';
-   link.textContent=label+evidence+kind;
-   if(research?.research_status==='watch')link.classList.add('recWatch');
+   link.textContent=label;
+   link.title='Open '+category+' market';
    markets.append(link);
+   if(warning.length){
+    const alert=document.createElement('span');
+    alert.className='premiumWatch';
+    alert.style.cssText='display:inline-block;margin:3px 10px 3px 0;font-size:12px;font-weight:800';
+    alert.textContent='Unusual market activity · review carefully';
+    alert.title=warning.some(w=>w.reason==='UNUSUAL_ODDS_INCREASE')?
+      'Exceptional increase in observed current-season odds':
+      'Unusual increase in qualifying selections';
+    markets.append(alert);
+   }
   }
   tr.append(td(item.league),td(item.home+' – '+item.away,'fixture'),markets);
   body.append(tr);
  }
  if(!choices.length){
-  const tr=document.createElement('tr'),cell=td('No stronger archived H2H matches for this published matchday. We do not fill this list with weaker picks.');
+  const tr=document.createElement('tr');
+  const cell=td('No current qualifying selections. New results will appear when the next verified matchday is prepared.');
   cell.colSpan=3;tr.append(cell);body.append(tr);
  }
  const roundWindow=window.BPVRoundTime?.roundWindow(
   data.next_round_open_utc,data.next_round_close_utc);
  $('modelRecommendationsMeta').textContent=
   'Season '+data.season+' · Matchday '+data.next_matchday+
-  (roundWindow?' · Expected play window: '+roundWindow.text:' · Source round time unavailable')+
-  ' · '+all.length+' historically screened featured selections'+
-  (watches.length?' · '+watches.length+' watch-only signals not featured':'')+
-  ' · Venue direction and sample size matter; these are not sure wins.'+
-  (data.prepared_at_utc?' · Prepared '+new Date(data.prepared_at_utc).toLocaleTimeString():'.');
+  (roundWindow?' · '+roundWindow.text:'')+
+  ' · '+choices.length+' fixtures available'+
+  (data.prepared_at_utc?' · Updated '+new Date(data.prepared_at_utc).toLocaleTimeString():'')+
+  ' · Results are not guaranteed.';
  section.hidden=false;
 }
 async function loadModelRecommendations(){
@@ -361,8 +363,8 @@ function selectPremiumView(view){
 }
 function displayPremiumPicks(items){
   premiumLastItems=[...items];
-  // Show exactly one newest published matchday (all selected leagues/markets),
-  // and keep displaying its actual FT results after the betting window closes.
+  // Manual/admin-published picks are distinct from the automatic live
+  // market overview. Move ended selections into Past Results promptly.
   const rounds=new Map();
   for(const item of items){
    const key=premiumRoundKey(item);
@@ -371,7 +373,7 @@ function displayPremiumPicks(items){
    const prior=rounds.get(key);
    if(!prior||close>prior.close)rounds.set(key,{key,close});
   }
-  const recent=[...rounds.values()].filter(x=>x.close>=Date.now()-86400000)
+  const recent=[...rounds.values()].filter(x=>x.close>=Date.now()-600000)
     .sort((a,b)=>b.close-a.close);
   const latestKey=recent.length?recent[0].key:null;
   const isLatest=item=>latestKey!==null&&premiumRoundKey(item)===latestKey;
@@ -388,7 +390,7 @@ function displayPremiumPicks(items){
   const dateText=day=>new Date(day+'T12:00:00+03:00').toLocaleDateString('en-UG',
    {day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Kampala'});
   $('premiumPicksMeta').textContent=items.length?
-   (premiumView==='latest'?'Latest published matchday · ':'Past results · ')+
+   (premiumView==='latest'?'Current published matchday · ':'Past results · ')+
    (dates.length===1?dateText(dates[0]):dateText(dates[0])+' and earlier')+
    ' · '+(leagues.length===1?leagues[0]+' Virtual League':leagues.length+' leagues')+
    ' · Uganda time (EAT)':
