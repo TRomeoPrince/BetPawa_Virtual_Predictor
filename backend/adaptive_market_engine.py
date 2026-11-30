@@ -647,6 +647,13 @@ def advance(context, original):
         # rounds show moderate / shift / verified state for that market only.
         if risk_state and risk_state.get("status") not in ("HIGH_ALERT",):
             warnings.append(risk_state)
+        if status=="NEW_VALIDATED_SHIFT" and not any(
+                w.get("status")=="NEW_PATTERN_VERIFIED" for w in warnings):
+            warnings.append({
+                "status":"NEW_PATTERN_VERIFIED",
+                "reason":"VALIDATED_ALTERNATIVE",
+                "replacement_market":LABELS[market],
+                "conclusion":"Confirmed from subsequent forward observations; not a guarantee."})
         # Warn clearly; no selection is hidden or turned into a certain loss.
         retained.append(_make_public_candidate(item,league,role,market,
                                                 training,forward,status,warnings,
