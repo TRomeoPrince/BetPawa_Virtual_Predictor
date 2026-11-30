@@ -268,8 +268,10 @@
  <div id="adminWinProofList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
  <div class="panel" style="margin-top:22px">
   <h3>Import reviewed owner-submitted betting screenshots</h3>
-  <p class="hint">Upload one ZIP file containing 1–25 privacy-cropped PNG, JPEG, or WebP screenshots (up to 10 MB total). Imported images are published in the homepage gallery as <strong>Community win</strong>, without claiming an unknown username. Only import screenshots whose owners permitted publication.</p>
+  <p class="hint">Upload one ZIP file containing 1–25 privacy-cropped PNG, JPEG, or WebP screenshots (up to 10 MB total). Imported images appear under their individually confirmed contributor, or as owner-submitted when no contributor is specified. Only import screenshots whose owners permitted publication.</p>
   <div class="form"><input type="file" id="winProofZip" accept=".zip,application/zip" aria-label="Select ZIP of approved win screenshots"></div>
+  <label class="hint" for="winProofAttributions">Optional named WhatsApp contributors (one entry per screenshot filename). Only assign names you have confirmed with the original contributor. Supported handles: <strong>king</strong>, <strong>unknown</strong> and <strong>notorious</strong>. Leave others blank to attribute to the owner.</label>
+  <textarea id="winProofAttributions" rows="4" placeholder="owner_original_01.webp = king&#10;owner_original_02.webp = notorious" aria-label="Confirmed contributor for individual original screenshots"></textarea>
   <label class="hint" style="display:flex;align-items:flex-start;gap:10px;margin:12px 0"><input id="winProofRedactionConfirmed" type="checkbox" style="margin-top:2px"><span>I reviewed every screenshot: account balances, bet IDs, emails, phone numbers, and other sensitive details are hidden, and I have permission to publish them.</span></label>
   <button class="btn primary" id="importWinProofZip" type="button">Import and publish reviewed screenshots</button>
  </div>
@@ -1262,10 +1264,22 @@ $('refreshWinProofs').addEventListener('click',()=>BPVFeedback.run($('refreshWin
 $('winProofFilter').addEventListener('change',loadWinProofReviews);
 $('importWinProofZip').addEventListener('click',async()=>{
  const file=$('winProofZip').files[0],confirmed=$('winProofRedactionConfirmed').checked;
+ const attributions={};
+ for(const raw of $('winProofAttributions').value.split(/\r?\n/)){
+  const line=raw.trim();
+  if(!line)continue;
+  const pos=line.lastIndexOf('=');
+  if(pos<1){feedback('Attribution must use filename = contributor.',true);return;}
+  const filename=line.slice(0,pos).trim(),name=line.slice(pos+1).trim().replace(/^@/,'').toLowerCase();
+  if(!['king','unknown','notorious'].includes(name)||!filename||attributions[filename]){
+   feedback('Use unique filenames and one confirmed handle: king, unknown or notorious.',true);return;
+  }
+  attributions[filename]=name;
+ }
  if(!file){feedback('Choose a ZIP of reviewed screenshots first.',true);return;}
  if(file.size>10*1024*1024){feedback('ZIP must be 10 MB or smaller.',true);return;}
  if(!confirmed){feedback('Confirm privacy redaction and permission to publish.',true);return;}
- if(!await BPVDialogs.confirm('Publish these screenshots as owner-submitted betting results? They are not independently verified and must not be presented as separate community members.'))return;
+ if(!await BPVDialogs.confirm('Publish the reviewed screenshots with the contributor names you personally verified? Unattributed images will be owner-submitted. These screenshots are not independently verified betting payouts.'))return;
  const btn=$('importWinProofZip');btn.disabled=true;
  try{
   const archive=await new Promise((resolve,reject)=>{
@@ -1276,10 +1290,10 @@ $('importWinProofZip').addEventListener('click',async()=>{
   });
   const result=await api('/api/admin/win-proofs/import',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({archive_base64:archive,redaction_confirmed:true})
+   body:JSON.stringify({archive_base64:archive,redaction_confirmed:true,attributions})
   });
-  feedback((result.imported||0)+' reviewed community proofs published to the homepage.');
-  $('winProofZip').value='';$('winProofRedactionConfirmed').checked=false;
+  feedback((result.imported||0)+' reviewed screenshots published with confirmed attribution.');
+  $('winProofZip').value='';$('winProofAttributions').value='';$('winProofRedactionConfirmed').checked=false;
   await loadWinProofReviews();
  }catch(e){feedback(e.message,true)}
  finally{btn.disabled=false}

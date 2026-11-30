@@ -170,8 +170,9 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('class="planGrid" aria-label="VIP subscription durations"',home)
         self.assertEqual(home.count('<article class="plan">'),5)
         self.assertIn('id="proofWindow" hidden',home)
-        self.assertIn("if(!list.length){empty.hidden=false;return;}",home)
-        self.assertIn("document.getElementById('proofWindow').hidden=false;",home)
+        self.assertIn("if(!list.length){",home)
+        self.assertIn("empty.hidden=false;",home)
+        self.assertIn("windowEl.hidden=false;",home)
         self.assertNotIn("sample win rate",home.lower())
 
     def test_account_menu_replaces_prominent_client_logout(self):
@@ -352,6 +353,20 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('container-type:inline-size',styles)
         self.assertIn('prefers-reduced-motion:reduce',styles)
         self.assertIn('bpv-live-progress-fill',styles)
+
+    def test_winproof_marquee_runs_with_two_approved_images_and_scales_to_width(self):
+        homepage=(FRONTEND/"index.html").read_text(encoding="utf-8")
+        admin=(FRONTEND/"admin.html").read_text(encoding="utf-8")
+        self.assertIn("winProofCount",homepage)
+        self.assertIn("data.approved_count",homepage)
+        self.assertIn("Math.ceil((viewport+cardWidth)",homepage)
+        self.assertIn("track.append(original,mirror)",homepage)
+        self.assertIn("track.classList.add('moving')",homepage)
+        self.assertNotIn("if(list.length>=3)",homepage)
+        self.assertIn("ResizeObserver",homepage)
+        self.assertIn("prefers-reduced-motion: reduce",homepage)
+        self.assertIn("winProofAttributions",admin)
+        self.assertIn("archive_base64:archive,redaction_confirmed:true,attributions",admin)
 
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js","bpv-live-status.js"):

@@ -373,6 +373,7 @@ class WinProofReview(BaseModel):
 class CuratedWinProofImport(BaseModel):
     archive_base64: str
     redaction_confirmed: bool = False
+    attributions: dict[str, str] = {}
 
 
 class SelectionUpdate(BaseModel):
@@ -1812,7 +1813,8 @@ def api_admin_strategies(request: Request):
 @app.get("/api/win-proofs")
 def api_win_proofs():
     """Public, approved-only user-submitted win screenshot gallery."""
-    return {"items": win_proofs.public_gallery()}
+    return {"items": win_proofs.public_gallery(),
+            "approved_count":win_proofs.public_approved_count()}
 
 
 @app.get("/api/win-proofs/{proof_id}/image")
@@ -1886,6 +1888,7 @@ def api_import_curated_win_proofs(payload: CuratedWinProofImport, request: Reque
     try:
         count = win_proofs.import_curated_archive(
             int(account["id"]), payload.archive_base64, payload.redaction_confirmed,
+            payload.attributions,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc))
