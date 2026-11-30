@@ -402,8 +402,33 @@ def advance(context, original):
         if s.startswith("UNDER"):return "unders"
         if "BTTS" in s:return "btts"
         return None
-    retained=[p for p in original
-              if (p.get("league"),category_of(p.get("expected"))) not in promoted]
+    # Also show evidence-based Red Folder warnings on legacy fixtures while
+    # their new Pattern Test replacements are still prospectively learning.
+    # Warnings never remove these selections or assert bookmaker intent.
+    observed_warnings=defaultdict(list)
+    for (league,role,market,home,away),q in price_rows.items():
+        if q.get("odds_monitor",{}).get("status")=="RED_FOLDER":
+            observed_warnings[(league,home.casefold(),away.casefold(),LABELS[market])].append({
+                "status":"RED_FOLDER","reason":"UNUSUAL_ODDS_INCREASE",
+                "quoted_odds":q["odds_monitor"].get("quoted_odds"),
+                "observed_max":q["odds_monitor"].get("observed_max")})
+        surge=count_surges.get((league,role,market))
+        if surge and any(item["home"]==home and item["away"]==away
+                         for item in picks_by_role.get((league,role,market),[])):
+            observed_warnings[(league,home.casefold(),away.casefold(),LABELS[market])].append(surge)
+    retained=[]
+    for p in original:
+        if (p.get("league"),category_of(p.get("expected"))) in promoted:
+            continue
+        key=(p.get("league"),str(p.get("target_home","")).casefold(),
+             str(p.get("target_away","")).casefold(),
+             str(p.get("expected","")).strip())
+        warnings=observed_warnings.get(key,[])
+        if warnings:
+            copied=dict(p)
+            copied["adaptive_warning"]=list({w["reason"]:w for w in warnings}.values())
+            retained.append(copied)
+        else:retained.append(p)
     for league,category,role,market,item,training,forward,status,warning in activated:
         quote=price_rows.get((league,role,market,item["home"],item["away"]),{})
         odd_notice=quote.get("odds_monitor") or {}
