@@ -176,12 +176,14 @@
   function activate(){
     const hash=decodeURIComponent(location.hash.replace(/^#/,""));
     const target=Object.prototype.hasOwnProperty.call(sectionNames,hash)?document.getElementById(hash):null;
-    const detail=Boolean(target);
+    const detail=Boolean(target&&hash!=="dashboardRoiCalculator");
     document.body.classList.toggle("bpv-dashboard-home-mode",!detail);
     document.body.classList.toggle("bpv-dashboard-detail-mode",detail);
     for(const child of main.children)child.classList.remove("bpv-active-detail");
     if(detail){
-      target.classList.add("bpv-active-detail");
+      let visible=target;
+      while(visible.parentElement&&visible.parentElement!==main)visible=visible.parentElement;
+      visible.classList.add("bpv-active-detail");
       title.querySelector("h1").textContent=sectionNames[hash];
       title.classList.add("bpv-active-detail");
       requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
