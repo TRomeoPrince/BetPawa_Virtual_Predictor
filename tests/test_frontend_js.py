@@ -382,6 +382,22 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('grid-template-columns:repeat(4,minmax(0,1fr))',page)
         self.assertIn('prefers-reduced-motion:reduce',page)
 
+    def test_admin_warning_is_compact_and_does_not_toggle_checkbox(self):
+        page=(FRONTEND/"admin.html").read_text(encoding="utf-8")
+        self.assertIn('summary.textContent="High Alert · Unusual odds increase · Details"',page)
+        self.assertIn('warning=document.createElement("details")',page)
+        self.assertIn('warning.className="patternOddsWarning"',page)
+        self.assertIn('body.className="patternOddsBody"',page)
+        self.assertIn('Earlier observed range',page)
+        self.assertIn('Current recorded odds',page)
+        self.assertIn('if(warning)parent.append(warning)',page)
+        self.assertIn('parent.append(row);',page)
+        self.assertNotIn('row.append(warning)',page)
+        self.assertNotIn('warning.textContent="RED FOLDER',page)
+        self.assertIn('.patternOddsFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))',page)
+        self.assertIn('word-break:normal',page)
+        self.assertIn('An unusual price does not guarantee a win or loss.',page)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js","bpv-live-status.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
