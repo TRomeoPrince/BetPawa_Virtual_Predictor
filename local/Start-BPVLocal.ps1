@@ -33,6 +33,17 @@ function Test-Ready {
     }
 }
 
+function Open-App {
+    $chrome = Find-Chrome
+    if ($chrome) {
+        Write-Step 'Opening the Chrome application window.'
+        Start-Process -FilePath $chrome -ArgumentList @("--app=$Url","--window-size=1220,850")
+    } else {
+        Write-Step 'Chrome was not located. Opening in the default browser.'
+        Start-Process $Url
+    }
+}
+
 New-Item -ItemType Directory -Path $Work -Force | Out-Null
 $venvPython = Join-Path $Root '.venv-bpv-local\Scripts\python.exe'
 if (!(Test-Path $venvPython)) {
@@ -75,17 +86,6 @@ if (Test-Path $pidFile) {
 $listener = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue
 if ($listener) {
     throw "Port $Port is already occupied. BPV will NOT terminate another program. Stop that app or check $pidFile."
-}
-
-function Open-App {
-    $chrome = Find-Chrome
-    if ($chrome) {
-        Write-Step 'Opening the Chrome application window.'
-        Start-Process -FilePath $chrome -ArgumentList @("--app=$Url","--window-size=1220,850")
-    } else {
-        Write-Step 'Chrome was not located. Opening in the default browser.'
-        Start-Process $Url
-    }
 }
 
 # Local secrets / accounts are isolated. Never point this at the Railway volume.
