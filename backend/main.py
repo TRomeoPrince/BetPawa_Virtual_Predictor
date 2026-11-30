@@ -716,6 +716,28 @@ def bpv_stadium_dashboard_script():
     )
 
 
+@app.get("/bpv-home-dashboard.js")
+def bpv_home_dashboard_script():
+    """Serve the live compact client dashboard presentation, never private data."""
+    return FileResponse(
+        ROOT / "frontend" / "bpv-home-dashboard.js",
+        media_type="text/javascript; charset=utf-8",
+        headers={"Cache-Control": "no-store, max-age=0",
+                 "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/bpv-admin-home.js")
+def bpv_admin_home_script():
+    """Serve admin dashboard presentation; admin data stays behind authorization."""
+    return FileResponse(
+        ROOT / "frontend" / "bpv-admin-home.js",
+        media_type="text/javascript; charset=utf-8",
+        headers={"Cache-Control": "no-store, max-age=0",
+                 "X-Content-Type-Options": "nosniff"},
+    )
+
+
 @app.get("/bpv-themes.js")
 def bpv_theme_script():
     return FileResponse(

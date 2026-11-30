@@ -3281,3 +3281,111 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 @media(max-width:410px){
  :root[data-bpv-theme] .bpv-admin-kpis{grid-template-columns:1fr}
 }
+
+
+/* Compact home and persistent navigation, using unchanged per-theme colors. */
+:root[data-bpv-theme] body.bpv-dashboard-home-mode .stadium-content > :not(#bpv-home-dashboard),
+:root[data-bpv-theme] body.bpv-dashboard-detail-mode .stadium-content > :not(.bpv-active-detail){
+  display:none!important;
+}
+:root[data-bpv-theme] .bpv-home-compact{width:100%;max-width:100%;padding:0 0 14px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-hero{
+  grid-template-columns:minmax(0,1.9fr) minmax(220px,.75fr);
+  padding:19px 23px;gap:16px;margin-bottom:12px;
+}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-hero h1{
+  font-size:clamp(23px,2.5vw,31px);margin:0 0 5px;
+}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-subtitle{margin:0 0 12px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-subscription{padding:14px 16px;gap:6px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-plan{font-size:20px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-stats{gap:10px;margin-bottom:15px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-stat{padding:13px 15px;gap:5px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-stat-value{font-size:clamp(19px,2.2vw,27px)}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-section{margin-bottom:15px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-section h2{margin-bottom:9px}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-shortcuts{
+  grid-template-columns:repeat(8,minmax(0,1fr));gap:8px
+}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-shortcut{
+  min-height:78px;padding:9px 4px;gap:6px;font-size:11px;line-height:1.3
+}
+:root[data-bpv-theme] .bpv-home-compact .bpv-home-shortcut-icon{
+  min-width:29px;height:29px;font-size:15px
+}
+:root[data-bpv-theme] .bpv-home-summary-row{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px
+}
+:root[data-bpv-theme] .bpv-home-mini{
+  min-height:132px;display:flex;flex-direction:column;gap:3px;padding:14px 16px
+}
+:root[data-bpv-theme] .bpv-home-mini .bpv-home-panel-head{margin-bottom:5px}
+:root[data-bpv-theme] .bpv-home-mini h2{font-size:15px}
+:root[data-bpv-theme] .bpv-home-big-number{
+  font-variant-numeric:tabular-nums;font-size:clamp(25px,3vw,33px);
+  letter-spacing:-.035em;color:var(--bpv-text)
+}
+:root[data-bpv-theme] .bpv-home-mini .bpv-home-muted{margin:0}
+:root[data-bpv-theme] .bpv-home-roi{
+  border:1px solid var(--bpv-border);border-radius:12px;
+  background:var(--bpv-surface);margin-top:12px;
+}
+:root[data-bpv-theme] .bpv-home-roi>summary{
+  min-height:43px;cursor:pointer;padding:12px 16px;
+  color:var(--bpv-link);font-weight:850;list-style:auto;
+}
+:root[data-bpv-theme] .bpv-home-roi .bpv-home-calculator{
+  margin:6px 12px 12px!important;
+  max-width:calc(100% - 24px);border-radius:11px
+}
+/* The sidebar remains within reach; scrolling the content never scrolls it away. */
+@media(min-width:761px){
+ :root[data-bpv-theme] .stadium-shell .bpv-sidebar{
+   position:sticky;top:9px;align-self:start;
+   min-height:0;height:calc(100dvh - 18px);
+   max-height:calc(100dvh - 18px);overflow-y:auto;
+   scrollbar-width:thin;
+ }
+ :root[data-bpv-theme] .stadium-shell .bpv-account-menu{margin-top:auto}
+}
+@media(max-width:760px){
+ :root[data-bpv-theme] .stadium-shell.bpv-wide-content .bpv-mobile-bar{
+   position:sticky;top:0;z-index:120;
+   box-shadow:var(--bpv-shadow);
+   margin:-8px -5px 12px;
+ }
+ :root[data-bpv-theme] .bpv-home-compact .bpv-home-hero{
+   grid-template-columns:minmax(0,1fr);gap:10px;padding:15px
+ }
+ :root[data-bpv-theme] .bpv-home-compact .bpv-home-stats{
+   grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+ :root[data-bpv-theme] .bpv-home-compact .bpv-home-shortcuts{
+   grid-template-columns:repeat(4,minmax(0,1fr))
+ }
+ :root[data-bpv-theme] .bpv-home-summary-row{grid-template-columns:minmax(0,1fr)}
+ :root[data-bpv-theme] .bpv-home-mini{min-height:110px}
+}
+@media(max-width:390px){
+ :root[data-bpv-theme] .bpv-home-compact .bpv-home-shortcuts{
+   grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}
+/* Admin navigation is sticky, with dropdown sections that do not push content. */
+:root[data-bpv-theme] .bpv-admin-nav{
+ position:sticky;top:0;z-index:150;padding:9px;
+ background:var(--bpv-bg);border:1px solid var(--bpv-border);
+ border-radius:13px;box-shadow:var(--bpv-shadow);
+}
+:root[data-bpv-theme] .bpv-admin-nav-group{position:relative}
+:root[data-bpv-theme] .bpv-admin-nav-group[open] .bpv-admin-nav-sub{
+ position:absolute;top:calc(100% + 6px);left:0;z-index:151;
+ min-width:min(270px,85vw);max-height:60dvh;overflow-y:auto;
+ display:flex;flex-direction:column;flex-wrap:nowrap;
+ padding:10px;border:1px solid var(--bpv-border);
+ border-radius:12px;background:var(--bpv-surface);
+ box-shadow:var(--bpv-shadow);
+}
+:root[data-bpv-theme] .bpv-admin-nav-group .bpv-admin-nav-sub .btn{
+ min-height:43px;text-align:left;
+}

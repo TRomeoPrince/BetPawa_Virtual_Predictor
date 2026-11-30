@@ -197,7 +197,7 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.membershipManage',css)
         for page in ("client.html","market.html","picks.html"):
             content=(FRONTEND / page).read_text(encoding="utf-8")
-            self.assertIn('/bpv-stadium-dashboard.js?v='+'bpv-unified-home-20261130',content)
+            self.assertIn('/bpv-stadium-dashboard.js?v='+'compact-live-20261130b',content)
 
     def test_client_dashboard_starts_with_membership_then_results(self):
         client=(FRONTEND / "client.html").read_text(encoding="utf-8")
@@ -209,7 +209,7 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('membership.insertAdjacentElement("afterend",overview)',shell)
         self.assertIn('el("h2","","My Picks & Performance")',shell)
         self.assertNotIn('Client Wins & Graded Picks',shell)
-        self.assertIn('/bpv-stadium-dashboard.js?v=bpv-unified-home-20261130',client)
+        self.assertIn('/bpv-stadium-dashboard.js?v=compact-live-20261130b',client)
 
     def test_floating_account_window_has_arrow_and_outside_dismissal(self):
         shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")

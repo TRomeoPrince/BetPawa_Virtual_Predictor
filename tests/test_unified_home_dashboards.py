@@ -10,15 +10,17 @@ THEMES=(ROOT/"frontend/bpv-themes.css").read_text(encoding="utf-8")
 
 class UnifiedHomeTests(unittest.TestCase):
     def test_client_dashboard_has_real_account_and_performance_sources(self):
-        self.assertIn('src="/bpv-home-dashboard.js?v=bpv-unified-home-20261130"',CLIENT)
+        self.assertIn('src="/bpv-home-dashboard.js?v=compact-live-20261130b"',CLIENT)
         for endpoint in ("/api/auth/me","/api/client/picks?","/api/client/bet-journal?",
                          "/api/referrals/wallet","/api/win-proofs/mine",
                          "/api/recommended-picks"):
             self.assertIn(endpoint,HOME)
         self.assertIn('window.addEventListener("hashchange",activate)',HOME)
         self.assertIn('visible.classList.add("bpv-active-detail")',HOME)
-        self.assertIn("renderPicks()",HOME)
-        self.assertIn('String(p.target_home||"?")',HOME)
+        self.assertIn("const vipCard=summaryCard",HOME)
+        self.assertIn("vipCount.textContent=number(unique.size)",HOME)
+        self.assertNotIn("Current market picks",HOME)
+        self.assertNotIn("fixtureMarketDisclosure",HOME)
         self.assertNotIn("innerHTML=",HOME)
 
     def test_account_security_is_not_a_dashboard_panel(self):
@@ -37,7 +39,7 @@ class UnifiedHomeTests(unittest.TestCase):
 
     def test_admin_home_preserves_all_tools_and_uses_real_data(self):
         self.assertIn('id="bpvAdminHome"',ADMIN)
-        self.assertIn('src="/bpv-admin-home.js?v=bpv-unified-home-20261130"',ADMIN)
+        self.assertIn('src="/bpv-admin-home.js?v=compact-live-20261130b"',ADMIN)
         self.assertIn('window.BPVAdminHome?.render(state)',ADMIN)
         for target in ("clients","requests","purchases","free-releases","referral-wallets",
                        "promotions","strategies","pattern-partners","pattern-test",

@@ -4,8 +4,8 @@
 <script src="/bpv-themes.js"></script>
 <script src="/bpv-round-times.js"></script>
 <script defer src="/bpv-live-status.js?v=20261130"></script>
-<script defer src="/bpv-stadium-dashboard.js?v=bpv-unified-home-20261130"></script>
-<script defer src="/bpv-home-dashboard.js?v=bpv-unified-home-20261130"></script>
+<script defer src="/bpv-stadium-dashboard.js?v=compact-live-20261130b"></script>
+<script defer src="/bpv-home-dashboard.js?v=compact-live-20261130b"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f9f1">
@@ -141,7 +141,7 @@
 .premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
 @media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css?v=bpv-unified-home-20261130">
+<link rel="stylesheet" href="/bpv-themes.css?v=compact-live-20261130b">
 </head>
 <body>
 <header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a></div></div></header>
@@ -792,13 +792,14 @@ async function load(){
     account=(await api('/api/auth/me')).account;
     if(account.must_change_password){location.assign('/password-setup');return}
     showAccount();
-    refreshMyWinProofs();
-    loadPremiumPicks();
-    loadModelRecommendations();
-    loadPicksPreview();
+    // Heavy detail sections load only when opened, not on the home dashboard.
+    loadActiveDetail();
     const [plans]=await Promise.all([api('/api/plans'),refreshRequests()]);
     renderPlans((plans.plans||[]).filter(p=>['daily','weekly','monthly','annual','lifetime'].includes(p.code)));
-    if(account.role!=='admin'){loadReferrals();loadWallet(); if(!(account.subscription||{}).is_active)refreshFreeAccess();}
+    if(account.role!=='admin'){
+      if(location.hash==='#referrals'){loadReferrals();loadWallet();}
+      if(!(account.subscription||{}).is_active)refreshFreeAccess();
+    }
   }catch(error){if(!account)showFeedback('requestMessage',error.message,true);else showFeedback('requestMessage','Unable to load all account details: '+error.message,true)}
 }
 async function requestPlan(code){
@@ -937,8 +938,22 @@ $('premiumPastTab').addEventListener('click',()=>selectPremiumView('past'));
 $('refreshPremiumPicks').addEventListener('click',()=>BPVFeedback.run($('refreshPremiumPicks'),loadPremiumPicks));
 $('refreshModelRecommendations').addEventListener('click',()=>BPVFeedback.run($('refreshModelRecommendations'),loadModelRecommendations));
 $('refreshDcResearch').addEventListener('click',()=>BPVFeedback.run($('refreshDcResearch'),loadModelRecommendations));
+function loadActiveDetail(){
+ if(!account)return;
+ const hash=location.hash;
+ if(hash==='#modelRecommendationsSection'||hash==='#premiumPicksSection'){
+   loadPremiumPicks();loadModelRecommendations();
+ }else if(hash==='#winProofSubmit')refreshMyWinProofs();
+ else if(hash==='#picksHub')loadPicksPreview();
+ else if(hash==='#referrals'&&account.role!=='admin'){loadReferrals();loadWallet();}
+}
+window.addEventListener('hashchange',loadActiveDetail);
 load();
-setInterval(()=>{if(account&&document.visibilityState==='visible'){loadPremiumPicks();loadModelRecommendations()}},60000);
+setInterval(()=>{
+ if(account&&document.visibilityState==='visible'&&
+  (location.hash==='#modelRecommendationsSection'||location.hash==='#premiumPicksSection'))
+  {loadPremiumPicks();loadModelRecommendations();}
+},60000);
 
 /* Presence counts only active, visible, signed-in browser tabs. */
 (()=>{
