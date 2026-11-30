@@ -163,7 +163,11 @@ class AdaptiveForwardTests(unittest.TestCase):
         try:
             for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts","adaptive_admin_candidates"):
                 found={r[0] for r in con.execute("SELECT DISTINCT season FROM "+table)}
-                self.assertEqual(found,{"139901"})
+                # The per-candidate freeze table remains empty if no
+                # admin-equivalent historical candidate was available.
+                self.assertTrue(found.issubset({"139901"}))
+                if table!="adaptive_admin_candidates":
+                    self.assertEqual(found,{"139901"})
         finally:con.close()
 
     def test_bad_source_leaves_legacy_predictions_visible(self):
