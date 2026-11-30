@@ -2911,3 +2911,96 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
   animation:none;
  }
 }
+
+
+/* Performance-stat cards: theme-aware optical borders, no box-size changes.
+   Background layers remain on pseudo-elements; source labels/values stay above them. */
+@property --bpv-stat-orbit {
+ syntax:"<angle>";
+ inherits:false;
+ initial-value:0deg;
+}
+:root[data-bpv-theme] .stadium-stats{align-items:stretch}
+:root[data-bpv-theme] .stadium-stat{
+ position:relative;isolation:isolate;min-width:0;
+ border-bottom:1px solid var(--bpv-border);
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease;
+ --bpv-stat-glow:var(--bpv-primary);
+ --bpv-stat-light:color-mix(in srgb,var(--bpv-primary) 56%,var(--bpv-highlight));
+ --bpv-stat-deep:color-mix(in srgb,var(--bpv-primary) 74%,var(--bpv-text));
+}
+:root[data-bpv-theme] .stadium-stat > *{position:relative;z-index:1}
+:root[data-bpv-theme] .stadium-stat::before,
+:root[data-bpv-theme] .stadium-stat::after{
+ content:"";position:absolute;pointer-events:none;z-index:0;
+}
+:root[data-bpv-theme] .stadium-stat::before{
+ height:2.5px;left:5px;right:5px;bottom:0;
+ border-radius:0 0 12px 12px;
+ background:linear-gradient(90deg,
+   var(--bpv-stat-deep) 0%,var(--bpv-stat-glow) 29%,
+   var(--bpv-stat-light) 48%,var(--bpv-stat-glow) 63%,var(--bpv-stat-deep) 100%);
+ background-size:250% 100%;
+ animation:bpv-stat-bottom-flow 5s linear infinite;
+ animation-play-state:paused;
+}
+:root[data-bpv-theme] .stadium-stat:nth-child(2)::before{animation-delay:-1.2s}
+:root[data-bpv-theme] .stadium-stat:nth-child(3)::before{animation-delay:-2.6s}
+:root[data-bpv-theme] .stadium-stat:nth-child(4)::before{animation-delay:-3.9s}
+:root[data-bpv-theme] .stadium-stat::after{
+ inset:-1px;border-radius:inherit;padding:2px;opacity:0;
+ background:conic-gradient(from var(--bpv-stat-orbit),
+    transparent 0deg,transparent 260deg,
+    var(--bpv-stat-deep) 293deg,
+    var(--bpv-stat-light) 322deg,
+    var(--bpv-stat-glow) 345deg,transparent 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
+ transition:opacity .28s ease;
+ animation:bpv-stat-perimeter 2.6s linear infinite;
+ animation-play-state:paused;
+}
+:root[data-bpv-theme] .stadium-stat:nth-child(2)::after{animation-delay:-.65s}
+:root[data-bpv-theme] .stadium-stat:nth-child(3)::after{animation-delay:-1.3s}
+:root[data-bpv-theme] .stadium-stat:nth-child(4)::after{animation-delay:-1.95s}
+@keyframes bpv-stat-bottom-flow{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes bpv-stat-perimeter{to{--bpv-stat-orbit:360deg}}
+@media(hover:hover) and (pointer:fine){
+ :root[data-bpv-theme] .stadium-stat:hover{
+  transform:translateY(-4px);
+  border-color:color-mix(in srgb,var(--bpv-primary) 52%,var(--bpv-border));
+  box-shadow:0 13px 27px color-mix(in srgb,var(--bpv-primary) 16%,transparent),
+   inset 0 1px 0 color-mix(in srgb,var(--bpv-highlight) 19%,transparent);
+ }
+ :root[data-bpv-theme] .stadium-stat:hover::after{opacity:1}
+ :root[data-bpv-theme] .stadium-stat:hover::before{opacity:.42}
+}
+@media(hover:none){
+ :root[data-bpv-theme] .stadium-stat:active{transform:translateY(-2px);border-color:var(--bpv-primary)}
+ :root[data-bpv-theme] .stadium-stat:active::after{opacity:.45}
+}
+:root[data-bpv-theme] .stadium-stat.bpv-stat-visible::before{animation-play-state:running}
+@media(hover:hover) and (pointer:fine){
+ :root[data-bpv-theme] .stadium-stat.bpv-stat-visible:hover::after{animation-play-state:running}
+}
+@media(hover:none){
+ :root[data-bpv-theme] .stadium-stat.bpv-stat-visible:active::after{animation-play-state:running}
+}
+:root[data-bpv-theme] .stadium-stats.bpv-stats-paused .stadium-stat::before,
+:root[data-bpv-theme] .stadium-stats.bpv-stats-paused .stadium-stat::after{animation-play-state:paused!important}
+:root[data-bpv-theme] .stadium-stat.bpv-stat-updated:not(:hover){
+ animation:bpv-stat-value-pulse .85s ease-out 1;
+}
+@keyframes bpv-stat-value-pulse{
+ 0%,100%{outline:0 solid transparent;outline-offset:0}
+ 45%{outline:2px solid color-mix(in srgb,var(--bpv-primary) 32%,transparent);outline-offset:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-bpv-theme] .stadium-stat{transition:none!important;transform:none!important}
+ :root[data-bpv-theme] .stadium-stat::before,
+ :root[data-bpv-theme] .stadium-stat::after{animation:none!important;transition:none!important}
+ :root[data-bpv-theme] .stadium-stat::after{opacity:0!important}
+ :root[data-bpv-theme] .stadium-stat.bpv-stat-updated{animation:none!important}
+}
