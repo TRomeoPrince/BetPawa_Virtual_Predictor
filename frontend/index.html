@@ -89,7 +89,7 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 <header><div class="wrap nav"><a class="brand" href="/"><span class="mark" aria-hidden="true">BP</span><span>BetPawa Predictor</span></a><nav class="links" aria-label="Main navigation"><a href="#features">Features</a><a href="#how">How it works</a><a href="/purchase">Purchase access</a><a class="button small" href="/signup">Join free <span aria-hidden="true">→</span></a></nav></div></header>
 <main>
 <section class="wrap hero"><div><div class="eyebrow"><span class="dot"></span> Virtual football research dashboard</div><h1>Follow the patterns.<br><span>Track the results.</span></h1><p class="lead">Explore historical-pattern predictions across goal totals, BTTS and match outcomes. Build your own combo and follow what actually happened, all in one private dashboard.</p><div class="cta"><a class="button" href="/signup">Create free account <span aria-hidden="true">→</span></a><a class="button alt" href="/login">Sign in</a></div><p class="fine">Register for access to public previews whenever they're released, or choose a VIP plan and upload proof for manual payment verification. Historical performance does not guarantee future results.</p></div>
-<div class="preview" aria-label="Interactive illustration of the BPV market workspace"><div class="previewTop"><b>Prediction workspace</b><span>Interactive demo · illustrative</span></div><div class="mockTitle" id="demo-market-title">Select a market to explore</div><div class="tiles" role="group" aria-label="Explore prediction market types"><button class="tile is-selected" type="button" data-demo-market="overs" aria-pressed="true"><span class="symbol" aria-hidden="true">↗</span><strong>Overs</strong><small>Goal totals</small></button><button class="tile" type="button" data-demo-market="unders" aria-pressed="false"><span class="symbol" aria-hidden="true">↘</span><strong>Unders</strong><small>Goal totals</small></button><button class="tile" type="button" data-demo-market="btts" aria-pressed="false"><span class="symbol" aria-hidden="true">⇄</span><strong>BTTS</strong><small>Both teams score</small></button><button class="tile" type="button" data-demo-market="wins" aria-pressed="false"><span class="symbol" aria-hidden="true">✓</span><strong>1X2</strong><small>Match outcomes</small></button></div><div class="demoDetail" role="status" aria-live="polite" aria-atomic="true"><div class="demoLabel">Inside your dashboard</div><strong id="demo-heading">Over goal totals</strong><p id="demo-description">Study qualifying goal-total selections by league and matchday, then review completed outcomes.</p><div class="demoSteps"><span>Choose league</span><span>Review records</span><span>Track results</span></div><small>Feature illustration only · no live fixture or performance data shown.</small></div><div class="previewBottom"><div><strong>My Combo</strong><span>Save your selections and track their results.</span></div><a href="/signup" class="demoOpen" aria-label="Create account to open your dashboard">Open workspace →</a></div></div></section>
+</section>
 <section id="features" class="section"><div class="wrap"><div class="sectionHead"><div class="kicker">Your workspace</div><h2>Useful insights, without the clutter.</h2><p>Predictions, matchday fixtures and your own tracked results stay organized by market.</p></div><div class="featureGrid"><article class="feature"><div class="symbol" aria-hidden="true">◈</div><h3>Market-specific picks</h3><p>View qualifying predictions by league and market. Some markets may have no picks when no rule qualifies.</p></article><article class="feature"><div class="symbol" aria-hidden="true">☷</div><h3>My Combo</h3><p>Select the predictions you want to follow and revisit their final results.</p></article><article class="feature"><div class="symbol" aria-hidden="true">◷</div><h3>Personal performance</h3><p>See won, lost and pending outcomes for your saved prediction history.</p></article></div></div></section>
 
 <section id="win-proof" class="winProofSection" aria-label="Win Proof">
@@ -116,28 +116,7 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
 
 <script>
 
-(function initMarketTour(){
- const entries={
-  overs:["Over goal totals","Study qualifying goal-total selections by league and matchday, then review completed outcomes."],
-  unders:["Under goal totals","Inspect historical Under-market selections and see whether each published prediction settled."],
-  btts:["Both teams to score","Explore BTTS Yes or No selections with their leagues, matchdays, and recorded outcomes."],
-  wins:["1X2 match outcomes","Review Home, Draw, and Away market selections where the platform has qualifying records."]
- };
- const buttons=Array.from(document.querySelectorAll('[data-demo-market]'));
- const heading=document.getElementById('demo-heading');
- const description=document.getElementById('demo-description');
- function selectMarket(id){
-  const item=entries[id];if(!item)return;
-  heading.textContent=item[0];description.textContent=item[1];
-  buttons.forEach(button=>{
-   const active=button.dataset.demoMarket===id;
-   button.classList.toggle('is-selected',active);
-   button.setAttribute('aria-pressed',String(active));
-  });
- }
- buttons.forEach(button=>button.addEventListener('click',()=>selectMarket(button.dataset.demoMarket)));
- selectMarket('overs');
-})();
+
 
 (async function loadWinProofGallery(){
  const track=document.getElementById('proofTrack');
