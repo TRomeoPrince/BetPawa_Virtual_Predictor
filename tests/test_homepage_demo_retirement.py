@@ -5,11 +5,11 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
 class HomepageAndProofAccessTests(unittest.TestCase):
-    def test_obsolete_illustrative_demo_is_removed(self):
+    def test_restored_homepage_demo_has_no_illustrative_badge(self):
         html=(ROOT/"frontend/index.html").read_text(encoding="utf-8")
         self.assertNotIn("Interactive demo · illustrative",html)
-        self.assertNotIn("initMarketTour",html)
-        self.assertNotIn("data-demo-market",html)
+        self.assertIn("initMarketTour",html)
+        self.assertIn("data-demo-market",html)
         self.assertIn('id="win-proof"',html)
         self.assertIn('href="/signup"',html)
 
