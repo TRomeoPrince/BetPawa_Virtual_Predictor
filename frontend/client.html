@@ -49,12 +49,23 @@
 .vipComboBtn[aria-pressed="true"]{background:var(--bpv-primary,#17694c);
  color:var(--bpv-on-primary,#fff)}
 .vipComboBtn:disabled{opacity:.55;cursor:wait}
-.vipMarketRisk{border-left:3px solid var(--bpv-danger,#bd5b65);
- background:var(--bpv-negative-bg,#fae9ea);border-radius:6px;
- padding:5px 9px;font-size:12px;line-height:1.45;color:var(--bpv-text,#173c2b)}
-.vipMarketRisk summary{cursor:pointer;color:var(--bpv-danger,#bd5b65);
- font-weight:800}
-.vipMarketRisk p{margin:6px 0 0;font-weight:500;color:var(--bpv-text,#173c2b)}
+.vipMarketRisk{--risk-tone:var(--bpv-danger,#bd5b65);
+ border:1px solid color-mix(in srgb,var(--risk-tone) 35%,transparent);
+ border-left:3px solid var(--risk-tone);border-radius:10px;
+ background:color-mix(in srgb,var(--risk-tone) 6%,transparent);
+ padding:9px 11px;font-size:12px;line-height:1.5;
+ color:var(--bpv-text,#e5f5f1);max-width:360px}
+.vipMarketRisk[data-level="moderate"]{--risk-tone:var(--bpv-warning,#c68b26)}
+.vipMarketRisk[data-level="shift"]{--risk-tone:var(--bpv-link,#3d9cb4)}
+.vipMarketRisk[data-level="verified"]{--risk-tone:var(--bpv-success,#16b885)}
+.vipMarketRisk summary{cursor:pointer;color:var(--risk-tone);font-weight:800;list-style-position:inside}
+.vipMarketRisk[open] summary{margin-bottom:7px}
+.vipMarketRisk p{margin:6px 0 0;font-weight:500;color:var(--bpv-text,#e5f5f1)}
+.vipRiskFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 8px}
+.vipRiskFact{background:var(--bpv-raised,rgba(255,255,255,.07));border:1px solid var(--bpv-border,rgba(255,255,255,.12));border-radius:8px;padding:8px;min-width:0}
+.vipRiskFact small{display:block;color:var(--bpv-muted,#a5babe);font-size:10px;margin-bottom:2px}
+.vipRiskFact strong{font-variant-numeric:tabular-nums;font-size:16px;color:var(--bpv-text,#e5f5f1)}
+.vipRiskFootnote{font-size:11px;opacity:.85}
 .vipMarketRisk summary:focus-visible,.vipComboBtn:focus-visible{
  outline:2px solid var(--bpv-link,#17694c);outline-offset:2px}
 @media(max-width:600px){.vipMarketChoice{max-width:100%;margin-right:5px}
@@ -270,36 +281,43 @@ function vipPickKey(p){
  return [p.league,p.target_home,p.target_away,p.expected].join('|');
 }
 function vipRiskDetails(warning){
- const risk=Array.isArray(warning)?warning.filter(w=>w&&w.status==='RED_FOLDER'):[];
- if(!risk.length)return null;
- const odds=risk.find(w=>w.reason==='UNUSUAL_ODDS_INCREASE');
- const surge=risk.find(w=>w.reason==='SELECTION_COUNT_SURGE');
+ const risk=Array.isArray(warning)?warning.filter(w=>
+  w&&['RED_FOLDER','MODERATE_RISK','POSSIBLE_SHIFT','NEW_PATTERN_VERIFIED'].includes(w.status)):[];
  const parts=[];
- if(odds){
-  const quoted=Number(odds.quoted_odds),earlier=Number(odds.observed_max);
-  const hasPrices=odds.quoted_odds!=null&&odds.observed_max!=null&&
-    Number.isFinite(quoted)&&Number.isFinite(earlier)&&quoted>earlier;
-  parts.push({
-   label:'Unusual odds increase',
-   text:hasPrices?
-    'Recorded odds '+quoted.toFixed(2)+' exceed the earlier highest price '+
-    earlier.toFixed(2)+' observed for this market in the current season. '+
-    'This is a caution signal, not evidence that the result will lose.':
-    'This market’s recorded odds rose unusually above its current-season observed range. This does not determine the result.'
-  });
- }
- if(surge){
-  const count=Number(surge.current_count),old=Number(surge.previous_max);
-  const valid=Number.isInteger(count)&&Number.isInteger(old)&&
-    count>old&&old>=0;
-  parts.push({
-    label:'Unusual selection increase',
-    text:valid?
-      count+' matches now qualify for this market in this league, compared with '+
-      'a previous observed maximum of '+old+' this season. '+
-      'More qualifying matches do not automatically mean losses.':
-      'More matches than usual qualify for this market in the current season.'
-  });
+ for(const w of risk){
+  if(w.status==='RED_FOLDER'&&w.reason==='UNUSUAL_ODDS_INCREASE'){
+   const now=Number(w.quoted_odds),old=Number(w.observed_max);
+   const known=w.quoted_odds!=null&&w.observed_max!=null&&
+    Number.isFinite(now)&&Number.isFinite(old)&&now>old;
+   parts.push({level:'high',label:'High Alert · Unusual odds increase',
+    text:'The recorded price is unusually high compared with earlier prices observed for this market in the current season.',
+    facts:known?[{name:'Earlier season maximum',value:old.toFixed(2)},
+      {name:'Current recorded odds',value:now.toFixed(2)}]:[],
+    note:'This does not prove bookmaker intent or predict the outcome.'});
+  }else if(w.status==='RED_FOLDER'&&w.reason==='SELECTION_COUNT_SURGE'){
+   const now=Number(w.current_count),old=Number(w.previous_max);
+   const known=Number.isInteger(now)&&Number.isInteger(old)&&now>old&&old>=0;
+   parts.push({level:'high',label:'High Alert · Unusual selection increase',
+    text:'More fixtures than usual qualify for this specific league, rule and market.',
+    facts:known?[{name:'Earlier season maximum',value:String(old)},
+      {name:'Qualifying this matchday',value:String(now)}]:[],
+    note:'A larger selection count does not automatically mean losses.'});
+  }else if(w.status==='MODERATE_RISK'){
+   parts.push({level:'moderate',label:'Moderate Risk · Monitoring',
+    text:'This market showed unusual activity earlier. BPV is monitoring subsequently settled results for deterioration or recovery.',
+    facts:Number.isInteger(Number(w.alert_matchday))?
+      [{name:'First flagged matchday',value:String(w.alert_matchday)}]:[],
+    note:'This is a monitoring notice, not a prediction of a loss.'});
+  }else if(w.status==='POSSIBLE_SHIFT'){
+   parts.push({level:'shift',label:'Possible pattern shift',
+    text:'Recently settled results have weakened compared with this market’s recorded pre-alert observations. Alternative markets are under evaluation.',
+    facts:[],note:'No replacement is endorsed without separate forward validation.'});
+  }else if(w.status==='NEW_PATTERN_VERIFIED'){
+   const alternative=String(w.replacement_market||'').trim();
+   parts.push({level:'verified',label:'New pattern forward-verified',
+    text:alternative?'An alternative, '+alternative+', met the subsequent forward-observation requirements.':'A replacement rule met separate forward-observation requirements.',
+    facts:[],note:'Observed results do not guarantee future performance.'});
+  }
  }
  return parts.length?parts:null;
 }
@@ -356,7 +374,7 @@ function displayModelRecommendations(data){
   const supported=featured.has(vipPickKey(pick));
   item.featured+=Number(supported);
   const warning=(Array.isArray(pick.adaptive_warning)?pick.adaptive_warning:[])
-   .filter(w=>w&&w.status==='RED_FOLDER');
+   .filter(w=>w&&['RED_FOLDER','MODERATE_RISK','POSSIBLE_SHIFT','NEW_PATTERN_VERIFIED'].includes(w.status));
   item.markets.push({pick,category,supported,warning});
  }
  const choices=[...grouped.values()].sort((a,b)=>
@@ -403,17 +421,28 @@ function displayModelRecommendations(data){
    }
    block.append(actions);
    const info=vipRiskDetails(warning);
-   if(info){
+   for(const line of info||[]){
     const disclosure=document.createElement('details');
     disclosure.className='vipMarketRisk';
+    disclosure.dataset.level=line.level;
     const summary=document.createElement('summary');
-    summary.textContent=info.map(x=>x.label).join(' + ')+' · Details';
+    summary.textContent=line.label+' · Details';
     disclosure.append(summary);
-    for(const line of info){
-      const p=document.createElement('p');
-      p.textContent=line.text;
-      disclosure.append(p);
+    const explanation=document.createElement('p');
+    explanation.textContent=line.text;
+    disclosure.append(explanation);
+    if(line.facts.length){
+      const facts=document.createElement('div');facts.className='vipRiskFacts';
+      for(const fact of line.facts){
+        const cell=document.createElement('div');cell.className='vipRiskFact';
+        const label=document.createElement('small');label.textContent=fact.name;
+        const value=document.createElement('strong');value.textContent=fact.value;
+        cell.append(label,value);facts.append(cell);
+      }
+      disclosure.append(facts);
     }
+    const note=document.createElement('p');note.className='vipRiskFootnote';
+    note.textContent=line.note;disclosure.append(note);
     block.append(disclosure);
    }
    markets.append(block);

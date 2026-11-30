@@ -67,6 +67,23 @@ body{background:var(--bg);color:var(--txt)}
 }
 :root[data-bpv-theme] .stadium-market-shell .marketOdds.unavailable{opacity:.78}
 </style>
+<style>
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRisk{
+ --risk-tone:var(--bpv-danger,#bb5969);
+ border-left:3px solid var(--risk-tone);
+ border-radius:9px;margin-top:10px;padding:9px 11px;
+ background:color-mix(in srgb,var(--risk-tone) 6%,transparent);
+ font-size:12px;line-height:1.55}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRisk[data-level="moderate"]{--risk-tone:var(--bpv-warning,#c8902b)}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRisk[data-level="shift"]{--risk-tone:var(--bpv-link,#319cb0)}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRisk[data-level="verified"]{--risk-tone:var(--bpv-success,#18b889)}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRisk summary{
+ cursor:pointer;color:var(--risk-tone);font-weight:800}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRiskBody{margin-top:7px}
+:root[data-bpv-theme] .stadium-market-shell .adaptiveRiskBody p{opacity:.8;margin:5px 0 0}
+:root[data-bpv-theme] .stadium-market-shell .riskNumbers{
+ display:block;margin-top:7px;font-variant-numeric:tabular-nums;font-weight:800}
+</style>
 <link rel="stylesheet" href="/bpv-themes.css?v=floating-account-20261130">
 
 
@@ -121,16 +138,41 @@ function marketLabel(p){
  return label[key]||p.expected;
 }
 function adaptiveInfo(p){
- // Forward results, observation counts, strategy names and validation gates
- // are internal. The customer only sees actionable risk notices.
+ // Only meaningful user-facing state, no internal role IDs or test counters.
  const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
- return warnings.filter(w=>w&&w.status==='RED_FOLDER').map(w=>
-  '<span class="adaptiveRed">Market alert · '+
-  esc(w.reason==='UNUSUAL_ODDS_INCREASE'
-    ?'Odds have risen sharply compared with the current season’s observed prices.'
-    :'More matches than usual qualify for this selection.')+
-  ' Treat this selection with extra caution.</span>'
- ).join('');
+ return warnings.map(w=>{
+  const state=String(w.status||'');
+  const reason=String(w.reason||'');
+  let label='',explanation='',tone='high',facts='';
+  if(state==='RED_FOLDER'){
+   label=reason==='UNUSUAL_ODDS_INCREASE'?'High Alert · Odds increase':
+    'High Alert · More qualifying matches';
+   explanation=reason==='UNUSUAL_ODDS_INCREASE'
+    ?'Recorded odds have risen unusually above this market’s earlier current-season observations.'
+    :'The number of matches qualifying for this market is unusually high.';
+   const now=Number(reason==='UNUSUAL_ODDS_INCREASE'?w.quoted_odds:w.current_count);
+   const old=Number(reason==='UNUSUAL_ODDS_INCREASE'?w.observed_max:w.previous_max);
+   if(Number.isFinite(now)&&Number.isFinite(old)&&now>old&&
+      (reason==='UNUSUAL_ODDS_INCREASE'?w.quoted_odds!=null&&w.observed_max!=null:
+       w.current_count!=null&&w.previous_max!=null)){
+    const fmt=reason==='UNUSUAL_ODDS_INCREASE'?x=>x.toFixed(2):x=>String(x);
+    facts='<span class="riskNumbers">Earlier maximum '+fmt(old)+' · Current '+fmt(now)+'</span>';
+   }
+  }else if(state==='MODERATE_RISK'){
+   tone='moderate';label='Moderate Risk · Monitoring';
+   explanation='Earlier unusual activity is being monitored against subsequently completed matchdays.';
+  }else if(state==='POSSIBLE_SHIFT'){
+   tone='shift';label='Possible pattern shift';
+   explanation='Recent settled results have weakened compared with earlier current-season observations. Alternatives are being evaluated.';
+  }else if(state==='NEW_PATTERN_VERIFIED'){
+   tone='verified';label='New pattern forward-verified';
+   explanation='An alternative'+(w.replacement_market?' ('+String(w.replacement_market)+')':'')+
+    ' passed later forward observation. Future outcomes are not guaranteed.';
+  }else return '';
+  return '<details class="adaptiveRisk" data-level="'+tone+'"><summary>'+
+   esc(label)+' · Details</summary><div class="adaptiveRiskBody">'+esc(explanation)+
+   facts+'<p>No alert guarantees a win or a loss.</p></div></details>';
+ }).join('');
 }
 function seasonAndOdds(p){
  if(p.research_status!=='adaptive-forward')return '';
