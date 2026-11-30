@@ -619,6 +619,17 @@ def bpv_round_times_script():
     )
 
 
+@app.get("/bpv-live-status.js")
+def bpv_live_status_script():
+    """Shared read-only matchday status UI; all member routes use one module."""
+    return FileResponse(
+        ROOT / "frontend" / "bpv-live-status.js",
+        media_type="text/javascript; charset=utf-8",
+        headers={"Cache-Control": "no-cache, max-age=0, must-revalidate",
+                 "X-Content-Type-Options": "nosniff"},
+    )
+
+
 @app.get("/bpv-stadium-dashboard.js")
 def bpv_stadium_dashboard_script():
     """Read-only presentation code; all account data stays behind existing APIs."""
