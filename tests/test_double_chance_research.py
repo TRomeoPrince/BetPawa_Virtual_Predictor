@@ -81,8 +81,7 @@ class DoubleChanceResearchTests(unittest.TestCase):
             "double_chance_research": self.collect(round_payload()),
         }
         with patch.object(main, "_require_account", return_value={"role": "admin"}), \
-             patch.object(main.feed, "prediction_context", return_value=context), \
-             patch.object(main, "build_prediction", return_value={"predictions": []}):
+             patch.object(main.prepared_markets, "load_snapshot", return_value={**context, "predictions": []}):
             with TestClient(main.app, follow_redirects=False) as client:
                 res = client.get("/api/recommended-picks")
         self.assertEqual(res.status_code, 200, res.text)
