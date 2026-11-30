@@ -327,7 +327,11 @@ async function changeVipCombo(pick,button){
   }
  }catch(error){
   if(window.BPVDialogs?.alert)await BPVDialogs.alert(error.message,{title:'Could not update Combo'});
-  else alert(error.message);
+  else if(window.BPVUI?.toast)BPVUI.toast('Could not update Combo: '+error.message);
+  else {
+   button.title=error.message;
+   console.warn('Could not update Combo:',error.message);
+  }
   button.disabled=false;
  }
 }
