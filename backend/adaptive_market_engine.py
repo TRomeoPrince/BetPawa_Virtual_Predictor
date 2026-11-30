@@ -322,7 +322,7 @@ def advance(context, original):
                     old=con.execute("""SELECT count FROM adaptive_selection_counts
                       WHERE season=? AND league=? AND role=? AND market=? AND matchday<?""",
                       (season,league,role,market,next_md)).fetchall()
-                    if len(old)>=3 and total>max(x["count"] for x in old):
+                    if len(old)>=3 and total>=2 and total>max(x["count"] for x in old):
                         count_surges[(league,role,market)]={
                           "status":"RED_FOLDER","reason":"SELECTION_COUNT_SURGE",
                           "current_count":total,
@@ -373,14 +373,21 @@ def advance(context, original):
     # Quote monitoring is intentionally based on raw cached, fresh market
     # prices from THIS round. Never perform a second betPawa fetch.
     quoted=_price_quotes(context)
+    # Store *all* eligible role/market quote observations, not just previously
+    # promoted rules. This gives later shift candidates a genuine season-local
+    # baseline accumulated BEFORE they are considered for promotion.
     odds_report={"current_season":season,"next_matchday":next_md,"leagues":[]}
-    for league,category,role,market,item,_,_,_,_ in activated:
-        val=quoted.get((league,item["home"].casefold(),item["away"].casefold()),{}).get(market)
-        odds_report["leagues"].append({
-          "league":league,"prediction":[{"role":role,"home":item["home"],"away":item["away"],
-          "markets":[{"market":market,"decimal_odds":val,
-          "quote_status":"live" if val is not None else "unavailable"}]}]
-        })
+    price_rows={}
+    for (league,role,market),items in picks_by_role.items():
+        league_report={"league":league,"prediction":[]}
+        for item in items:
+            price=quoted.get((league,item["home"].casefold(),item["away"].casefold()),{}).get(market)
+            row={"role":role,"home":item["home"],"away":item["away"],
+                 "markets":[{"market":market,"decimal_odds":price,
+                             "quote_status":"live" if price is not None else "unavailable"}]}
+            league_report["prediction"].append(row)
+            price_rows[(league,role,market,item["home"],item["away"])]=row["markets"][0]
+        odds_report["leagues"].append(league_report)
     try:
         from .pattern_odds_monitor import annotate_report
         annotate_report(odds_report,"total","all")
@@ -398,8 +405,18 @@ def advance(context, original):
     retained=[p for p in original
               if (p.get("league"),category_of(p.get("expected"))) not in promoted]
     for league,category,role,market,item,training,forward,status,warning in activated:
+        quote=price_rows.get((league,role,market,item["home"],item["away"]),{})
+        odd_notice=quote.get("odds_monitor") or {}
+        warnings=[]
+        if warning:warnings.append(warning)
+        if odd_notice.get("status")=="RED_FOLDER":
+            warnings.append({"status":"RED_FOLDER","reason":"UNUSUAL_ODDS_INCREASE",
+              "quoted_odds":odd_notice.get("quoted_odds"),
+              "observed_max":odd_notice.get("observed_max"),
+              "observed_matchdays":odd_notice.get("matchdays")})
+        # Warn clearly; no selection is hidden or turned into a certain loss.
         retained.append(_make_public_candidate(item,league,role,market,
-                                                training,forward,status,warning))
+                                                training,forward,status,warnings))
     return retained,{
       "status":"MONITORING",
       "season":season,"matchday":next_md,
