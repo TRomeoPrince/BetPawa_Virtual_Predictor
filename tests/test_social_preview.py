@@ -29,7 +29,7 @@ class SocialPreviewTests(unittest.TestCase):
         self.assertTrue(response.headers.get("content-type", "").startswith("image/jpeg"))
         self.assertEqual(response.headers.get("x-content-type-options"), "nosniff")
         self.assertIn("public", response.headers.get("cache-control", ""))
-        self.assertTrue(response.content.startswith(b"\\xff\\xd8"))
+        self.assertTrue(response.content.startswith(bytes((255, 216))))
         self.assertLess(len(response.content), 600_000)
         image = Image.open(BytesIO(response.content))
         self.assertEqual(image.format, "JPEG")
