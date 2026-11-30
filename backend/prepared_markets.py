@@ -154,6 +154,26 @@ def _loop(feed):
             # normal/free recommended markets, even in a shared cache.
             experiments=one_x_two_market.from_context(context)
             snapshot=save_snapshot(context,predictions,experiments,regime_summary)
+            # Bounded source-only diagnostic; no user IDs, balances, passwords
+            # or individual research fixtures in the runtime logs.
+            sources={}
+            for item in predictions:
+                market=str(item.get("expected") or "").upper()
+                if market.startswith("OVER "):category="overs"
+                elif market.startswith("UNDER "):category="unders"
+                elif market.startswith("BTTS "):category="btts"
+                else:continue
+                sources[category]=sources.get(category,0)+1
+            print(
+                "[BPV-PREPARED] season="+str(snapshot.get("season"))+
+                " md="+str(snapshot.get("next_matchday"))+
+                " source="+str(regime_summary.get("pattern_test_selection_source","unknown"))+
+                " admin_candidates="+str(regime_summary.get("admin_candidate_count",0))+
+                " overs="+str(sources.get("overs",0))+
+                " unders="+str(sources.get("unders",0))+
+                " btts="+str(sources.get("btts",0)),
+                flush=True
+            )
             _STATE.update(status="ready",checked_at=time.time(),error=None)
             pause=seconds_until_next_check(snapshot["next_round_close_utc"])
         except Exception as exc:

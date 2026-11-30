@@ -43,6 +43,14 @@ class PreparedMarketTests(unittest.TestCase):
             (now+timedelta(hours=2)).isoformat(),now.timestamp()),
             prepared_markets.MAX_SLEEP_SECONDS)
 
+    def test_background_collector_has_source_and_market_count_diagnostics(self):
+        source=(Path(__file__).resolve().parents[1]/"backend"/"prepared_markets.py").read_text()
+        self.assertIn("[BPV-PREPARED] season=",source)
+        self.assertIn("pattern_test_selection_source",source)
+        self.assertIn("admin_candidate_count",source)
+        for market in ("overs","unders","btts"):
+            self.assertIn('sources.get("'+market+'",0)',source)
+
     def test_read_prepared_without_provider_calls(self):
         self.assertIsNone(prepared_markets.load_snapshot())
         payload=prepared_markets.save_snapshot(context(),[{
