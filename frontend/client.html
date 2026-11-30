@@ -271,6 +271,9 @@ function displayModelRecommendations(data){
  const choices=[...grouped.values()].sort((a,b)=>
   b.best-a.best||b.bestSample-a.bestSample||Number(b.hasPair)-Number(a.hasPair)
  ).slice(0,12);
+ // Empty archive research is not a featured recommendation. Do not display
+ // a large blank VIP panel unless there are real current-round selections.
+ if(!choices.length){section.hidden=true;return;}
  const td=(value,cls)=>{
   const el=document.createElement('td');el.textContent=String(value);
   if(cls)el.className=cls;return el;
@@ -287,7 +290,9 @@ function displayModelRecommendations(data){
    const tests=pick.research_evidence?.validation_tests??research?.tests??pick.top_tests;
    const evidence=Number.isInteger(wins)&&Number.isInteger(tests)?
     ' · '+wins+'/'+tests:'';
-   const kind=pick.research_evidence?' · screened H2H':' · research';
+   const kind=pick.research_status==='adaptive-forward'
+    ?' · Pattern Test forward-observed (not guaranteed)'
+    :pick.research_evidence?' · screened H2H':' · research';
    link.textContent=label+evidence+kind;
    if(research?.research_status==='watch')link.classList.add('recWatch');
    markets.append(link);
