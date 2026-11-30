@@ -13,6 +13,14 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn('aria-expanded="false"',ADMIN)
         self.assertIn('aria-controls="bpvAdminMenuSections"',ADMIN)
         self.assertIn('id="bpvAdminMenuSections"',ADMIN)
+        nav=ADMIN.split('<nav class="tabs bpv-admin-nav"',1)[1].split('</nav>',1)[0]
+        self.assertLess(nav.index('data-tab="overview"'),nav.index('href="/client"'))
+        self.assertLess(nav.index('href="/client"'),nav.index('id="bpvAdminMenuToggle"'))
+        self.assertLess(nav.index('href="/client"'),nav.index('id="bpvAdminMenuSections"'))
+        self.assertEqual(nav.count('href="/client"'),1)
+        self.assertIn('<footer class="bpv-admin-footer"',ADMIN)
+        self.assertIn('id="logout"',ADMIN.split('<footer class="bpv-admin-footer"',1)[1])
+        self.assertEqual(ADMIN.count('id="logout"'),1)
         self.assertIn('class="bpv-admin-menu-body"',ADMIN)
         self.assertIn('/bpv-themes.css?v=admin-mobile-menu-20261201',ADMIN)
         for section in ("clients","purchases","win-proofs","pattern-test","security"):
@@ -37,6 +45,8 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn(".bpv-admin-nav .bpv-admin-nav-group[open] .bpv-admin-nav-sub",rules)
         self.assertIn("position:static;inset:auto;z-index:auto",rules)
         self.assertIn("min-height:44px",rules)
+        self.assertIn('flex:1 1 0;width:auto;min-width:0;min-height:43px',rules)
+        self.assertIn('.bpv-admin-nav .bpv-admin-client-view',rules)
         self.assertIn("var(--bpv-bg)",rules)
         self.assertIn("var(--bpv-surface)",rules)
         self.assertIn("var(--bpv-border)",rules)
