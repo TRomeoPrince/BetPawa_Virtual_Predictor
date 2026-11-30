@@ -315,7 +315,7 @@
     if(isPicks)return "picks";
     if(isMarket)return page.split("/").pop();
     if(location.hash==="#winProofSubmit")return "proof";
-    if(location.hash==="#premiumPicksSection")return "vip";
+    if(location.hash==="#premiumPicksSection"||location.hash==="#modelRecommendationsSection")return "vip";
     return "dashboard";
   }
   function syncNav(){
@@ -469,7 +469,7 @@
 
   // On same-document hashes, scroll after layout creation; on a later page
   // navigation a delayed VIP section may become visible after API hydration.
-  const scrollTargets = new Set(["winProofSubmit","premiumPicksSection","subscriptionPlans","accountSecurity"]);
+  const scrollTargets = new Set(["winProofSubmit","modelRecommendationsSection","premiumPicksSection","subscriptionPlans","accountSecurity"]);
   function jumpToSection(){
     syncNav();
     const targetName=location.hash.slice(1);
@@ -588,12 +588,12 @@
       tier.title=admin?"Administrator access":vip?"Your VIP subscription is active":"Free membership";
       adminConsole.hidden=!admin;
       const vipLink=navAnchors.get("vip");
-      vipLink.href=vip?"/client#premiumPicksSection":"/purchase";
+      vipLink.href=vip?"/client#modelRecommendationsSection":"/purchase";
       vipLink.title=vip?"View available VIP predictions":"View VIP subscription plans";
-      if(isDashboard && location.hash==="#premiumPicksSection"){
+      if(isDashboard && (location.hash==="#premiumPicksSection"||location.hash==="#modelRecommendationsSection")){
         if(!vip) location.replace("/purchase");
         else {
-          const section=document.getElementById("premiumPicksSection");
+          const section=document.getElementById(location.hash.slice(1));
           if(section){
             const observer=new MutationObserver(()=>{
               if(!section.hidden){jumpToSection();observer.disconnect();}
