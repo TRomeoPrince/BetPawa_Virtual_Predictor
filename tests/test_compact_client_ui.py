@@ -1,0 +1,45 @@
+"""Fixture-first display, Win Proof counters and account wallet regressions."""
+import unittest
+from pathlib import Path
+from fastapi.testclient import TestClient
+from backend import main
+
+ROOT=Path(__file__).resolve().parents[1]
+CLIENT=(ROOT/"frontend/client.html").read_text(encoding="utf-8")
+SHELL=(ROOT/"frontend/bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+
+class CompactClientTests(unittest.TestCase):
+    def test_fixtures_expand_to_show_market_specific_details(self):
+        self.assertIn("fixtureMarketDisclosure",CLIENT)
+        self.assertIn("head.setAttribute('aria-label','Show available markets for '",CLIENT)
+        self.assertIn("const detail=document.createElement('div');detail.className='fixtureMarketDetail'",CLIENT)
+        self.assertIn("detail.append(block)",CLIENT)
+        self.assertIn("disclosure.append(detail);markets.append(disclosure)",CLIENT)
+        self.assertIn("if(!category||category==='1x2')continue",CLIENT)
+        self.assertIn("$('dcResearchSection').hidden=true",CLIENT)
+        self.assertIn("link.href='/client/'+category",CLIENT)
+        self.assertIn("block.append(disclosure)",CLIENT)
+
+    def test_win_proofs_show_counts_without_thumbnail_or_remove_button(self):
+        a=CLIENT.index("async function refreshMyWinProofs(){")
+        b=CLIENT.index("$('winProofForm').addEventListener",a)
+        func=CLIENT[a:b]
+        self.assertIn("result.counts",func)
+        self.assertIn("['Total submitted',counts.total]",func)
+        self.assertNotIn("createElement('img')",func)
+        self.assertNotIn("DELETE",func)
+        self.assertIn("winProofSubmissionDetails",CLIENT)
+
+    def test_wallet_is_real_and_in_account_menu(self):
+        self.assertIn('accountLink("Predictor Coins Wallet","/client#referrals")',SHELL)
+        self.assertIn('getJSON("/api/referrals/wallet")',SHELL)
+        self.assertIn('walletAmount.textContent=Number.isFinite(amount)',SHELL)
+        self.assertIn('walletLink.hidden=admin',SHELL)
+
+    def test_anonymous_access_to_private_screenshot_counts_is_denied(self):
+        with TestClient(main.app) as client:
+            response=client.get("/api/win-proofs/mine")
+            self.assertIn(response.status_code,(401,403))
+
+if __name__=="__main__":
+    unittest.main()

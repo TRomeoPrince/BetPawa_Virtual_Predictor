@@ -311,6 +311,24 @@ def mine(account_id: int):
         con.close()
 
 
+def mine_counts(account_id: int):
+    """Count all of a member's submissions without the 100-item history cap."""
+    con=connect()
+    try:
+        rows=con.execute("""
+            SELECT status,COUNT(*) AS count FROM win_proofs
+            WHERE account_id=? GROUP BY status
+        """,(account_id,)).fetchall()
+        counts={"pending":0,"approved":0,"rejected":0}
+        for row in rows:
+            if row["status"] in counts:
+                counts[row["status"]]=int(row["count"])
+        counts["total"]=sum(counts.values())
+        return counts
+    finally:
+        con.close()
+
+
 def admin_page(status="pending", page=1, per_page=12):
     """Bounded admin-only moderation queue; reviewed proofs remain searchable.
 

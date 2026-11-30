@@ -170,6 +170,13 @@
     accountLink("Profile & security","/client#accountSecurity"),
     accountLink("My subscription","/client#subscriptionPlans")
   );
+  // The Predictor Coins wallet is already ledger-backed. Link the member's
+  // existing wallet; never manufacture a client balance for an admin account.
+  const walletLink=accountLink("Predictor Coins Wallet","/client#referrals");
+  walletLink.id="bpv-account-wallet";
+  const walletAmount=el("small","bpv-account-wallet-balance","View balance");
+  walletLink.append(walletAmount);
+  accountLinks.append(walletLink);
   const appearance=el("button","bpv-account-link");
   appearance.append(navIcon("palette"),el("span","","Appearance & themes"));
   appearance.type="button";
@@ -622,6 +629,14 @@
       accountInitial.textContent=(accountLabel.textContent.trim().charAt(0)||"?").toUpperCase();
       accountMenu.dataset.access=vip?"vip":"free";
       accountMeta.textContent=admin?"Administrator":vip?"VIP member":"Free member";
+      walletLink.hidden=admin;
+      if(!admin){
+        getJSON("/api/referrals/wallet").then(wallet=>{
+          const amount=Number(wallet.available_coins);
+          walletAmount.textContent=Number.isFinite(amount)
+            ?amount.toLocaleString("en-US")+" PC available":"View balance";
+        }).catch(()=>{walletAmount.textContent="View balance";});
+      }
       tier.title=admin?"Administrator access":vip?"Your VIP subscription is active":"Free membership";
       adminConsole.hidden=!admin;
       const vipLink=navAnchors.get("vip");

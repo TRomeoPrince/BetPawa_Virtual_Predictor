@@ -1910,7 +1910,8 @@ def api_win_proof_image(proof_id: int, request: Request):
 @app.get("/api/win-proofs/mine")
 def api_my_win_proofs(request: Request):
     account = _require_account(request)
-    return {"items": win_proofs.mine(int(account["id"]))}
+    return {"items": win_proofs.mine(int(account["id"])),
+            "counts": win_proofs.mine_counts(int(account["id"]))}
 
 
 @app.post("/api/win-proofs")

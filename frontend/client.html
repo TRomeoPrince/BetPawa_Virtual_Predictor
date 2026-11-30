@@ -4,7 +4,7 @@
 <script src="/bpv-themes.js"></script>
 <script src="/bpv-round-times.js"></script>
 <script defer src="/bpv-live-status.js?v=20261130"></script>
-<script defer src="/bpv-stadium-dashboard.js?v=floating-account-20261130"></script>
+<script defer src="/bpv-stadium-dashboard.js?v=compact-dashboard-20261130"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f9f1">
@@ -82,6 +82,29 @@
 .winProofAgree{display:flex;align-items:flex-start;gap:8px;flex-basis:100%;color:#4f695b;font-size:13px;line-height:1.55}
 .winProofAgree input{width:17px;height:17px;margin:2px 0 0}
 .winProofRow{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+
+/* Fixture-first VIP market list: details only on request. */
+.fixtureMarketDisclosure{min-width:0;max-width:100%}
+.fixtureMarketDisclosure>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;list-style:none;min-height:40px}
+.fixtureMarketDisclosure>summary::-webkit-details-marker{display:none}
+.fixtureMarketTag{border:1px solid var(--bpv-border,#bad8ca);border-radius:7px;padding:5px 8px;font-weight:750;font-size:12px;background:var(--bpv-raised,#eaf4e9);color:var(--bpv-text,#174b38)}
+.fixtureMarketMore,.fixtureExpandCue{font-size:12px;color:var(--bpv-link,#0b8c60);font-weight:800}
+.fixtureExpandCue{margin-left:auto;text-decoration:underline}
+.fixtureExpandCue:before{content:'+';padding-right:5px}
+.fixtureMarketDisclosure[open] .fixtureExpandCue:before{content:'−'}
+.fixtureMarketDetail{margin:12px 0 4px;padding:12px;border:1px solid var(--bpv-border,#bad8ca);border-radius:12px;display:flex;flex-wrap:wrap;gap:9px}
+.fixtureMarketDisclosure:not([open]) .fixtureMarketDetail{display:none}
+.fixtureMarketDetail .vipMarketChoice{min-width:min(100%,230px);flex:1 1 230px}
+.proofSubmissionDetails{margin-top:14px;padding:10px 13px;border:1px solid var(--bpv-border,#bad8ca);border-radius:11px}
+.proofSubmissionDetails>summary{cursor:pointer;font-weight:850;color:var(--bpv-link,#0b8c60)}
+.proofSubmissionDetails .winProofForm{margin-top:15px}
+.winProofSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.proofSummaryStat{padding:13px;border:1px solid var(--bpv-border,#bad8ca);border-radius:11px;background:var(--bpv-raised,#eaf4e9)}
+.proofSummaryStat strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.proofSummaryStat span{display:block;font-size:12px}
+.proofSummaryNote{grid-column:1/-1;font-size:12px;color:var(--bpv-muted,#758e80);margin:2px 0}
+@media(max-width:690px){.winProofSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.fixtureMarketDisclosure>summary{gap:5px}}
+
 .winProofOwn{border:1px solid #dae7d7;background:#f7fbf5;padding:10px;border-radius:12px;display:flex;align-items:center;gap:12px}
 .winProofOwn img{width:67px;height:70px;object-fit:contain;background:#e6f0e5;border-radius:7px}
 .winProofOwn div{font-size:12px;line-height:1.6;color:#486b59}
@@ -117,7 +140,7 @@
 .premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
 @media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css?v=floating-account-20261130">
+<link rel="stylesheet" href="/bpv-themes.css?v=compact-dashboard-20261130">
 </head>
 <body>
 <header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a></div></div></header>
@@ -133,7 +156,7 @@
   <p id="modelRecommendationsMeta" class="premiumInfo">Loading the next verified matchday…</p>
  </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
-  <thead><tr><th>League</th><th>Fixture</th><th>Available markets</th></tr></thead>
+  <thead><tr><th>League</th><th>Fixture</th><th>Markets · select fixture for details</th></tr></thead>
   <tbody id="modelRecommendationsRows"></tbody>
  </table></div>
  <p class="premiumFoot">Selections refresh from the verified next matchday. Percentage figures use completed matches in the current season, not past seasons. Bookmaker odds are shown only when a genuine quote was recorded for this round; prices may change. Unusual market activity is flagged without hiding selections.</p>
@@ -161,27 +184,29 @@
 
 <section id="dcResearchSection" class="premiumSection" aria-label="Double Chance experimental research" hidden>
  <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">VIP research · live bookmaker odds · not proven profitable</div>
+  <div class="premiumEyebrow">1X2 research · specialist market</div>
   <h2>1X2 / Double Chance: 12 &amp; 1X</h2>
   <p id="dcResearchMeta" class="premiumInfo">Checking available next-round quotes…</p>
  </div><div class="actions"><a class="btn primary" href="/client/1x2">Open 1X2 market</a><button type="button" class="btn" id="refreshDcResearch">Refresh research</button></div></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Odds-filtered Double Chance research selections">
-  <thead><tr><th>League</th><th>Fixture</th><th>Market</th><th>Recorded odds</th><th>Implied probability</th><th>Historical win rate</th><th>Historical ROI</th></tr></thead>
+  <thead><tr><th>League</th><th>Fixture</th><th>Market</th><th>Recorded odds</th><th>Implied probability</th><th>Observed win rate</th></tr></thead>
   <tbody id="dcResearchRows"></tbody>
  </table></div>
  <p class="premiumFoot">Experimental odds-band screening only (65–80% normalized Double Chance probability). Historical 12: 5,478/7,221 (75.86%); 1X: 2,804/3,888 (72.12%), as of 21 November 2026. Hit rate and completed sample size are primary research measures; ROI is tracked separately and does not filter these candidates. High win rates do not guarantee profit. The feed does not verify sportsbook settlement or execute bets. A missing, suspended, closed or incomplete quote is never treated as a pick. Prices can change.</p>
 </section>
 
 <section id="winProofSubmit" class="winSubmitPanel" aria-label="Submit Win Proof">
- <div class="eyebrow">Community showcase</div><h2>Share Your Win · Win Proof</h2>
+ <div class="eyebrow">Community showcase</div><h2>Win Proof submissions</h2>
  <p class="winProofHelp">Upload your own winning screenshot (JPG, PNG or WebP, up to 3 MB). Please crop out phone numbers, account numbers, payment references and balances you don't want public. An administrator must approve it before it appears in the homepage gallery.</p>
+ <details id="winProofSubmissionDetails" class="proofSubmissionDetails"><summary>Submit a new screenshot</summary>
  <form id="winProofForm" class="winProofForm">
   <label class="fileChoice">Choose screenshot<input id="winProofFile" type="file" accept="image/jpeg,image/png,image/webp" required></label>
   <label class="winProofAgree"><input id="winProofConsent" type="checkbox" required> I own this screenshot and agree that it may be shown publicly with my username after review.</label>
   <button class="btn primary" type="submit">Submit win screenshot</button>
  </form>
+ </details>
  <div id="winProofMessage" class="feedback" aria-live="polite"></div>
- <div id="myWinProofs" class="winProofRow" aria-live="polite"></div>
+ <div id="myWinProofs" class="winProofSummary" aria-live="polite">Loading your submission counts…</div>
 </section>
 <section id="picksHub" class="picksHub" aria-label="My Picks Hub"><div><div class="eyebrow">All your selections in one place</div><h2>My Picks Hub</h2><p>Latest combo · Overs · Unders · BTTS · 1X2 · Selection history · Personal bet journal</p></div><a class="btn primary" href="/client/picks">Open My Picks Hub →</a><div id="picksPreview" class="picksPreview" aria-live="polite"><div class="muted">Loading your saved selections…</div></div><div id="picksRecent" class="picksRecent"></div></section>
 <section class="section" id="marketResearch"><div class="sectionHead"><div><h2>Explore prediction markets</h2><p>Open a market to see available matchday fixtures, qualifying picks and your tracked results.</p></div></div><div class="markets">
@@ -265,20 +290,19 @@ function displayDCResearch(data){
  for(const pick of items.slice(0,40)){
   const tr=document.createElement('tr');
   const odds=Number(pick.decimal_odds),prob=Number(pick.bookmaker_probability_pct);
-  const win=Number(pick.historical_win_rate_pct),roi=Number(pick.historical_roi_pct);
+  const win=Number(pick.historical_win_rate_pct);
   for(const value of [
    pick.league,pick.home+' – '+pick.away,pick.selection+' · '+pick.label,
    Number.isFinite(odds)?odds.toFixed(2):'Unavailable',
    Number.isFinite(prob)?prob.toFixed(2)+'%':'Unavailable',
-   Number.isFinite(win)?win.toFixed(2)+'%':'Unavailable',
-   Number.isFinite(roi)?roi.toFixed(2)+'%':'Unavailable'
+   Number.isFinite(win)?win.toFixed(2)+'%':'Unavailable'
   ])tr.append(cell(value));
   body.append(tr);
  }
  if(!items.length){
   const tr=document.createElement('tr');
   const td=cell('No currently available 12 or 1X quotes qualify for the frozen 65–80% band. No picks are invented.');
-  td.colSpan=7;tr.append(td);body.append(tr);
+  td.colSpan=6;tr.append(td);body.append(tr);
  }
  $('dcResearchMeta').textContent=
   'Season '+data.season+' · Matchday '+data.next_matchday+
@@ -374,7 +398,7 @@ function displayModelRecommendations(data){
  const grouped=new Map();
  for(const pick of picks){
   const category=marketCategory(pick.expected);
-  if(!category)continue;
+  if(!category||category==='1x2')continue;
   const key=[pick.league,pick.target_home,pick.target_away].join('|');
   if(!grouped.has(key))grouped.set(key,{
    league:pick.league,home:pick.target_home,away:pick.target_away,
@@ -389,13 +413,30 @@ function displayModelRecommendations(data){
  }
  const choices=[...grouped.values()].sort((a,b)=>
   b.featured-a.featured||a.league.localeCompare(b.league)||
-  a.home.localeCompare(b.home)).slice(0,12);
+  a.home.localeCompare(b.home)).slice(0,40);
  const td=(value,cls)=>{
   const el=document.createElement('td');el.textContent=String(value);
   if(cls)el.className=cls;return el;
  };
  for(const item of choices){
   const tr=document.createElement('tr'),markets=td('');
+  const disclosure=document.createElement('details');
+  disclosure.className='fixtureMarketDisclosure';
+  const head=document.createElement('summary');
+  head.setAttribute('aria-label','Show available markets for '+item.home+' versus '+item.away);
+  const labels=[...new Set(item.markets.map(x=>x.pick.expected))];
+  for(const label of labels.slice(0,4)){
+    const tag=document.createElement('span');tag.className='fixtureMarketTag';
+    tag.textContent=label;head.append(tag);
+  }
+  if(labels.length>4){
+    const extra=document.createElement('span');extra.className='fixtureMarketMore';
+    extra.textContent='+'+(labels.length-4)+' more';head.append(extra);
+  }
+  const cue=document.createElement('span');cue.className='fixtureExpandCue';
+  cue.textContent='Details';head.append(cue);
+  disclosure.append(head);
+  const detail=document.createElement('div');detail.className='fixtureMarketDetail';
   for(const {pick,category,warning} of item.markets){
    // Group warnings inside the exact affected market, never after a row
    // where a user cannot tell whether BTTS, Overs or Unders is flagged.
@@ -455,8 +496,9 @@ function displayModelRecommendations(data){
     note.textContent=line.note;disclosure.append(note);
     block.append(disclosure);
    }
-   markets.append(block);
+   detail.append(block);
   }
+  disclosure.append(detail);markets.append(disclosure);
   tr.append(td(item.league),td(item.home+' – '+item.away,'fixture'),markets);
   body.append(tr);
  }
@@ -470,7 +512,7 @@ function displayModelRecommendations(data){
  $('modelRecommendationsMeta').textContent=
   'Season '+data.season+' · Matchday '+data.next_matchday+
   (roundWindow?' · '+roundWindow.text:'')+
-  ' · '+choices.length+' fixtures available'+
+  ' · '+choices.length+' fixtures available · Expand a fixture to view odds, win rates and risk notices'+
   (data.prepared_at_utc?' · Updated '+new Date(data.prepared_at_utc).toLocaleTimeString():'')+
   ' · Current-season percentages are observed results, not predicted probabilities.';
  section.hidden=false;
@@ -479,7 +521,8 @@ async function loadModelRecommendations(){
  try{
   const data=await api('/api/recommended-picks',{cache:'no-store'});
   displayModelRecommendations(data);
-  displayDCResearch(data);
+  // Keep 1X2 / Double Chance research on its dedicated market page.
+  $('dcResearchSection').hidden=true;
  }catch(e){
   $('modelRecommendationsSection').hidden=true;
   $('dcResearchSection').hidden=true;
@@ -642,22 +685,22 @@ async function refreshMyWinProofs(){
  const box=$('myWinProofs');box.replaceChildren();
  try{
   const result=await api('/api/win-proofs/mine',{cache:'no-store'});
-  for(const item of (result.items||[])){
-   const card=document.createElement('div');card.className='winProofOwn';
-   const img=document.createElement('img');img.src=item.image_url;img.alt='Your win screenshot';
-   const detail=document.createElement('div');
-   const label=document.createElement('strong');label.textContent='@'+item.username+' · '+item.status.toUpperCase();
-   const remove=document.createElement('button');remove.className='btn';remove.type='button';remove.textContent='Remove';
-   remove.addEventListener('click',async()=>{
-    if(!await BPVDialogs.confirm('Remove this screenshot from Win Proof?'))return;
-    try{await api('/api/win-proofs/'+item.id,{method:'DELETE'});await refreshMyWinProofs()}
-    catch(e){showFeedback('winProofMessage',e.message,true)}
-   });
-   detail.append(label,document.createElement('div'),remove);card.append(img,detail);box.append(card);
+  const counts=result.counts||{approved:0,pending:0,rejected:0,total:0};
+  for(const [label,count] of [
+   ['Approved',counts.approved],['Pending review',counts.pending],
+   ['Rejected',counts.rejected],['Total submitted',counts.total]
+  ]){
+   const stat=document.createElement('div');stat.className='proofSummaryStat';
+   const value=document.createElement('strong');value.textContent=String(count);
+   const name=document.createElement('span');name.textContent=label;
+   stat.append(value,name);box.append(stat);
   }
-  if(!(result.items||[]).length)box.textContent='No screenshots submitted yet.';
- }catch(e){box.textContent='Could not load your screenshots.'}
+  const note=document.createElement('p');note.className='proofSummaryNote';
+  note.textContent='Approved screenshots stay in the public gallery. Your records are retained here without filling the dashboard with thumbnails.';
+  box.append(note);
+ }catch(e){box.textContent='Could not load your submission counts.'}
 }
+
 $('winProofForm').addEventListener('submit',async(event)=>{
  event.preventDefault();
  const file=$('winProofFile').files[0];
