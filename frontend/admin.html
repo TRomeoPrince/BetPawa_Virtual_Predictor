@@ -79,6 +79,11 @@
 .patternLeagueChoices label:hover{background:#ffffff16}
 .patternLeagueChoices input{width:18px;height:18px;accent-color:#00c98c;flex:none}
 @media(max-width:650px){.patternLeaguePicker{width:100%}.patternLeagueMenu{position:static;width:100%;margin-top:5px}.patternLeagueFilter{width:100%}}
+
+/* Odds warnings do not disable, hide, rank or select any fixtures. */
+.patternOddsAnomaly{border-left:3px solid #c53336!important}
+.patternOddsWarning{display:block;flex-basis:100%;font-size:11px;font-weight:800;line-height:1.5;color:#c53336;overflow-wrap:anywhere}
+.patternOddsLearning{display:block;flex-basis:100%;font-size:11px;color:var(--bpv-muted,#66786b);line-height:1.4}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -423,7 +428,24 @@ function renderPatternSeasonReport(report, jobId){
      const price=document.createElement('b');price.className='patternMarketOdds';
      price.textContent=market.decimal_odds!=null?'@ '+Number(market.decimal_odds).toFixed(2):'No quote';
      price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'Live quote unavailable';
-     row.append(radio,title,proof,price);parent.append(row);
+     row.append(radio,title,proof,price);
+     const monitor=market.odds_monitor||{};
+     if(monitor.status==="RED_FOLDER"){
+       row.classList.add("patternOddsAnomaly");
+       const warning=document.createElement("span");
+       warning.className="patternOddsWarning";
+       warning.textContent="RED FOLDER · Unusual odds increase"+
+         " · previous "+Number(monitor.observed_min).toFixed(2)+"–"+Number(monitor.observed_max).toFixed(2)+
+         " ("+monitor.matchdays+" matchdays)";
+       warning.title="This is a statistical price anomaly, not proof of a market reversal or certain loss.";
+       row.append(warning);
+     } else if(monitor.status==="LEARNING"){
+       const learning=document.createElement("span");
+       learning.className="patternOddsLearning";
+       learning.textContent="Odds range learning · "+monitor.matchdays+" observed matchdays";
+       row.append(learning);
+     }
+     parent.append(row);
     };
     ordered.slice(0,3).forEach((m,i)=>addMarket(m,marketRows,i));
     fixture.append(marketRows);

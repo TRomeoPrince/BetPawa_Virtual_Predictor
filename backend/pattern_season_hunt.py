@@ -437,6 +437,13 @@ def refresh_current_market_odds(feed):
                 market["quote_status"]="live" if market["market"] in live else "unavailable"
     now_str=str(int(time()))
     report["odds_refreshed_unix"]=now_str
+    # Record real quotes on the existing Railway volume; do not block the
+    # approved picks when persistence is unavailable.
+    try:
+        from .pattern_odds_monitor import annotate_report
+        report["odds_monitor_storage"]=annotate_report(report,job["trigger"],job["ties"])
+    except Exception:
+        report["odds_monitor_storage"]={"warning":"Odds monitoring temporarily unavailable"}
     payload=get_cached_round(expected_round_id,max_age_seconds=30)
     diagnostic=market_label_diagnostics(payload) if payload else []
     _update(job,report=report)
@@ -598,6 +605,13 @@ def _execute(feed, job):
                        "source_errors": failures[:12], "season_coverage": coverage,
                        "source_seasons_available": len(past), "source_season_limit": 16,
                        "fully_covered_historical_seasons": {k: len(v) for k,v in eligible.items()}})
+        # Monitor genuine current-season quote observations captured by this
+        # history job. The existing research selection and publish flows remain.
+        try:
+            from .pattern_odds_monitor import annotate_report
+            report["odds_monitor_storage"]=annotate_report(report,job["trigger"],job["ties"])
+        except Exception:
+            report["odds_monitor_storage"]={"warning":"Odds monitoring temporarily unavailable"}
         _update(job, report=report, status="complete",
                 message="History checked; see coverage and any missing seasons.")
     except Exception as exc:
