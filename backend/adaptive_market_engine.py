@@ -65,6 +65,11 @@ def _schema(con):
       role TEXT NOT NULL, market TEXT NOT NULL, count INTEGER NOT NULL,
       PRIMARY KEY(season,matchday,league,role,market)
     );
+    CREATE TABLE IF NOT EXISTS adaptive_admin_candidates (
+      season TEXT NOT NULL, league TEXT NOT NULL, role TEXT NOT NULL,
+      market TEXT NOT NULL, frozen_matchday INTEGER NOT NULL,
+      PRIMARY KEY(season,league,role,market)
+    );
     """)
 
 
@@ -227,6 +232,90 @@ def _promote_status(con,regime,season,league,category,md):
     return {"status":status,"role":role,"market":market,"forward":baseline}
 
 
+def _admin_equivalent_report(context, rows):
+    """Run the very SAME admin Pattern Test selector on already-cached history.
+
+    The live collector already fetched the current and upcoming fixture lists.
+    Reuse those exact lists and the existing settled SQLite archive; never
+    invoke a second provider request or a separate expensive browser. A
+    current/round-matched admin report can be used directly.
+    """
+    season=str(context["season"])
+    target_md=int(context["next_matchday"])
+    round_id=str(context.get("next_round_id") or "")
+    job=hunt.job_status()
+    report=job.get("report") if job.get("status")=="complete" and (
+        job.get("trigger")=="total" and job.get("ties")=="all"
+        and job.get("league")=="all") else None
+    if (isinstance(report,dict) and
+        str(report.get("current_season"))==season and
+        report.get("next_matchday")==target_md and
+        str(report.get("next_round_id"))==round_id):
+        return report,"ADMIN_CURRENT_ROUND"
+
+    # Only settled rows: capped to avoid unbounded full-history rescans.
+    # Current-season context is authoritative, not a previous round cache.
+    cached=rotation.cached_settled_fixtures(limit_rounds=360)
+    past=[r for r in cached if str(r.get("season"))!=season
+          and r.get("league") in rotation.LEAGUE_NAMES]
+    if not past:
+        return None,"NO_COMPLETE_HISTORICAL_ARCHIVE"
+
+    # Do not treat isolated or partially collected seasons as verified evidence.
+    # Unlike admin's catalog, the collector has no full past-season schedule in
+    # this context. Count a season only if its league has >=20 continuous
+    # settled matchdays, each with at least one scored match.
+    grouped=defaultdict(set)
+    for r in past:
+        grouped[(str(r["season"]),r["league"])].add(int(r["matchday"]))
+    eligible=defaultdict(set)
+    for (sid,league),days in grouped.items():
+        if len(days)>=20 and set(range(1,max(days)+1))==days:
+            eligible[league].add(sid)
+    past=[r for r in past if str(r["season"]) in eligible.get(r["league"],set())]
+    if not past:
+        return None,"HISTORICAL_ARCHIVE_INCOMPLETE"
+
+    target=context.get("next_target") or {}
+    expected=(context.get("strategy_rounds") or [])
+    source_round=expected[int(context["strategy_target_index"])-1] if (
+        isinstance(context.get("strategy_target_index"),int)
+        and 0<int(context["strategy_target_index"])<=len(expected)) else {}
+    expected_counts={lg:len(fx) for lg,fx in source_round.items()}
+    return hunt.season_report(
+        past+rows,current_season=season,next_fixtures=target,
+        league="all",trigger="total",ties="all",
+        expected_latest_matchday=target_md-1,
+        eligible_past_seasons_by_league=eligible,
+        source_expected_fixture_counts=expected_counts,
+        trusted_cache=True,
+    ),"CACHED_ADMIN_EQUIVALENT"
+
+
+def _admin_market_candidates(report):
+    """Translate vetted admin report picks, with matching role/market IDs."""
+    result=[]
+    for group in report.get("leagues",[]):
+        league=group["league"]
+        for item in group.get("prediction",[]):
+            for market_row in item.get("markets",[]):
+                market=market_row["market"]
+                if market not in LABELS:
+                    continue
+                result.append((league,item["role"],market,{
+                    "position":int(item["position"]),
+                    "home":item["home"],"away":item["away"],
+                    "trigger_position":None,
+                    "trigger_fixture":item.get("trigger_fixture"),
+                },{
+                    "wins":int(market_row["current_wins"]),
+                    "n":int(market_row["current_n"]),
+                    "past_wins":int(market_row["past_wins"]),
+                    "past_n":int(market_row["past_n"]),
+                }))
+    return result
+
+
 def _price_quotes(context):
     try:
         from .pattern_live_quotes import quotes_for_round
@@ -305,6 +394,12 @@ def advance(context, original):
     if not rows or max(r["matchday"] for r in rows)!=next_md-1:
         return list(original),{"status":"INCOMPLETE_CURRENT_SOURCE"}
     history=_training(rows)
+    # Identical historical-season rule selection to Admin Pattern Test. A
+    # current-season-only learner cannot supply the same MD6 selections.
+    try:
+        admin_report,admin_source=_admin_equivalent_report(context,rows)
+    except (ValueError,TypeError,KeyError,OverflowError) as exc:
+        admin_report,admin_source=None,"ADMIN_REPORT_ERROR_"+type(exc).__name__
     source=defaultdict(list)
     for r in rows:
         if r["matchday"]==next_md-1:source[r["league"]].append(r)
@@ -316,7 +411,7 @@ def advance(context, original):
         _schema(con)
         # Cleanup applies ONLY to these transient research tables, never
         # user accounts, subscriptions, settled history or saved picks.
-        for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts"):
+        for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts","adaptive_admin_candidates"):
             con.execute("DELETE FROM "+table+" WHERE season<>?",(season,))
         _settle(con,season,rows)
         picks_by_role={}
@@ -384,6 +479,43 @@ def advance(context, original):
                     activated.append((league,category,role,market,item,
                                      history.get(league,{}).get((role,market),{}),
                                      forward,status,warn))
+        # Admin and client markets must emit the same eligible market rows,
+        # not a different/current-season-only subset. Reuse the already
+        # observed trial ledger for forward validation; freeze the chosen
+        # historical-admin candidate BEFORE counting later outcomes.
+        if admin_report is not None:
+            selected=[]
+            seen=set()
+            for league,role,market,item,training in _admin_market_candidates(admin_report):
+                expected=picks_by_role.get((league,role,market),())
+                if not any(p["home"]==item["home"] and p["away"]==item["away"]
+                           and p["position"]==item["position"] for p in expected):
+                    continue
+                key=(league,role,market,item["home"],item["away"])
+                if key in seen:continue
+                seen.add(key)
+                con.execute("""INSERT OR IGNORE INTO adaptive_admin_candidates
+                  (season,league,role,market,frozen_matchday)
+                  VALUES(?,?,?,?,?)""",(season,league,role,market,next_md))
+                frozen=con.execute("""SELECT frozen_matchday FROM adaptive_admin_candidates
+                  WHERE season=? AND league=? AND role=? AND market=?""",
+                  (season,league,role,market)).fetchone()
+                forward=_forward(con,season,league,role,market,
+                                 frozen["frozen_matchday"])
+                supported=(forward["n"]>=MIN_FORWARD_EVENTS and
+                           forward["matchdays"]>=MIN_FORWARD_MATCHDAYS and
+                           forward["rate"] is not None and forward["rate"]>=MIN_FORWARD_RATE)
+                status="FORWARD_SUPPORTED" if supported else "OBSERVING"
+                selected.append((league,_market_family(LABELS[market]),role,market,
+                                 item,training,forward,status,
+                                 count_surges.get((league,role,market))))
+            activated=selected
+            summaries=[{"league":lg,"category":_market_family(LABELS[market]),
+                        "market":market,"status":next(
+                         (value[7] for value in selected
+                          if value[0]==lg and value[3]==market and value[2]==role),
+                         "OBSERVING")}
+                       for lg,role,market,_,_ in _admin_market_candidates(admin_report)]
         con.commit()
     finally:
         con.close()
@@ -449,5 +581,7 @@ def advance(context, original):
       "forward_supported_groups":len({(lg,cat) for lg,cat,_,_,_,_,_,status,_ in activated
                                        if status in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT")}),
       "red_folder_selection_surges":len(count_surges),
+      "pattern_test_selection_source":admin_source,
+      "admin_candidate_count":len(activated) if admin_report is not None else 0,
       "regimes":summaries,
     }
