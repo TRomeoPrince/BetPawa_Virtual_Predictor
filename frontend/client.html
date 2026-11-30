@@ -256,16 +256,20 @@ function displayModelRecommendations(data){
   const key=[pick.league,pick.target_home,pick.target_away].join('|');
   if(!grouped.has(key))grouped.set(key,{
    league:pick.league,home:pick.target_home,away:pick.target_away,markets:[],
-   best:0,hasPair:false
+   best:0,bestSample:0,hasPair:false
   });
   const item=grouped.get(key);
   const research=(pick.supports||[]).find(s=>s.research_status);
   item.hasPair ||= !!research;
-  item.best=Math.max(item.best,Number(pick.top_historical_win_rate||0));
+  const evidence=pick.research_evidence||{};
+  const wins=Number(evidence.validation_wins),tests=Number(evidence.validation_tests);
+  if(Number.isInteger(wins)&&Number.isInteger(tests)&&tests>0&&wins/tests>=item.best){
+   item.best=wins/tests;item.bestSample=tests;
+  }
   item.markets.push({pick,category,research});
  }
  const choices=[...grouped.values()].sort((a,b)=>
-  Number(b.hasPair)-Number(a.hasPair)||b.best-a.best
+  b.best-a.best||b.bestSample-a.bestSample||Number(b.hasPair)-Number(a.hasPair)
  ).slice(0,12);
  const td=(value,cls)=>{
   const el=document.createElement('td');el.textContent=String(value);
