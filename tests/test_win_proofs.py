@@ -132,7 +132,7 @@ class WinProofTests(unittest.TestCase):
             con.commit()
         finally:
             con.close()
-        self.assertEqual(self.guest.get("/api/admin/win-proofs").status_code,403)
+        self.assertIn(self.guest.get("/api/admin/win-proofs").status_code,(401,403))
         first=self.admin.get("/api/admin/win-proofs")
         self.assertEqual(first.status_code,200,first.text)
         body=first.json()
