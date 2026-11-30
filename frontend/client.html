@@ -105,8 +105,8 @@
 
 <section id="modelRecommendationsSection" class="premiumSection" aria-label="Top Recommended Picks by market" hidden>
  <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">Live model shortlist · independent markets</div>
-  <h2>Top Recommended Picks</h2>
+  <div class="premiumEyebrow">Automatically prepared · independently screened markets</div>
+  <h2>VIP Recommended Picks · Highest Screened Hit Rates</h2>
   <p id="modelRecommendationsMeta" class="premiumInfo">Checking the next published matchday…</p>
  </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
@@ -302,7 +302,8 @@ function displayModelRecommendations(data){
   (roundWindow?' · Expected play window: '+roundWindow.text:' · Source round time unavailable')+
   ' · '+all.length+' historically screened featured selections'+
   (watches.length?' · '+watches.length+' watch-only signals not featured':'')+
-  ' · Venue direction and sample size matter; these are not sure wins. Refresh for the next round.';
+  ' · Venue direction and sample size matter; these are not sure wins.'+
+  (data.prepared_at_utc?' · Prepared '+new Date(data.prepared_at_utc).toLocaleTimeString():'.');
  section.hidden=false;
 }
 async function loadModelRecommendations(){
