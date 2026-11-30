@@ -112,9 +112,11 @@ def observe(con, season, matchday, league, role, market, high_alerts):
     now_alerts=[w for w in high_alerts if w.get("status")=="RED_FOLDER"]
     existing=con.execute("""SELECT * FROM pattern_risk_lifecycle
       WHERE season=? AND league=? AND role=? AND market=?""",key).fetchone()
-    if existing and int(existing["updated_md"])>md:
-        return _warning(existing["state"],existing,
-                        _results(con,*key,low=int(existing["first_alert_md"])+1,high=md))
+    if existing and int(existing["updated_md"])>=md and (
+            int(existing["updated_md"])>md or not now_alerts):
+        # A repeated preparation in the SAME round must not prematurely
+        # downgrade a red alert because provider quotes temporarily vanished.
+        return _warning(existing["state"],existing,None)
 
     if now_alerts:
         # An alert from this MD is one event. Repeated preparation cannot
