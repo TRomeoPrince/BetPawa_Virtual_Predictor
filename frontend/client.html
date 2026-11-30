@@ -465,7 +465,7 @@ function displayModelRecommendations(data){
   const groups=new Map([
    ['btts',null],['overs',null],['unders',null]
   ]);
-  const marketTitles={btts:'BTTS',overs:'Overs',unders:'Unders'};
+  const marketTitles={btts:'BTTS',overs:'OVERS',unders:'UNDERS'};
   for(const {category} of item.markets){
    if(groups.has(category)&&groups.get(category)===null){
     const label=document.createElement('span');
