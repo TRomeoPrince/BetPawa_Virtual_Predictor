@@ -1258,3 +1258,14 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 - **Preservation:** Do not alter sidebar/navigation, card text, statistics, right-side layout, existing themes, the successful Win Proof gallery or access controls to implement/revise these visual effects.
 
 **Handover maintenance note:** Sections 41–42 describe the system *at their historical implementation dates*. Later updates in Sections 43–44 supersede any earlier statements implying owner captions are still visible or the two-image gallery still does not animate. Future contributors should distinguish observed production status from code inspection and always append a dated change summary for material new features.
+
+
+---
+
+## 41. Site ownership proof for independent Claude security review — 2026-11-30
+
+- Public ownership challenge: `https://bpvirtual.cc.cd/.well-known/bpv-ownership.txt` (FastAPI FileResponse from `frontend/.well-known/bpv-ownership.txt`).
+- Challenge value is a deliberately public nonce for **independent confirmation of web application deployment control**, not a credential or token granting access.
+- Reviewer must fetch the URL directly over HTTPS and compare the full challenge. A GitHub or hosting screenshot on its own is weaker proof of currently deployed website control.
+- **Testing limits:** Publication of a proof file does not authorize destructive testing, denial-of-service/load testing, credential guessing, user-account access, payment manipulation or attacking external hosts. An active penetration test still requires separately agreed target, authorized accounts, time window and conservative rate limits; use staging and synthetic data for disruptive test cases.
+- Test: `tests/test_ownership_challenge.py`. If the owner wants to revoke the public proof later, delete the endpoint and published file in a reviewed PR and deploy.
