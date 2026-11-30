@@ -501,7 +501,7 @@ function displayModelRecommendations(data){
    const odds=Number(pick.decimal_odds);
    const hasOdds=pick.quote_status==='recorded_current_round'&&
     Number.isFinite(odds)&&odds>1;
-   link.textContent=String(label||'').replace(/\\s+/g,' ').trim();
+   link.textContent=label;
    const stat=document.createElement('span');stat.className='fixtureMarketCurrentRate';
    stat.textContent='Current win rate: '+(hasRate?rate.toFixed(1)+'%':'Unavailable');
    const price=document.createElement('span');price.className='fixtureMarketOdds';
