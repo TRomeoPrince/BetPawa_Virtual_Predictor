@@ -1888,6 +1888,18 @@ def virtual_season_status(request: Request):
         raise HTTPException(503, "Current betPawa season feed unavailable.")
 
 
+@app.get("/api/admin/adaptive-regimes")
+def api_admin_adaptive_regimes(request: Request, response: Response):
+    """Inspect the shared, precomputed forward scoreboard; admin-only."""
+    _require_admin(request)
+    response.headers["Cache-Control"]="no-store"
+    snapshot=prepared_markets.load_snapshot()
+    if not snapshot:
+        return {"ok":True,"status":"UPDATING","regimes":[]}
+    return {"ok":True, **(snapshot.get("adaptive_monitor_summary") or
+                          {"status":"NOT_YET_MONITORED","regimes":[]})}
+
+
 @app.get("/api/recommended-picks")
 def recommended_picks(request: Request):
     """Read-only next-round cross-market summary; never saves user selections."""
@@ -1969,7 +1981,18 @@ def predict_category(category: str, request: Request, response: Response):
             "next_round_open_utc":context.get("next_round_open_utc"),
             "next_round_close_utc":context.get("next_round_close_utc"),
             "next_target":context.get("next_target") or {},
-            "prepared_at_utc":context.get("prepared_at_utc"),
+            "prepared_at_utc": context.get("prepared_at_utc"),
+            "adaptive_monitor": {
+                "status":(context.get("adaptive_monitor_summary") or {}).get("status","UNKNOWN"),
+                "regimes":[{
+                    "league":r.get("league"),"category":r.get("category"),
+                    "market":r.get("market"),"status":r.get("status"),
+                    "forward_wins":r.get("forward_wins"),
+                    "forward_tests":r.get("forward_tests"),
+                    "forward_matchdays":r.get("forward_matchdays"),
+                } for r in (context.get("adaptive_monitor_summary") or {}).get("regimes",[])
+                  if r.get("category")==market_category],
+            },
             "predictions":context["predictions"],
         }
         market_predictions = [

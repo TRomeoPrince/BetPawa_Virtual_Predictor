@@ -407,6 +407,7 @@
   const rail = el("aside","stadium-rail");
   rail.setAttribute("aria-label","Suggested research and calculator");
   const recPanel = el("section","stadium-side-panel");
+  recPanel.hidden=true; // No empty VIP recommendation panel or archived filler.
   const recHead = el("div","stadium-panel-header");
   const recTitle = el("div","");
   recTitle.append(
@@ -424,14 +425,9 @@
   const view = el("a","","View Markets");
   view.href = "/client/overs";
   recActions.append(copy,view);
-  const h2hHeading=el("h3","stadium-h2h-title","Reviewed H2H patterns to watch");
-  const h2hList=el("div","stadium-h2h-list");
-  h2hList.id="stadium-h2h-watchlist";
-  const h2hNote=el("p","stadium-disclaimer",
-    "Historical research only — these are not confirmed upcoming fixtures. BRE–SUN excluded. No guaranteed wins.");
   const recDis = el("p","stadium-disclaimer",
     "Current-round selections require an exact source schedule and venue/market match; copied picks never include archived watchlist entries.");
-  recPanel.append(recHead,recs,recActions,h2hHeading,h2hList,h2hNote,recDis);
+  recPanel.append(recHead,recs,recActions,recDis);
   rail.append(recPanel);
 
   const calcPanel = el("section","stadium-side-panel");
@@ -656,43 +652,16 @@
       const [data,live]=await Promise.all([
         getJSON("/api/recommended-picks"),seasonSnapshot
       ]);
-      // Keep exactly the verified market-specific historical patterns
-      // requested by the user even when not scheduled in this matchday.
-      // The archive is visually separate from actual source-backed picks.
-      const catalog=data.reviewed_h2h_patterns||[];
-      h2hList.replaceChildren();
-      for(const item of catalog){
-        const card=el("div","stadium-rec stadium-h2h-item");
-        card.append(
-          el("strong","",item.home+" vs "+item.away),
-          el("span","stadium-rec-market",item.market),
-          el("small","",item.validation_wins+"/"+item.validation_tests+
-            " archived · Recent "+item.recent_wins+"/"+item.recent_tests+
-            " · "+(item.tier==="watch-only"?"Watch only":"Reviewed historical pattern")+
-            " · Not currently scheduled")
-        );
-        h2hList.append(card);
-      }
-      if(!catalog.length){
-        h2hList.append(el("p","stadium-muted","Reviewed H2H archive unavailable."));
-      }
-
+      recPanel.hidden=true;
       recs.replaceChildren();
       copy.disabled=true;
       copyText="";
       const sourceVerified=validLiveRound(data,live);
       const predictions=sourceVerified?(data.featured_predictions||[]).filter(p=>
         p && p.expected && p.target_home && p.target_away):[];
-      if(!sourceVerified){
-        recs.append(el("p","stadium-empty",
-          "No verified upcoming selection: the model response does not match the current source season and unplayed round. Historical H2H research appears below."));
-        return;
-      }
-      if(!predictions.length){
-        recs.append(el("p","stadium-empty",
-          "No reviewed H2H candidate appears in the verified upcoming matchday. The archived patterns below are research, not live picks."));
-        return;
-      }
+      // No empty hero-sized panel: show only genuine, timely reviewed fixtures.
+      recPanel.hidden=!sourceVerified||!predictions.length;
+      if(recPanel.hidden)return;
       const rows=predictions.slice(0,6);
       const roundWindow=window.BPVRoundTime?.roundWindow(
         data.next_round_open_utc,data.next_round_close_utc);
@@ -721,8 +690,7 @@
         error.message==="Subscription or released access required"?
         "Current picks and this research catalog require eligible access.":
         "Current-round picks cannot be verified right now. Try again later."));
-      h2hList.replaceChildren(el("p","stadium-muted",
-        "H2H research temporarily unavailable."));
+      recPanel.hidden=true;
       copy.disabled=true;
       copyText="";
     }

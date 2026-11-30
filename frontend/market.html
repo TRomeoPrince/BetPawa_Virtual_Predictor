@@ -36,7 +36,15 @@ body{background:var(--bg);color:var(--txt)}
 .backendWarn{background:#fff0f0;color:#a33843;border-color:#e6b6b6}
 .marketDisclaimer{color:var(--muted);font-size:12px;line-height:1.7;margin:26px 0 12px}
 </style>
+<style>
+.adaptiveNotice{margin-top:11px;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--muted);font-size:13px;line-height:1.6}
+.adaptiveNotice[hidden]{display:none!important}
+.adaptiveTag{display:block;margin-top:8px;color:var(--amber);font-weight:800;font-size:12px}
+.adaptiveTag.valid{color:var(--green)}
+.adaptiveRed{display:block;margin-top:8px;padding:8px 10px;border-left:3px solid var(--red);border-radius:7px;background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);font-size:12px;font-weight:850;line-height:1.5}
+</style>
 <link rel="stylesheet" href="/bpv-themes.css?v=floating-account-20261130">
+
 </head>
 <body>
 <main class="wrap">
@@ -49,7 +57,7 @@ body{background:var(--bg);color:var(--txt)}
  <strong>Double Chance:</strong> 1X = Home or Draw · X2 = Draw or Away · 12 = Either side wins (no draw).
  Only selections with a qualifying model or current odds-band research signal are displayed.
 </div>
-<section class="hero"><button id="go" class="button">Check predictions</button><span id="msg" class="meta" style="margin-left:9px">Load the next matchday and this market's predictions.</span><div id="overview" class="overview" style="display:none"></div></section>
+<section class="hero"><button id="go" class="button">Check predictions</button><span id="msg" class="meta" style="margin-left:9px">Load the next matchday and this market's predictions.</span><div id="overview" class="overview" style="display:none"></div><div id="adaptiveNotice" class="adaptiveNotice" role="status" aria-live="polite" hidden></div></section>
 <section class="section"><div class="sectionHead"><h2>Next Matchday — Matches Being Played</h2><span id="fixtureMeta" class="meta">Run the market check to load fixtures.</span></div><div id="fixtures" class="fixtureList"><div class="empty">The actual next-round fixtures will appear here after you check predictions.</div></div></section>
 <section class="section"><div class="sectionHead"><h2>Top Ranked Picks</h2><span class="meta">Time alignment → win rate → past wins</span></div><div id="topPicks" class="grid"><div class="empty">Check predictions to rank the strongest picks.</div></div></section>
 <section class="section"><div class="sectionHead"><h2>My Combo · </h2><a href="/client/picks" class="meta">View all markets &amp; history →</a><span id="comboCount" class="meta">0 selected</span></div><div id="combo" class="grid"><div class="empty">Choose the matches you personally want to follow.</div></div></section>
@@ -82,6 +90,20 @@ function marketLabel(p){
   'HOME WIN':'1 · Home win','AWAY WIN':'2 · Away win'};
  return label[key]||p.expected;
 }
+function adaptiveInfo(p){
+ const adaptive=p.research_status==='adaptive-forward';
+ const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
+ if(!adaptive&&!warnings.length)return '';
+ const n=Number(p.adaptive_forward_tests||0),wins=Number(p.adaptive_forward_wins||0);
+ const days=Number(p.adaptive_forward_matchdays||0);
+ const label=p.adaptive_status==='NEW_VALIDATED_SHIFT'?'New forward-observed shift':'Pattern Test · Forward observed';
+ return (adaptive?'<span class="adaptiveTag valid">'+esc(label)+' · '+wins+'/'+n+
+  ' completed prospective tests across '+days+' matchdays · Not a guarantee</span>':'')+
+  warnings.map(w=>'<span class="adaptiveRed">Red Folder · '+
+    esc(w.reason==='UNUSUAL_ODDS_INCREASE'?'Exceptional current-season odds increase':
+        'Unusual increase in qualifying matches')+
+    ' · Research warning, not an automatic loss.</span>').join('');
+}
 function predictionCard(p,compact=false){
  const selected=selectedKeys.has(keyOf(p));
  const rank=p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
@@ -100,7 +122,10 @@ function predictionCard(p,compact=false){
  const time=experimental
   ?'<div class="meta" style="margin-top:7px">Current round: '+esc(schedule?schedule.text:'Time unavailable')+
    ' · No validated timing pattern</div>'
-  :timeComparison(p);
+  :(p.research_status==='adaptive-forward'
+     ? '<div class="meta" style="margin-top:8px">Verified source matchday window: '+
+       esc(schedule?schedule.text:'Unavailable')+' · No individual kickoff or guaranteed timing rule.</div>'
+     : timeComparison(p));
  const button=compact?'':'<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
   (selected?'✓ In My Combo':'+ Add to My Combo')+'</button>';
  return '<div class="card '+(selected?'selected':'')+'"><div class="row"><div>'+rank+
@@ -108,7 +133,7 @@ function predictionCard(p,compact=false){
   '</div></div><div class="fixture">'+esc(p.target_home)+' - '+esc(p.target_away)+
   '</div><div class="market">'+esc(label)+(experimental?' · Experimental':'')+
   '</div><div class="meta" style="margin-top:7px">'+esc(detail)+esc(support)+
-  '</div>'+price+time+button+'</div>';
+  '</div>'+adaptiveInfo(p)+price+time+button+'</div>';
 }
 function renderFixtures(target){
  const groups=target||{};let html='';let total=0;
@@ -124,7 +149,9 @@ function renderFixtures(target){
    const choices=signals.map(p=>{
     const selected=selectedKeys.has(keyOf(p));
     return '<div class="signal">'+esc(marketLabel(p))+' · '+pct(p.top_historical_win_rate)+
-      (p.research_status==='experimental'?' · Experimental':'')+'</div>'+
+      (p.research_status==='experimental'?' · Experimental':'')+
+      (p.research_status==='adaptive-forward'?' · Pattern Test forward '+Number(p.adaptive_forward_wins||0)+'/'+Number(p.adaptive_forward_tests||0):'')+'</div>'+
+      adaptiveInfo(p)+
       '<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
       (selected?'✓ Selected for My Combo':'+ Select this prediction')+'</button>';
    }).join('');
@@ -154,11 +181,25 @@ window.currentTarget=d.next_target||{};latestPredictions=d.predictions||[];const
 $('#msg').textContent=(isFree?'Public preview (saving picks requires VIP). ':'')+
   'Loaded '+latestPredictions.length+' qualifying '+cfg.title+' predictions.'+
   (sourceWindow?' Expected round window: '+sourceWindow.text+'.':' Source round time unavailable.')+
-  (d.prepared_at_utc?' · Prepared '+new Date(d.prepared_at_utc).toLocaleTimeString()+'.':'');renderCurrent();renderHistory(d.personal)}catch(e){
+  (d.prepared_at_utc?' · Prepared '+new Date(d.prepared_at_utc).toLocaleTimeString()+'.':'');
+ const monitor=d.adaptive_monitor||{};
+ if(page!=='1x2'){
+  const regimes=monitor.regimes||[];
+  const supported=regimes.filter(r=>r.status==='FORWARD_SUPPORTED'||r.status==='NEW_VALIDATED_SHIFT');
+  const learning=regimes.filter(r=>!supported.includes(r));
+  $('#adaptiveNotice').hidden=false;
+  $('#adaptiveNotice').textContent=monitor.status==='MONITOR_FAILED'
+   ? 'Pattern Test observation temporarily unavailable. Existing predictions remain active and are not forward-validated Pattern Test replacements.'
+   : 'Pattern Test regime monitoring · '+supported.length+
+     ' league strategies currently supported by independent forward results; '+
+     learning.length+' still learning or under observation. Legacy strategies remain until their replacements pass prospective validation. Historical hit rates are not guaranteed probabilities.';
+ } else $('#adaptiveNotice').hidden=true;
+ renderCurrent();renderHistory(d.personal)}catch(e){
  // Never leave an old round displayed beneath an Updating matchday message.
  latestPredictions=[];selectedKeys=new Set();currentSeason=null;currentMatchday=null;
  currentRoundOpenUtc=null;currentRoundCloseUtc=null;window.currentTarget={};
  $('#overview').style.display='none';$('#overview').replaceChildren();
+ $('#adaptiveNotice').hidden=true;
  $('#topPicks').innerHTML='<div class="empty">No current prepared predictions available.</div>';
  $('#predictions').innerHTML='<div class="empty">The next matchday is being prepared. Check again shortly.</div>';
  $('#fixtures').innerHTML='<div class="empty">Awaiting verified qualifying fixtures for the next matchday.</div>';

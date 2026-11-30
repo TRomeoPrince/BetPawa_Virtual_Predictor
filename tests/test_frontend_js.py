@@ -239,6 +239,24 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("$('#overview').style.display='none'",page)
         self.assertIn("Waiting for the next prepared matchday.",page)
 
+    def test_vip_recommendations_hide_unscheduled_h2h_archive(self):
+        shell=(FRONTEND / "bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        css=(FRONTEND / "bpv-themes.css").read_text(encoding="utf-8")
+        page=(FRONTEND / "client.html").read_text(encoding="utf-8")
+        self.assertIn("recPanel.hidden=true",shell)
+        self.assertIn("recPanel.hidden=!sourceVerified||!predictions.length",shell)
+        self.assertNotIn("Reviewed H2H patterns to watch",shell)
+        self.assertIn(".stadium-side-panel[hidden]",css)
+        self.assertIn("if(!choices.length){section.hidden=true;return;}",page)
+
+    def test_adaptive_forward_labels_do_not_claim_guaranteed_wins(self):
+        market=(FRONTEND / "market.html").read_text(encoding="utf-8")
+        self.assertIn("function adaptiveInfo(p)",market)
+        self.assertIn("Not a guarantee",market)
+        self.assertIn("Red Folder",market)
+        self.assertIn("legacy",market.lower())
+        self.assertIn("adaptive_monitor",market)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
