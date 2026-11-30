@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse, Response as FileResponseBytes
 from pydantic import BaseModel
 
-from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt
+from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets
 from .providers.betpawa import BetPawaFeed
 from .predictor import build_prediction
 from .time_windows import time_priority, TIME_WINDOW_HISTORY, EAT, estimate_target_datetime_eat
@@ -75,6 +75,7 @@ feed = BetPawaFeed()
 def launch_one_time_pattern_history_study():
     """Start the requested live history verification without blocking startup."""
     pattern_season_hunt.start_production_history_once(feed)
+    prepared_markets.start(feed)
 
 
 _bootstrap_password = ensure_bootstrap_admin()
@@ -1896,10 +1897,12 @@ def recommended_picks(request: Request):
         if not account.get("email") or free_access.active_release() is None:
             raise HTTPException(403, "An active subscription or Free release is required.")
     try:
-        context = feed.prediction_context()
+        context = prepared_markets.load_snapshot()
+        if context is None:
+            raise HTTPException(503, "Updating matchday. Prepared predictions are not yet available.")
         if is_free and not _free_round_allowed(context):
             raise HTTPException(403, "This matchday is not part of an active public release.")
-        predictions = build_prediction(context).get("predictions", [])
+        predictions = context["predictions"]
         if is_free:
             predictions = [
                 p for p in predictions
@@ -1913,6 +1916,7 @@ def recommended_picks(request: Request):
             "season": str(context["season"]),
             "next_matchday": context["next_matchday"],
             "next_round_id": context.get("next_round_id"),
+            "prepared_at_utc": context.get("prepared_at_utc"),
             "next_round_open_utc": context.get("next_round_open_utc"),
             "next_round_close_utc": context.get("next_round_close_utc"),
             # Keep the original authorized predictions for other screens.
@@ -1949,24 +1953,35 @@ def predict_category(category: str, request: Request, response: Response):
     if is_free and not free_access.allowed_market(market_category):
         raise HTTPException(403, "This prediction market is not enabled for the current Free release.")
     try:
-        context = feed.prediction_context()
+        context = prepared_markets.load_snapshot()
+        if context is None:
+            raise HTTPException(503, "Updating matchday. Prepared predictions are not yet available.")
         if is_free and not _free_round_allowed(context):
             raise HTTPException(403, "This matchday is not part of an active public release.")
-        graded_now = grade_user_predictions(user_id, context["completed_rounds_for_grading"]) if not is_free else 0
-        result = build_prediction(context)
+        # Grading remains available through the existing explicit history refresh;
+        # no individual user action re-fetches bookmaker results.
+        graded_now = 0
+        result = {
+            "season":context["season"],
+            "next_matchday":context["next_matchday"],
+            "latest_completed_matchday":context.get("latest_completed_matchday"),
+            "next_round_id":context["next_round_id"],
+            "next_round_open_utc":context.get("next_round_open_utc"),
+            "next_round_close_utc":context.get("next_round_close_utc"),
+            "next_target":context.get("next_target") or {},
+            "prepared_at_utc":context.get("prepared_at_utc"),
+            "predictions":context["predictions"],
+        }
         market_predictions = [
             p for p in result.get("predictions", [])
             if _market_category(p.get("expected")) == market_category
+            and (market_category!="wins" or not p.get("strategy_family","").startswith("E011") or not is_free)
         ]
-        if market_category == "wins" and not is_free:
-            # E011 selections are actual current-round price-screened fixtures.
-            # They are kept separate from the original H2H strategy engine.
-            # ROI is not used as a screening condition.
-            market_predictions.extend(one_x_two_market.from_context(context))
         category_result = {
             **result,
             "next_target": context.get("next_target") or {},
             "predictions": market_predictions,
+            "prepared_at_utc": context.get("prepared_at_utc"),
             "trackers": [],
         }
         # A free response is filtered before returning; VIP history is never included.
@@ -1978,9 +1993,10 @@ def predict_category(category: str, request: Request, response: Response):
         public_result["personal"] = _public_history(history)
         public_result["performance"] = {
             "seconds": round(time.perf_counter() - started, 3),
-            "round_cache_hits": context.get("round_cache_hits", 0),
-            "round_cache_misses": context.get("round_cache_misses", 0),
-            "context_cache_hit": context.get("context_cache_hit", False),
+            "round_cache_hits": 0,
+            "round_cache_misses": 0,
+            "context_cache_hit": True,
+            "shared_prepared": True,
             "graded_previous_now": graded_now,
         }
         return public_result
