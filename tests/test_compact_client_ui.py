@@ -25,6 +25,21 @@ class CompactClientTests(unittest.TestCase):
         self.assertIn("link.href='/client/'+category",CLIENT)
         self.assertIn("block.append(disclosure)",CLIENT)
 
+    def test_collapsed_vip_fixtures_show_market_families_only(self):
+        a=CLIENT.index("function displayModelRecommendations(data){")
+        b=CLIENT.index("async function loadModelRecommendations()",a)
+        source=CLIENT[a:b]
+        self.assertIn("const marketTitles={btts:'BTTS',overs:'OVERS',unders:'UNDERS'}",source)
+        self.assertIn("label.textContent=marketTitles[category]",source)
+        self.assertIn("const byCategory=new Map()",source)
+        self.assertIn("stat.textContent='Current win rate: '",source)
+        self.assertIn("pick.current_season_win_rate_pct",source)
+        self.assertIn("byCategory.get(category).append(block)",source)
+        self.assertIn("disclosure.open=!disclosure.open",source)
+        self.assertIn("disclosure.open?'  ▴':'  ▾'",source)
+        self.assertEqual(source.count("actions.append(link"),1)
+        self.assertNotIn("head.append(pick.expected)",source)
+
     def test_win_proofs_show_counts_without_thumbnail_or_remove_button(self):
         a=CLIENT.index("async function refreshMyWinProofs(){")
         b=CLIENT.index("$('winProofForm').addEventListener",a)
