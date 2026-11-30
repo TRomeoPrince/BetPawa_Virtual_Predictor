@@ -96,6 +96,24 @@
 .fixtureMarketDetail{margin:12px 0 4px;padding:12px;border:1px solid var(--bpv-border,#bad8ca);border-radius:12px;display:flex;flex-wrap:wrap;gap:9px}
 .fixtureMarketDisclosure:not([open]) .fixtureMarketDetail{display:none}
 .fixtureMarketDetail .vipMarketChoice{min-width:min(100%,230px);flex:1 1 230px}
+
+.fixtureMarketTeamButton{width:100%;text-align:left;cursor:pointer;border:0;
+ background:transparent;color:var(--bpv-link,#0b8c60);font:inherit;
+ font-weight:800;min-height:44px;padding:6px 1px}
+.fixtureMarketTeamButton:focus-visible{outline:2px solid var(--bpv-link,#0b8c60);outline-offset:3px;border-radius:4px}
+.fixtureMarketDetail{display:block}
+.fixtureMarketGroup{padding:9px 0;border-bottom:1px solid var(--bpv-border,#bad8ca)}
+.fixtureMarketGroup:last-child{border-bottom:0}
+.fixtureMarketGroupHeading{margin:0 0 8px;font-size:13px;color:var(--bpv-link,#0b8c60);text-transform:uppercase;letter-spacing:.04em}
+.fixtureMarketOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.fixtureMarketOptions .vipMarketChoice{width:100%;min-width:0;max-width:100%;margin:0;
+ padding:10px;border:1px solid var(--bpv-border,#bad8ca);border-radius:10px;
+ background:var(--bpv-raised,#eaf4e9)}
+.fixtureMarketOptions .vipMarketActions{align-items:flex-start;flex-direction:column;gap:6px}
+.fixtureMarketCurrentRate{font-size:12px;color:var(--bpv-text,#174b38);font-variant-numeric:tabular-nums;font-weight:750}
+.fixtureMarketOdds{color:var(--bpv-muted,#758e80);font-size:11px}
+.fixtureMarketOptions .vipComboBtn{min-height:40px}
+
 .proofSubmissionDetails{margin-top:14px;padding:10px 13px;border:1px solid var(--bpv-border,#bad8ca);border-radius:11px}
 .proofSubmissionDetails>summary{cursor:pointer;font-weight:850;color:var(--bpv-link,#0b8c60)}
 .proofSubmissionDetails .winProofForm{margin-top:15px}
@@ -442,19 +460,36 @@ function displayModelRecommendations(data){
   disclosure.className='fixtureMarketDisclosure';
   const head=document.createElement('summary');
   head.setAttribute('aria-label','Show available markets for '+item.home+' versus '+item.away);
-  const labels=[...new Set(item.markets.map(x=>x.pick.expected))];
-  for(const label of labels.slice(0,4)){
-    const tag=document.createElement('span');tag.className='fixtureMarketTag';
-    tag.textContent=label;head.append(tag);
-  }
-  if(labels.length>4){
-    const extra=document.createElement('span');extra.className='fixtureMarketMore';
-    extra.textContent='+'+(labels.length-4)+' more';head.append(extra);
+  // Only advertise market FAMILIES at fixture level. Exact betting options,
+  // win rates, odds and the Combo action belong in expanded fixture details.
+  const groups=new Map([
+   ['btts',null],['overs',null],['unders',null]
+  ]);
+  const marketTitles={btts:'BTTS',overs:'Overs',unders:'Unders'};
+  for(const {category} of item.markets){
+   if(groups.has(category)&&groups.get(category)===null){
+    const label=document.createElement('span');
+    label.className='fixtureMarketTag';
+    label.textContent=marketTitles[category];
+    head.append(label);
+   }
+   if(groups.has(category)&&groups.get(category)===null)groups.set(category,true);
   }
   const cue=document.createElement('span');cue.className='fixtureExpandCue';
   cue.textContent='Details';head.append(cue);
   disclosure.append(head);
   const detail=document.createElement('div');detail.className='fixtureMarketDetail';
+  // Group the opened choices under their categories so each supported
+  // BTTS Yes/No, Over X or Under X is shown separately with its own stats.
+  const byCategory=new Map();
+  for(const category of ['btts','overs','unders']){
+   if(!item.markets.some(x=>x.category===category))continue;
+   const group=document.createElement('section');group.className='fixtureMarketGroup';
+   const title=document.createElement('h4');title.className='fixtureMarketGroupHeading';
+   title.textContent=marketTitles[category];group.append(title);
+   const options=document.createElement('div');options.className='fixtureMarketOptions';
+   group.append(options);detail.append(group);byCategory.set(category,options);
+  }
   for(const {pick,category,warning} of item.markets){
    // Group warnings inside the exact affected market, never after a row
    // where a user cannot tell whether BTTS, Overs or Unders is flagged.
@@ -471,9 +506,13 @@ function displayModelRecommendations(data){
    const odds=Number(pick.decimal_odds);
    const hasOdds=pick.quote_status==='recorded_current_round'&&
     Number.isFinite(odds)&&odds>1;
-   link.textContent=label+
-    (hasRate?' · '+rate.toFixed(1)+'% current':'')+
-    (hasOdds?' · @ '+odds.toFixed(2):'');
+   link.textContent=label;
+   const stat=document.createElement('span');stat.className='fixtureMarketCurrentRate';
+   stat.textContent='Current win rate: '+(hasRate?rate.toFixed(1)+'%':'Unavailable');
+   const price=document.createElement('span');price.className='fixtureMarketOdds';
+   price.textContent=hasOdds?'Odds: '+odds.toFixed(2):'';
+   actions.append(link,stat);
+   if(hasOdds)actions.append(price);
    link.title='View '+category+' market'+
     (hasOdds?' · bookmaker odds recorded at preparation':'');
    actions.append(link);
@@ -514,10 +553,21 @@ function displayModelRecommendations(data){
     note.textContent=line.note;disclosure.append(note);
     block.append(disclosure);
    }
-   detail.append(block);
+   byCategory.get(category).append(block);
   }
   disclosure.append(detail);markets.append(disclosure);
-  tr.append(td(item.league),td(item.home+' – '+item.away,'fixture'),markets);
+  const fixture=td('','fixture');
+  const fixtureButton=document.createElement('button');
+  fixtureButton.type='button';fixtureButton.className='fixtureMarketTeamButton';
+  fixtureButton.textContent=item.home+' – '+item.away;
+  fixtureButton.setAttribute('aria-expanded','false');
+  fixtureButton.setAttribute('aria-label','Show markets for '+item.home+' versus '+item.away);
+  fixtureButton.addEventListener('click',()=>{disclosure.open=!disclosure.open;});
+  disclosure.addEventListener('toggle',()=>{
+   fixtureButton.setAttribute('aria-expanded',String(disclosure.open));
+  });
+  fixture.append(fixtureButton);
+  tr.append(td(item.league),fixture,markets);
   body.append(tr);
  }
  if(!choices.length){
