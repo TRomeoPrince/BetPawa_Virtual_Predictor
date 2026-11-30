@@ -230,6 +230,15 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('@media(prefers-reduced-motion:reduce)',css)
         self.assertNotIn('bpv-account-chevron',shell)
 
+    def test_market_only_renders_qualifying_fixtures_and_clears_stale_results(self):
+        page=(FRONTEND / "market.html").read_text(encoding="utf-8")
+        self.assertIn(".filter(item=>item.signals.length>0)",page)
+        self.assertIn("Only matches with qualifying ",page)
+        self.assertNotIn("No qualifying '+esc(cfg.title)+' signal for this fixture.",page)
+        self.assertIn("latestPredictions=[];selectedKeys=new Set();currentSeason=null",page)
+        self.assertIn("$('#overview').style.display='none'",page)
+        self.assertIn("Waiting for the next prepared matchday.",page)
+
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
