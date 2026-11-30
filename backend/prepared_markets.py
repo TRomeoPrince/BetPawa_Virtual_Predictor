@@ -37,7 +37,7 @@ def _schema(con):
     """)
 
 
-def save_snapshot(context, predictions):
+def save_snapshot(context, predictions, experimental_predictions=None):
     season=str(context["season"])
     matchday=int(context["next_matchday"])
     round_id=str(context["next_round_id"])
@@ -62,6 +62,7 @@ def save_snapshot(context, predictions):
       "next_round_close_utc":close,
       "next_target":context.get("next_target") or {},
       "predictions":predictions,
+      "experimental_predictions":experimental_predictions or [],
       "double_chance_research":context.get("double_chance_research") or [],
       "prepared_at_utc":datetime.now(timezone.utc).isoformat(),
     }
@@ -119,9 +120,10 @@ def _loop(feed):
             context=feed.prediction_context()
             result=build_prediction(context)
             predictions=list(result.get("predictions") or [])
-            # Preserve the existing independent 1X2 model (VIP-only at read time).
-            predictions.extend(one_x_two_market.from_context(context))
-            save_snapshot(context,predictions)
+            # Preserve E011 in a separate VIP-only field. Never mix into the
+            # normal/free recommended markets, even in a shared cache.
+            experiments=one_x_two_market.from_context(context)
+            save_snapshot(context,predictions,experiments)
             _STATE.update(status="ready",checked_at=time.time(),error=None)
         except Exception as exc:
             # Keep the previous cache only until its verified close time.
