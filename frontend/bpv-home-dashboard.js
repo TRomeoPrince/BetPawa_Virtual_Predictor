@@ -137,6 +137,13 @@
   }
   account.append(accountRows);right.append(account);
 
+  const combo=E("section","bpv-home-panel bpv-home-combo");
+  const comboHead=E("div","bpv-home-panel-head");
+  comboHead.append(E("h2","","My Combo"),link("Manage combo","/client/picks","bpv-home-textlink"));
+  combo.append(comboHead);
+  const comboList=E("div","bpv-home-list","Loading saved selections…");
+  combo.append(comboList);right.append(combo);
+
   const wallet=E("section","bpv-home-panel");
   const walletHead=E("div","bpv-home-panel-head");
   walletHead.append(E("h2","","Predictor Coins"),link("Wallet & referrals","/client#referrals","bpv-home-textlink"));
@@ -227,6 +234,19 @@
       values.get("total").textContent=summary.total==null?"—":format(summary.total);
       recentBody.replaceChildren();
       const items=Array.isArray(data.items)?data.items:[];
+      comboList.replaceChildren();
+      const selected=items.filter(p=>String(p.outcome||"PENDING").toUpperCase()==="PENDING").slice(0,4);
+      if(!selected.length){
+        comboList.append(E("p","bpv-home-empty","No pending saved selections. Open My Picks Hub to build a combo."));
+      }else{
+        for(const pick of selected){
+          const row=E("div","bpv-home-pick");
+          const desc=E("div","");
+          desc.append(E("strong","",String(pick.target_home||"?")+" vs "+String(pick.target_away||"?")));
+          desc.append(E("small","bpv-home-muted",String(pick.expected||"") +" · MD "+String(pick.matchday||"—")));
+          row.append(desc,link("Manage","/client/picks","bpv-home-textlink"));comboList.append(row);
+        }
+      }
       if(!items.length){recentBody.append(E("p","bpv-home-empty","No saved picks yet."));return;}
       for(const p of items.slice(0,5)){
         const row=E("div","bpv-home-pick");const desc=E("div","");
@@ -264,8 +284,8 @@
   async function loadCurrent(){
     try{
       const data=await json("/api/recommended-picks");
-      currentPicks=(Array.isArray(data.featured_predictions)&&data.featured_predictions.length
-        ?data.featured_predictions:(data.predictions||[]))
+      // Do not turn unqualified research candidates into dashboard picks.
+      currentPicks=(Array.isArray(data.featured_predictions)?data.featured_predictions:[])
         .filter(p=>p&&category(p.expected)&&p.target_home&&p.target_away);
       renderPicks();
     }catch(_){currentPicks=[];renderPicks();}
