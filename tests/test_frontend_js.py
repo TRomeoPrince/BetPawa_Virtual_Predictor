@@ -172,7 +172,7 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('id="proofWindow" hidden',home)
         self.assertIn("if(!list.length){",home)
         self.assertIn("empty.hidden=false;",home)
-        self.assertIn("document.getElementById('proofWindow').hidden=false;",home)
+        self.assertIn("windowEl.hidden=false;",home)
         self.assertNotIn("sample win rate",home.lower())
 
     def test_account_menu_replaces_prominent_client_logout(self):
