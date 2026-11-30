@@ -143,13 +143,18 @@ footer{padding:35px 0 45px;border-top:1px solid var(--line);margin-top:50px}.foo
    const pic=document.createElement('img');pic.loading='lazy';pic.src=item.image_url;
    pic.alt='Submitted betting-result screenshot: '+(item.caption||item.username||'Unattributed');
    pic.addEventListener('click',()=>window.open(pic.src,'_blank','noopener'));
-   const caption=document.createElement('figcaption');
-   caption.textContent=item.caption||('Submitted by @'+item.username);
-   const small=document.createElement('small');
-   small.textContent=item.source_type==='owner'?'Owner submitted · approved for display':
-    item.source_type==='whatsapp'?'WhatsApp contributor · approved for display':
-    'Member submitted · approved for display';
-   caption.append(small);fig.append(pic,caption);
+   // Owner screenshots have no per-card caption; provenance remains in the API
+   // and the gallery's general disclosure. Genuine contributors keep attribution.
+   const owner=item.source_type==='owner'||item.caption==='Owner-submitted betting result';
+   fig.append(pic);
+   if(!owner){
+    const caption=document.createElement('figcaption');
+    caption.textContent=item.caption||('Submitted by @'+item.username);
+    const small=document.createElement('small');
+    small.textContent=item.source_type==='whatsapp'?'WhatsApp contributor · approved for display':
+     'Member submitted · approved for display';
+    caption.append(small);fig.append(caption);
+   }
    return fig;
   };
   // Repeat the REAL approved cards until one group is wider than the
