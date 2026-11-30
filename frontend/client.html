@@ -685,12 +685,10 @@ async function refreshMyWinProofs(){
  const box=$('myWinProofs');box.replaceChildren();
  try{
   const result=await api('/api/win-proofs/mine',{cache:'no-store'});
-  const items=Array.isArray(result.items)?result.items:[];
-  const counts={approved:0,pending:0,rejected:0};
-  for(const item of items)if(Object.hasOwn(counts,item.status))counts[item.status]++;
+  const counts=result.counts||{approved:0,pending:0,rejected:0,total:0};
   for(const [label,count] of [
    ['Approved',counts.approved],['Pending review',counts.pending],
-   ['Rejected',counts.rejected],['Total submitted',items.length]
+   ['Rejected',counts.rejected],['Total submitted',counts.total]
   ]){
    const stat=document.createElement('div');stat.className='proofSummaryStat';
    const value=document.createElement('strong');value.textContent=String(count);
