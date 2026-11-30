@@ -1975,8 +1975,9 @@ def predict_category(category: str, request: Request, response: Response):
         market_predictions = [
             p for p in result.get("predictions", [])
             if _market_category(p.get("expected")) == market_category
-            and (not is_free or p.get("research_status")!="experimental")
         ]
+        if market_category == "wins" and not is_free:
+            market_predictions.extend(context.get("experimental_predictions") or [])
         category_result = {
             **result,
             "next_target": context.get("next_target") or {},
