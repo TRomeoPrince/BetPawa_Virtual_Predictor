@@ -254,7 +254,7 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("function adaptiveInfo(p)",market)
         self.assertIn("No guaranteed outcome",market)
         self.assertIn("Red Folder",market)
-        self.assertIn("legacy",market.lower())
+        self.assertIn("the old Pattern 1/2 signals are no longer published",market)
         self.assertIn("adaptive_monitor",market)
 
     def test_shared_theme_scripts_parse(self):
