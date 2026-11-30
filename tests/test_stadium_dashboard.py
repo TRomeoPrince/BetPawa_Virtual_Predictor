@@ -16,7 +16,7 @@ class StadiumDashboardTests(unittest.TestCase):
     def test_only_client_pages_load_dashboard_shell(self):
         for page in ("client", "picks", "market"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
-            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v='+'bpv-unified-home-20261130'+'"></script>'), 1)
+            self.assertEqual(html.count('<script defer src="/bpv-stadium-dashboard.js?v='+'compact-live-20261130b'+'"></script>'), 1)
         for page in ("index", "signup", "login", "admin"):
             html = (FRONTEND / (page + ".html")).read_text(encoding="utf-8")
             self.assertNotIn('src="/bpv-stadium-dashboard.js"', html)
