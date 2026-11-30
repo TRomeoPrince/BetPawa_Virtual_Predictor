@@ -3389,3 +3389,171 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 :root[data-bpv-theme] .bpv-admin-nav-group .bpv-admin-nav-sub .btn{
  min-height:43px;text-align:left;
 }
+
+
+/* Unified lively headings — Design 02 treatment without changing any theme palette.
+   VIP has the full market banner; all other headings share the same accent language. */
+:root[data-bpv-theme] :is(
+ .sectionHead,.premiumHeader:not(.bpv-vip-banner),.stadium-panel-header,
+ .bpv-home-panel-head,.bpv-admin-block>h3,.tab.panel>h2
+){
+ position:relative;isolation:isolate;overflow:hidden;
+ border-left:3px solid var(--bpv-link);
+ padding:9px 12px;border-radius:10px;
+ background:color-mix(in srgb,var(--bpv-raised) 75%,transparent);
+}
+:root[data-bpv-theme] :is(
+ .sectionHead,.premiumHeader:not(.bpv-vip-banner),.stadium-panel-header,
+ .bpv-home-panel-head,.bpv-admin-block>h3,.tab.panel>h2
+)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 58%,
+    color-mix(in srgb,var(--bpv-link) 14%,transparent) 83%,transparent);
+ opacity:.42;z-index:-1;
+}
+:root[data-bpv-theme] :is(.sectionHead,.premiumHeader,.stadium-panel-header,
+ .bpv-home-panel-head) :is(h2,h3){
+ letter-spacing:-.025em;
+}
+:root[data-bpv-theme] :is(.hero,.bpv-home-hero,.bpv-admin-hero,header.top,main>.top){
+ position:relative;isolation:isolate;overflow:hidden;
+ border-left:4px solid var(--bpv-link);
+}
+:root[data-bpv-theme] :is(.hero,.bpv-home-hero,.bpv-admin-hero,header.top,main>.top)::after{
+ content:"";position:absolute;pointer-events:none;
+ left:0;right:0;bottom:0;height:3px;
+ background:linear-gradient(90deg,transparent,var(--bpv-link),var(--bpv-highlight),transparent);
+ opacity:.6;transform:translateX(-60%);z-index:0;
+}
+:root[data-bpv-theme] :is(.hero,.bpv-home-hero,.bpv-admin-hero,header.top,main>.top)>*{
+ position:relative;z-index:1;
+}
+/* Full-width VIP Market Watch as requested in visual reference #02. */
+:root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:block;margin:0 0 15px;padding:20px 23px;
+ border:1px solid var(--bpv-border);
+ border-left:6px solid var(--bpv-link);
+ border-radius:17px;
+ color:var(--bpv-on-primary);
+ background:linear-gradient(115deg,var(--bpv-hero),var(--bpv-hero-end));
+ box-shadow:var(--bpv-shadow),inset 0 1px 0 color-mix(in srgb,var(--bpv-highlight) 16%,transparent);
+}
+:root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner::before{
+ content:"";position:absolute;pointer-events:none;inset:0 0 auto;
+ height:3px;background:linear-gradient(90deg,transparent,
+ var(--bpv-highlight),var(--bpv-link),transparent);
+ opacity:.82;transform:translateX(-65%);
+}
+:root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner::after{
+ content:"";position:absolute;pointer-events:none;
+ width:42%;height:160%;right:-16%;top:-25%;
+ background:radial-gradient(circle,
+ color-mix(in srgb,var(--bpv-highlight) 22%,transparent) 0%,transparent 65%);
+}
+:root[data-bpv-theme] .bpv-vip-banner-body{position:relative;z-index:1;min-width:0;width:100%}
+:root[data-bpv-theme] .bpv-vip-heading-row{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;margin-bottom:10px;
+}
+:root[data-bpv-theme] .bpv-vip-state{
+ display:inline-flex;align-items:center;gap:9px;min-height:33px;
+ padding:7px 13px;border:1px solid color-mix(in srgb,var(--bpv-highlight) 20%,transparent);
+ border-radius:999px;background:color-mix(in srgb,var(--bpv-link) 22%,transparent);
+ color:var(--bpv-on-primary);
+ font-size:12px;font-weight:900;letter-spacing:.075em;
+}
+:root[data-bpv-theme] .bpv-vip-dot{
+ width:8px;height:8px;flex:none;border-radius:50%;
+ background:var(--bpv-highlight);box-shadow:0 0 11px var(--bpv-highlight);
+}
+:root[data-bpv-theme] .bpv-vip-banner[data-live="false"] .bpv-vip-dot{
+ box-shadow:none;opacity:.7;
+}
+:root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner h2{
+ margin:1px 0 14px;color:inherit;font-size:clamp(25px,3.8vw,39px);
+ line-height:1.15;letter-spacing:-.038em;font-weight:900;
+}
+:root[data-bpv-theme] .bpv-vip-refresh{
+ border:1px solid color-mix(in srgb,var(--bpv-on-primary) 32%,transparent);
+ background:color-mix(in srgb,var(--bpv-hero-end) 32%,transparent);
+ color:var(--bpv-on-primary);font-size:12px;min-height:39px;
+ border-radius:9px;padding:8px 14px;font-weight:750;
+}
+:root[data-bpv-theme] .bpv-vip-refresh:hover{
+ border-color:var(--bpv-highlight);
+ background:color-mix(in srgb,var(--bpv-link) 30%,transparent);
+}
+:root[data-bpv-theme] .bpv-vip-facts{
+ display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;
+ margin:9px 0 0;font-size:14px;line-height:1.6;
+}
+:root[data-bpv-theme] .bpv-vip-facts-secondary{
+ font-size:13px;opacity:.97;margin-top:8px;
+}
+:root[data-bpv-theme] .bpv-vip-facts-secondary>span+span{
+ border-left:1px solid color-mix(in srgb,var(--bpv-on-primary) 25%,transparent);
+ padding-left:14px;
+}
+:root[data-bpv-theme] .bpv-vip-fact{display:inline-flex;align-items:center;gap:8px}
+:root[data-bpv-theme] .bpv-vip-fact-icon{
+ color:var(--bpv-highlight);font-size:18px;font-weight:800;line-height:1;
+}
+:root[data-bpv-theme] .bpv-vip-matchday{
+ background:var(--bpv-highlight);color:var(--bpv-hero-end);
+ border-radius:8px;padding:6px 12px;font-size:13px;font-weight:900;
+ white-space:nowrap;
+}
+:root[data-bpv-theme] .bpv-vip-hint{
+ font-size:14px;margin:16px 0 6px;color:inherit;line-height:1.5;
+}
+:root[data-bpv-theme] .bpv-vip-caveat{
+ font-size:12px;margin:0;color:inherit;opacity:.82;line-height:1.5;
+}
+:root[data-bpv-theme] .bpv-vip-sr-description{
+ position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+ overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+@media(max-width:760px){
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner{
+   padding:17px 16px;border-radius:14px;
+ }
+ :root[data-bpv-theme] .bpv-vip-facts{gap:7px 12px;font-size:13px}
+ :root[data-bpv-theme] .bpv-vip-facts-secondary>span+span{
+   padding-left:10px;
+ }
+ :root[data-bpv-theme] .bpv-vip-refresh{min-height:44px}
+}
+@media(max-width:410px){
+ :root[data-bpv-theme] .bpv-vip-state{font-size:10px;letter-spacing:.04em}
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner h2{font-size:28px}
+ :root[data-bpv-theme] .bpv-vip-facts-secondary>span+span{
+  border-left:0;padding-left:0;
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-bpv-theme] :is(.hero,.bpv-home-hero,.bpv-admin-hero,header.top,main>.top)::after{
+  animation:bpv-header-sheen 9s ease-in-out infinite;
+ }
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner::before{
+  animation:bpv-header-sheen 8s ease-in-out infinite;
+ }
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner[data-live="true"] .bpv-vip-dot{
+  animation:bpv-vip-dot-pulse 3s ease-in-out infinite;
+ }
+}
+@keyframes bpv-header-sheen{
+ 0%,100%{transform:translateX(-65%);opacity:.32}
+ 50%{transform:translateX(45%);opacity:.65}
+}
+@keyframes bpv-vip-dot-pulse{
+ 0%,100%{opacity:.75;box-shadow:0 0 6px var(--bpv-highlight)}
+ 50%{opacity:1;box-shadow:0 0 15px var(--bpv-highlight)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner::before,
+ :root[data-bpv-theme] :is(.hero,.bpv-home-hero,.bpv-admin-hero,header.top,main>.top)::after,
+ :root[data-bpv-theme] #modelRecommendationsSection>.bpv-vip-banner .bpv-vip-dot{
+  animation:none!important;transform:none!important
+ }
+}
