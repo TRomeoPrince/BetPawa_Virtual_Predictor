@@ -3557,3 +3557,18 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
   animation:none!important;transform:none!important
  }
 }
+
+
+/* The same visual language on the short account/access page headings. */
+:root[data-bpv-theme] :is(
+ main>h1,main.card>h1,.right .card>h2,.aside h1,
+ .wrap>.eyebrow+h1
+){
+ position:relative;border-left:3px solid var(--bpv-link);
+ padding-left:12px;letter-spacing:-.025em;
+}
+:root[data-bpv-theme] :is(main>h1,main.card>h1,.right .card>h2,.aside h1)::after{
+ content:"";display:block;width:min(120px,35%);height:2px;margin-top:7px;
+ background:linear-gradient(90deg,var(--bpv-link),var(--bpv-highlight),transparent);
+ border-radius:4px;opacity:.72;
+}
