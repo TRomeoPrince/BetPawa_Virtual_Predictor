@@ -1322,26 +1322,87 @@ $('premiumCancel').addEventListener('click',newPremiumPick);
 $('premiumRefresh').addEventListener('click',()=>BPVFeedback.run($('premiumRefresh'),loadPremiumAdminPicks));
 newPremiumPick();
 
-async function loadWinProofReviews(){
- const area=$('adminWinProofList');area.replaceChildren();
+let winProofPage=1;
+let winProofRequestId=0;
+async function loadWinProofReviews(resetPage=false){
+ if(resetPage)winProofPage=1;
+ const serial=++winProofRequestId;
+ const area=$('adminWinProofList');
+ const filter=$('winProofFilter').value;
+ area.textContent='Loading '+(filter==='pending'?'pending submissions':'screenshots')+'…';
  try{
-  const result=await api('/api/admin/win-proofs?status='+encodeURIComponent($('winProofFilter').value));
-  for(const item of (result.items||[])){
-   const card=document.createElement('div');card.className='strategy';
-   const image=document.createElement('img');image.src=item.image_url;image.alt='Win proof from '+item.username;
-   image.style.cssText='display:block;width:100%;height:190px;object-fit:contain;background:#e6f1e3;border-radius:9px;cursor:zoom-in';
-   image.addEventListener('click',()=>window.open(item.image_url,'_blank','noopener'));
-   const title=document.createElement('h4');title.textContent=item.caption || ('Won by @'+item.username);
-   const meta=document.createElement('p');meta.className='hint';meta.textContent='ID #'+item.id+' · '+item.status.toUpperCase()+' · '+fmt(item.created_at);
+  const url='/api/admin/win-proofs?status='+encodeURIComponent(filter)+
+   '&page='+winProofPage+'&per_page=12';
+  const result=await api(url);
+  // Ignore an older request if the admin switched status while it loaded.
+  if(serial!==winProofRequestId)return;
+  winProofPage=Number(result.page)||1;
+  const list=Array.isArray(result.items)?result.items:[];
+  const counts=result.counts||{};
+  const counters=$('winProofQueueCounts');
+  counters.replaceChildren();
+  for(const key of ['pending','approved','rejected']){
+   const pill=document.createElement('span');pill.className='winProofCount';
+   pill.dataset.status=key;
+   pill.textContent=key.charAt(0).toUpperCase()+key.slice(1)+': '+(Number(counts[key])||0);
+   counters.append(pill);
+  }
+  const total=Number(result.total)||0;
+  const pages=Number(result.pages)||1;
+  const starting=total?((winProofPage-1)*12+1):0;
+  const ending=Math.min(total,winProofPage*12);
+  $('winProofQueueSummary').textContent=filter==='pending'
+   ?(total+' awaiting review')
+   :(total+' '+(filter==='all'?'total screenshots':filter+' screenshots'));
+  area.replaceChildren();
+  const pager=$('winProofPager');
+  pager.hidden=pages<=1;
+  $('winProofPrev').disabled=winProofPage<=1;
+  $('winProofNext').disabled=winProofPage>=pages;
+  $('winProofPageLabel').textContent='Showing '+starting+'–'+ending+' of '+total+
+   ' · Page '+winProofPage+' of '+pages;
+  for(const item of list){
+   const card=document.createElement('article');card.className='winProofQueueItem';
+   const main=document.createElement('div');main.className='winProofQueueMain';
+   const image=document.createElement('img');image.className='winProofQueueThumb';
+   image.src=item.image_url;image.loading='lazy';image.alt='Screenshot from '+item.username;
+   const info=document.createElement('div');info.className='winProofQueueInfo';
+   const title=document.createElement('strong');title.className='winProofQueueTitle';
+   title.textContent=item.caption||('Submitted by @'+item.username);
+   const meta=document.createElement('p');meta.className='winProofQueueMeta';
+   meta.textContent='#'+item.id+' · '+item.status.toUpperCase()+' · '+fmt(item.created_at);
+   info.append(title,meta);
+   const actions=document.createElement('div');actions.className='winProofQueueActions';
    const approve=button('Approve','primary',async()=>await decideWinProof(item.id,'approved'));
-   const reject=button(item.status==='approved'?'Unpublish':'Reject','danger',async()=>await decideWinProof(item.id,'rejected'));
+   const reject=button(item.status==='approved'?'Unpublish':'Reject','danger',
+     async()=>await decideWinProof(item.id,'rejected'));
    approve.disabled=item.status==='approved';
    reject.disabled=item.status==='rejected';
-   const actions=document.createElement('div');actions.className='actionsRow';actions.append(approve,reject);
-   card.append(image,title,meta,actions);area.append(card);
+   actions.append(approve,reject);
+   main.append(image,info,actions);
+   const preview=document.createElement('details');preview.className='winProofQueuePreview';
+   const summary=document.createElement('summary');summary.textContent='Inspect full screenshot';
+   const full=document.createElement('img');full.className='winProofQueuePreviewImage';
+   full.loading='lazy';full.alt=image.alt;
+   // Only load a full-size preview when the administrator requests it.
+   preview.addEventListener('toggle',()=>{if(preview.open&&!full.src)full.src=item.image_url});
+   const open=document.createElement('a');open.href=item.image_url;
+   open.target='_blank';open.rel='noopener noreferrer';
+   open.textContent='Open image in a new tab';
+   preview.append(summary,full,open);
+   card.append(main,preview);
+   area.append(card);
   }
-  if(!(result.items||[]).length)area.textContent='No screenshots in this status.';
- }catch(e){area.textContent='Unable to load screenshots: '+e.message}
+  if(!list.length){
+   area.textContent=filter==='pending'?'All caught up — no screenshots awaiting review.':
+    'No screenshots in this archive.';
+  }
+ }catch(e){
+  if(serial!==winProofRequestId)return;
+  area.textContent='Unable to load screenshots: '+e.message;
+  $('winProofQueueSummary').textContent='Review queue unavailable';
+  $('winProofPager').hidden=true;
+ }
 }
 async function decideWinProof(id,decision){
  if(decision==='approved'&&!await BPVDialogs.confirm('Approve public display of this image and username? Confirm it contains no sensitive personal or payment data.'))return;
@@ -1350,8 +1411,10 @@ async function decideWinProof(id,decision){
   feedback(decision==='approved'?'Win proof approved for the homepage.':'Win proof hidden/rejected.');await loadWinProofReviews();
  }catch(e){feedback(e.message,true)}
 }
-$('refreshWinProofs').addEventListener('click',()=>BPVFeedback.run($('refreshWinProofs'),loadWinProofReviews));
-$('winProofFilter').addEventListener('change',loadWinProofReviews);
+$('refreshWinProofs').addEventListener('click',()=>BPVFeedback.run($('refreshWinProofs'),()=>loadWinProofReviews()));
+$('winProofFilter').addEventListener('change',()=>loadWinProofReviews(true));
+$('winProofPrev').addEventListener('click',()=>{if(winProofPage>1){winProofPage--;loadWinProofReviews()}});
+$('winProofNext').addEventListener('click',()=>{winProofPage++;loadWinProofReviews()});
 $('importWinProofZip').addEventListener('click',async()=>{
  const file=$('winProofZip').files[0],confirmed=$('winProofRedactionConfirmed').checked;
  const attributions={};
