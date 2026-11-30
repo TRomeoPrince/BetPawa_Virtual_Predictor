@@ -311,20 +311,76 @@ def mine(account_id: int):
         con.close()
 
 
-def admin_list(status="all"):
+def admin_page(status="pending", page=1, per_page=12):
+    """Bounded admin-only moderation queue; reviewed proofs remain searchable.
+
+    Count separately from pagination, so pending workload and archive sizes
+    remain correct after years of uploads. No proof is deleted automatically.
+    """
     if status not in ("all", "pending", "approved", "rejected"):
         raise ValueError("Invalid proof status.")
+    try:
+        page=int(page)
+        per_page=int(per_page)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Invalid pagination.") from exc
+    if page < 1 or not 1 <= per_page <= 24:
+        raise ValueError("Invalid pagination.")
     con = connect()
     try:
-        where = "" if status == "all" else "WHERE p.status=?"
-        params = [] if status == "all" else [status]
-        rows = con.execute(f"""
+        counts={"pending":0,"approved":0,"rejected":0}
+        for row in con.execute("""
+            SELECT p.status,COUNT(*) AS total
+            FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id
+            GROUP BY p.status
+        """):
+            if row["status"] in counts:
+                counts[row["status"]]=int(row["total"])
+        counts["all"]=sum(counts.values())
+        total=counts[status]
+        page_count=max(1,(total+per_page-1)//per_page)
+        # Clamp an outdated page after an approval/rejection. For a
+        # newly reduced queue, respond with the actual last page.
+        page=min(page,page_count)
+        where="" if status=="all" else "WHERE p.status=?"
+        params=[] if status=="all" else [status]
+        rows=con.execute(f"""
+            SELECT p.*,a.username FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id
+            {where}
+            ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,
+                     p.id DESC
+            LIMIT ? OFFSET ?
+        """, (*params,per_page,(page-1)*per_page)).fetchall()
+        return {
+            "items":[_item(row) for row in rows],
+            "status":status,
+            "page":page,
+            "per_page":per_page,
+            "pages":page_count,
+            "total":total,
+            "counts":counts,
+        }
+    finally:
+        con.close()
+
+
+def admin_list(status="all"):
+    """Legacy internal helper retained for existing integrations/tests."""
+    if status not in ("all", "pending", "approved", "rejected"):
+        raise ValueError("Invalid proof status.")
+    con=connect()
+    try:
+        where="" if status=="all" else "WHERE p.status=?"
+        params=[] if status=="all" else [status]
+        rows=con.execute(f"""
             SELECT p.*,a.username FROM win_proofs p
             JOIN accounts a ON a.id=p.account_id
             {where} ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,
             p.id DESC LIMIT 200
-        """, params).fetchall()
-        return [_item(r) for r in rows]
+        """,params).fetchall()
+        return [_item(row) for row in rows]
     finally:
         con.close()
 

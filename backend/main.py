@@ -1938,11 +1938,13 @@ def api_delete_my_win_proof(proof_id: int, request: Request):
 
 
 @app.get("/api/admin/win-proofs")
-def api_admin_win_proofs(request: Request, response: Response, status: str = "all"):
+def api_admin_win_proofs(request: Request, response: Response,
+                         status: str = "pending", page: int = 1,
+                         per_page: int = 12):
     _require_admin(request)
     response.headers["Cache-Control"] = "private, no-store"
     try:
-        return {"items": win_proofs.admin_list(status)}
+        return win_proofs.admin_page(status=status,page=page,per_page=per_page)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 
