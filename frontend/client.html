@@ -94,7 +94,7 @@
   <thead><tr><th>League</th><th>Fixture</th><th>Available markets</th></tr></thead>
   <tbody id="modelRecommendationsRows"></tbody>
  </table></div>
- <p class="premiumFoot">Selections refresh from the verified next matchday. Market warnings appear when unusual activity is detected. Research observations are not guarantees of future results. No selections are invented.</p>
+ <p class="premiumFoot">Selections refresh from the verified next matchday. Percentage figures use completed matches in the current season, not past seasons. Bookmaker odds are shown only when a genuine quote was recorded for this round; prices may change. Unusual market activity is flagged without hiding selections.</p>
 </section>
 
 <section id="premiumPicksSection" class="premiumSection" aria-label="Previously published premium picks and results" hidden>
@@ -285,8 +285,20 @@ function displayModelRecommendations(data){
    link.className='recMarket';
    const label=pick.expected==='HOME WIN'?item.home+' WIN':
     pick.expected==='AWAY WIN'?item.away+' WIN':pick.expected;
-   link.textContent=label;
-   link.title='Open '+category+' market';
+   const tests=Number(pick.adaptive_season_training?.n||0);
+   const rate=Number(pick.current_season_win_rate_pct);
+   const hasRate=pick.research_status==='adaptive-forward'&&tests>0&&
+    pick.current_season_win_rate_pct!=null&&Number.isFinite(rate)&&
+    rate>=0&&rate<=100;
+   const odds=Number(pick.decimal_odds);
+   const hasOdds=pick.quote_status==='recorded_current_round'&&
+    Number.isFinite(odds)&&odds>1;
+   link.textContent=label+
+    (hasRate?' · '+rate.toFixed(1)+'% current':'')+
+    (hasOdds?' · @ '+odds.toFixed(2):'');
+   link.title='Open '+category+' market'+
+    (hasRate?' · observed current-season hit rate':'')+
+    (hasOdds?' · odds recorded when this matchday was prepared; not a live guarantee':'');
    markets.append(link);
    if(warning.length){
     const alert=document.createElement('span');
@@ -314,7 +326,7 @@ function displayModelRecommendations(data){
   (roundWindow?' · '+roundWindow.text:'')+
   ' · '+choices.length+' fixtures available'+
   (data.prepared_at_utc?' · Updated '+new Date(data.prepared_at_utc).toLocaleTimeString():'')+
-  ' · Results are not guaranteed.';
+  ' · Current-season rates describe completed records; odds, when shown, were recorded at preparation and may change.';
  section.hidden=false;
 }
 async function loadModelRecommendations(){
