@@ -1950,7 +1950,7 @@ def recommended_picks(request: Request):
             "predictions": public_predictions,
             "saved_selection_keys": (vip_current_combo_keys(
                 account["user_key"],str(context["season"]),int(context["next_matchday"]))
-                if not is_free else []),
+                if not is_free and account.get("user_key") else []),
             "combo_editable":not is_free,
             "featured_predictions": featured,
             "research_watchlist": research_watches,
