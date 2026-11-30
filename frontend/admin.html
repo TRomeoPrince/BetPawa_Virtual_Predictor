@@ -134,21 +134,32 @@
 .winProofImportBody{margin-top:10px!important}
 @media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
 
-</style><link rel="stylesheet" href="/bpv-themes.css">
+</style><link rel="stylesheet" href="/bpv-themes.css?v=bpv-unified-home-20261130">
+<script defer src="/bpv-admin-home.js?v=bpv-unified-home-20261130"></script>
 </head><body>
 <main class="wrap">
 <header class="top"><div><div class="brand">Admin Console</div><div class="muted">Supervised client invitations, subscriptions and private strategies</div></div><div><a class="btn" href="/client">Client view</a> <button class="btn" id="logout">Sign out</button></div></header>
-<nav class="tabs" aria-label="Admin sections">
-<button type="button" class="btn active" data-tab="overview">Overview</button>
+<nav class="tabs bpv-admin-nav" aria-label="Admin sections">
+<button type="button" class="btn active" data-tab="overview">Dashboard</button>
+<details class="bpv-admin-nav-group"><summary>Members &amp; payments</summary><div class="bpv-admin-nav-sub">
 <button type="button" class="btn" data-tab="clients">Clients &amp; Invitations</button>
-<button type="button" class="btn" data-tab="requests">Requests</button><button type="button" class="btn" data-tab="purchases">Payment Requests</button>
-<button type="button" class="btn" data-tab="free-releases">Free Access</button><button type="button" class="btn" data-tab="referral-wallets">Referral Wallets</button><button type="button" class="btn" data-tab="promotions">Promotions</button><button type="button" class="btn" data-tab="strategies">Strategies</button><button type="button" class="btn" data-tab="pattern-partners">Pattern Partners</button>
-<button type="button" class="btn" data-tab="pattern-test">Pattern Test</button>
+<button type="button" class="btn" data-tab="requests">Membership Requests</button>
+<button type="button" class="btn" data-tab="purchases">Payment Requests</button>
+<button type="button" class="btn" data-tab="referral-wallets">Referral Wallets</button></div></details>
+<details class="bpv-admin-nav-group"><summary>Content &amp; moderation</summary><div class="bpv-admin-nav-sub">
 <button type="button" class="btn" data-tab="win-proofs">Win Proof</button>
+<button type="button" class="btn" data-tab="pattern-partners">Pattern Partners</button>
 <button type="button" class="btn" data-tab="premium-picks">Premium Picks</button>
-<button type="button" class="btn" data-tab="security">Security</button>
+<button type="button" class="btn" data-tab="pattern-test">Pattern Test</button>
+<button type="button" class="btn" data-tab="strategies">Strategies</button></div></details>
+<details class="bpv-admin-nav-group"><summary>Platform settings</summary><div class="bpv-admin-nav-sub">
+<button type="button" class="btn" data-tab="free-releases">Free Access</button>
+<button type="button" class="btn" data-tab="promotions">Promotions</button>
+<button type="button" class="btn" data-tab="security">Security</button></div></details>
 </nav>
-<section id="overview" class="tab panel">
+<section id="overview" class="tab panel bpv-admin-overview">
+<div id="bpvAdminHome" class="bpv-admin-home" aria-label="BPV administration overview"></div>
+<details class="bpv-admin-analytics-details"><summary>Detailed website analytics</summary>
 <div class="sectionHead"><h2>Website Analytics</h2><p class="hint">Private, real database measurements · refreshes each minute while this tab is visible</p></div>
 <div id="stats" class="grid" aria-live="polite">Loading statistics…</div>
 <div class="analyticsSection">
@@ -159,6 +170,7 @@
 </div>
 <p id="analyticsMeta" class="hint">Online means signed-in accounts active within the past five minutes; it does not count anonymous visitors or estimate concurrent browser connections.</p>
 <button id="refreshAnalytics" type="button" class="btn">Refresh analytics</button>
+</details>
 </section>
 <section id="clients" class="tab panel hidden">
 <h2>Invite a client or tester</h2>
@@ -746,6 +758,8 @@ async function runPatternTest(){
 }
 $('patternTestRun').addEventListener('click',runPatternTest);
 function showTab(name){
+ const chosen=document.querySelector('[data-tab="'+name+'"]');
+ if(chosen?.closest('details'))chosen.closest('details').open=true;
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('hidden',el.id!==name));
  if(name==='overview')loadAnalytics();
@@ -782,6 +796,7 @@ function renderStats(){
   const span=document.createElement('span');span.textContent=label;
   card.append(b,span);$('stats').append(card);
  }
+ window.BPVAdminHome?.render(state);
  const chart=$('activityTrend');chart.replaceChildren();
  if(!a)return;
  const days=a.trend||[],maximum=Math.max(1,...days.flatMap(d=>[d.signups,d.active]));
@@ -1462,6 +1477,7 @@ async function load(){
    api('/api/admin/clients'),api('/api/admin/subscription-requests'),api('/api/admin/strategies'),api('/api/plans'),api('/api/admin/payment-requests'),api('/api/admin/promotions'),api('/api/admin/free-releases'),api('/api/admin/referral-wallets'),api('/api/admin/referral-withdrawals'),api('/api/admin/pattern-partners')
   ]);
   state.clients=clients.clients;state.requests=requests.requests;state.strategies=strategies.strategies;state.plans=plans.plans;state.purchases=purchases.requests;state.promotions=promotions.promotions;state.freeReleases=freeReleases.releases;state.referralWallets=referralWallets.wallets;state.referralWithdrawals=referralWithdrawals.withdrawals;state.partnerSubmissions=partnerSubmissions.submissions;
+  window.BPVAdminHome?.render(state);
   $('newPlan').replaceChildren();
   const none=document.createElement('option');none.value='';none.textContent='No plan';$('newPlan').append(none);
   for(const p of state.plans){const opt=document.createElement('option');opt.value=p.code;opt.textContent=p.label;$('newPlan').append(opt)}
