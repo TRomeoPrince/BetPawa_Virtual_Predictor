@@ -123,11 +123,22 @@ def catalog():
             "methods":[{"code":c,**v} for c,v in METHODS.items()]}
 
 def _mime(data):
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):return "image/png"
-    if data.startswith(b"\xff\xd8\xff"):return "image/jpeg"
+    if data.startswith(bytes.fromhex("89504e470d0a1a0a")):return "image/png"
+    if data.startswith(bytes.fromhex("ffd8ff")):return "image/jpeg"
     if data.startswith(b"RIFF") and data[8:12]==b"WEBP":return "image/webp"
-    if data.startswith(b"%PDF-"):return "application/pdf"
+    if data.startswith(b"%PDF-"):
+        # PDF uploads are downloaded only as admin-only attachments.
+        # Reject truncation and common active actions before persistence.
+        if not re.match(rb"^%PDF-[12]\.[0-9]",data[:9]) or b"%%EOF" not in data[-1024:]:
+            raise ValueError("The payment PDF appears incomplete or invalid.")
+        expanded=re.sub(rb"#([0-9a-fA-F]{2})",
+            lambda m: bytes([int(m.group(1),16)]),data)
+        if re.search(rb"/(?:JavaScript|JS|Launch|OpenAction|AA|RichMedia|EmbeddedFiles)(?![A-Za-z])",
+                     expanded,re.IGNORECASE):
+            raise ValueError("PDF receipts containing active content are not accepted.")
+        return "application/pdf"
     raise ValueError("Payment proof must be PNG, JPG, WebP or PDF.")
+
 
 def submit(email, username, display_name, plan, method, txref, proof_b64, age_confirmed, account_id=None, promo_code=''):
     if not purchase_enabled():raise ValueError("Purchase requests are not open yet.")

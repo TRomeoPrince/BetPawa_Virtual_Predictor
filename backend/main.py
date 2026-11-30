@@ -10,6 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse, Response as FileResponseBytes
+from urllib.parse import urlparse
 from pydantic import BaseModel
 
 from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets
@@ -148,14 +149,78 @@ def _free_market_result(public_result):
     }
 
 
+def _safe_same_origin(request: Request, supplied: str) -> bool:
+    """Compare full browser origins; canonical HTTPS host wins behind Railway."""
+    try:
+        parsed=urlparse(supplied)
+        if parsed.username or parsed.password or parsed.params or not parsed.hostname:
+            return False
+        expected=os.getenv("PREDICTOR_PUBLIC_BASE_URL","").strip()
+        # Local tests and unconfigured installations use the request Host.
+        trusted=urlparse(expected) if expected else request.url
+        scheme=trusted.scheme
+        host=trusted.hostname
+        port=trusted.port
+        if not host or not scheme:return False
+        return (parsed.scheme==scheme and parsed.hostname.lower()==host.lower()
+                and (parsed.port or (443 if parsed.scheme=="https" else 80))
+                == (port or (443 if scheme=="https" else 80)))
+    except ValueError:
+        return False
+
+
 def _verify_write_origin(request: Request):
-    """Reject browser cross-origin mutation attempts using session cookies."""
-    from urllib.parse import urlparse
-    origin = request.headers.get("origin")
-    if origin:
-        parsed=urlparse(origin)
-        if parsed.netloc.lower()!=request.url.netloc.lower() or parsed.scheme not in ("http","https"):
-            raise HTTPException(403,"Cross-origin change rejected.")
+    """Reject cross-site browser writes. Missing browser headers remain compatible
+    with existing same-origin CLI integrations and server-side test clients."""
+    origin=request.headers.get("origin")
+    referer=request.headers.get("referer")
+    fetch_site=request.headers.get("sec-fetch-site","").lower()
+    if fetch_site=="cross-site":
+        raise HTTPException(403,"Cross-origin change rejected.")
+    if origin and not _safe_same_origin(request,origin):
+        raise HTTPException(403,"Cross-origin change rejected.")
+    if not origin and referer and not _safe_same_origin(request,referer):
+        raise HTTPException(403,"Cross-origin change rejected.")
+
+
+@app.middleware("http")
+async def bpv_security_headers(request: Request, call_next):
+    # Cover ALL unsafe routes, including newer endpoints that did not yet call
+    # _verify_write_origin. This is a browser-origin check, not a replacement
+    # for existing authorization checks on each endpoint.
+    if request.method in ("POST","PUT","PATCH","DELETE"):
+        try:
+            _verify_write_origin(request)
+        except HTTPException as exc:
+            response=Response(status_code=exc.status_code,
+                              content="Cross-origin change rejected.",
+                              media_type="text/plain")
+        else:
+            response=await call_next(request)
+    else:
+        response=await call_next(request)
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["X-Frame-Options"]="DENY"
+    response.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
+    # Restrict embedding and active plugin content NOW, but first measure full
+    # script/style compatibility without breaking existing page functionality.
+    response.headers["Content-Security-Policy"]=(
+        "frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
+    response.headers["Content-Security-Policy-Report-Only"]=(
+        "default-src 'self'; base-uri 'self'; object-src 'none'; "
+        "frame-ancestors 'none'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' data: https://fonts.gstatic.com; "
+        "img-src 'self' data: blob: https:; "
+        "connect-src 'self'; form-action 'self'")
+    # No includeSubDomains: .cc.cd may be delegated and external subdomains
+    # are outside this application's operational control.
+    if (request.url.scheme=="https" or os.getenv("PREDICTOR_PUBLIC_BASE_URL","")
+            .lower().startswith("https://")):
+        response.headers["Strict-Transport-Security"]="max-age=86400"
+    return response
 
 
 def _require_admin(request: Request):
