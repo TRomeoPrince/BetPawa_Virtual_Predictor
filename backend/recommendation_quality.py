@@ -74,6 +74,25 @@ def rank_recommendations(predictions):
     featured, watchlist = [], []
     seen = set()
     for prediction in predictions or ():
+        # Season-based Pattern Test has an independent, frozen forward
+        # validation ledger. Never feature merely from a high retrospective
+        # rate or a selected post-result alternative.
+        if prediction.get("research_status")=="adaptive-forward":
+            wins=prediction.get("adaptive_forward_wins")
+            n=prediction.get("adaptive_forward_tests")
+            days=prediction.get("adaptive_forward_matchdays")
+            if (prediction.get("adaptive_status") in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT")
+                    and isinstance(wins,int) and isinstance(n,int)
+                    and isinstance(days,int) and n>=12 and days>=5
+                    and 0<=wins<=n and wins/n>=.60):
+                item=dict(prediction)
+                item["research_evidence"]={
+                   "status":"prospective-observed","validation_wins":wins,
+                   "validation_tests":n,"recent_wins":wins,"recent_tests":n,
+                   "sample_note":"Forward observed results, not a guaranteed prediction probability.",
+                }
+                featured.append(item)
+            continue
         key = _key(prediction)
         if key is None or key in seen:
             continue
