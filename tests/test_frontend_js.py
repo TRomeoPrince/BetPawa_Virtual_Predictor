@@ -156,17 +156,12 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn('.bpv-dialog-actions button',css)
         self.assertNotIn('font-family:"Times New Roman"',css)
 
-    def test_homepage_market_tour_and_pricing_are_interactive_and_truthful(self):
+    def test_homepage_removes_demo_but_preserves_pricing_and_gallery(self):
         home=(FRONTEND / "index.html").read_text(encoding="utf-8")
-        self.assertIn('data-demo-market="overs"',home)
-        self.assertIn('data-demo-market="unders"',home)
-        self.assertIn('data-demo-market="btts"',home)
-        self.assertIn('data-demo-market="wins"',home)
-        self.assertIn('aria-pressed="true"',home)
-        self.assertIn("function selectMarket(id)",home)
-        self.assertIn("heading.textContent=item[0]",home)
-        self.assertIn("description.textContent=item[1]",home)
-        self.assertIn("No live fixture or performance data shown.".lower(),home.lower())
+        self.assertNotIn('data-demo-market=',home)
+        self.assertNotIn("Interactive demo · illustrative",home)
+        self.assertNotIn("function selectMarket(id)",home)
+        self.assertIn('href="/signup"',home)
         self.assertIn('class="planGrid" aria-label="VIP subscription durations"',home)
         self.assertEqual(home.count('<article class="plan">'),5)
         self.assertIn('id="proofWindow" hidden',home)
