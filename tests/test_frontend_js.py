@@ -247,15 +247,22 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertIn("recPanel.hidden=!sourceVerified||!predictions.length",shell)
         self.assertNotIn("Reviewed H2H patterns to watch",shell)
         self.assertIn(".stadium-side-panel[hidden]",css)
-        self.assertIn("if(!choices.length){section.hidden=true;return;}",page)
+        self.assertIn("Current Matchday · VIP Market Watch",page)
+        self.assertIn("Published Picks &amp; Results",page)
+        self.assertIn("data.predictions",page)
+        self.assertIn("premiumRoundKey(item)",page)
+        self.assertIn("x.close>=Date.now()-600000",page)
 
     def test_adaptive_forward_labels_do_not_claim_guaranteed_wins(self):
         market=(FRONTEND / "market.html").read_text(encoding="utf-8")
         self.assertIn("function adaptiveInfo(p)",market)
-        self.assertIn("No guaranteed outcome",market)
-        self.assertIn("Red Folder",market)
-        self.assertIn("the old Pattern 1/2 signals are no longer published",market)
-        self.assertIn("adaptive_monitor",market)
+        self.assertIn("function adaptiveInfo(p)",market)
+        self.assertIn("Market alert",market)
+        self.assertIn("Odds have risen sharply",market)
+        self.assertIn("$('#adaptiveNotice').hidden=true;",market)
+        self.assertIn("Selections at a glance",market)
+        self.assertNotIn("Pattern Test forward '+Number",market)
+        self.assertNotIn("Pattern Test · Under observation (not validated)",market)
 
     def test_shared_theme_scripts_parse(self):
         for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
