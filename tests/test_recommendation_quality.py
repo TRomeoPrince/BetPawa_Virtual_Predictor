@@ -77,8 +77,7 @@ class ConservativeRecommendationsTests(unittest.TestCase):
         ]
         context = {"season": "139446", "next_matchday": 6}
         with patch.object(main, "_require_account", return_value={"role": "admin"}), \
-             patch.object(main.feed, "prediction_context", return_value=context), \
-             patch.object(main, "build_prediction", return_value={"predictions": all_picks}):
+             patch.object(main.prepared_markets, "load_snapshot", return_value={**context, "predictions": all_picks}):
             with TestClient(main.app, follow_redirects=False) as client:
                 response = client.get("/api/recommended-picks")
         self.assertEqual(response.status_code, 200, response.text)

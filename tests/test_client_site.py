@@ -147,8 +147,8 @@ class ClientSiteTests(unittest.TestCase):
             "latest_completed_matchday": 2, "next_round_id": "round-3",
             "predictions": [prediction], "leagues": [{"rule_id": "SECRET_RULE_2026"}],
         }
-        with patch.object(self.main.feed, "prediction_context", return_value=context), \
-             patch.object(self.main, "build_prediction", return_value=result):
+        prepared={**context, **result}
+        with patch.object(self.main.prepared_markets, "load_snapshot", return_value=prepared):
             response = self.client.post("/api/predict/overs")
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["next_target"]["ENGLISH"][0]["home"], "A")

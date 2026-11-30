@@ -1,0 +1,143 @@
+"""One shared, capped BPV prediction producer.
+
+The producer performs the expensive provider operation once per cycle. Users
+press Check to read the prepared record; no user request drives Selenium.
+Uses the existing SQLite volume and never saves per-user selections.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import threading
+import time
+from datetime import datetime, timezone
+
+from .db import connect
+
+_LOCK = threading.Lock()
+_STARTED = False
+_STATE = {"status":"starting", "checked_at":None, "error":None}
+# At most one provider scan every 5 minutes by default. Higher frequency
+# requires an explicit resource-budget review.
+INTERVAL_SECONDS = max(240, int(os.getenv("BPV_PREPARE_INTERVAL_SECONDS","300")))
+
+
+def _schema(con):
+    con.execute("""
+      CREATE TABLE IF NOT EXISTS prepared_market_snapshot (
+        key TEXT PRIMARY KEY,
+        season TEXT NOT NULL,
+        matchday INTEGER NOT NULL,
+        round_id TEXT NOT NULL,
+        close_utc TEXT,
+        prepared_epoch REAL NOT NULL,
+        payload_json TEXT NOT NULL
+      )
+    """)
+
+
+def save_snapshot(context, predictions, experimental_predictions=None):
+    season=str(context["season"])
+    matchday=int(context["next_matchday"])
+    round_id=str(context["next_round_id"])
+    if not season or not round_id or round_id=="None":
+        raise ValueError("Missing verified target round")
+    close=context.get("next_round_close_utc")
+    if not close:
+        raise ValueError("Missing verified target close time")
+    try:
+        close_epoch=datetime.fromisoformat(str(close).replace("Z","+00:00")).timestamp()
+    except (ValueError,TypeError) as exc:
+        raise ValueError("Invalid target close time") from exc
+    if close_epoch <= time.time():
+        raise ValueError("Target betting window has already closed")
+    # Do not store provider responses, personal accounts, private credentials,
+    # or past season fixture archives in this small shared snapshot.
+    payload={
+      "season":season,"next_matchday":matchday,
+      "latest_completed_matchday":context.get("latest_completed_matchday"),
+      "next_round_id":round_id,
+      "next_round_open_utc":context.get("next_round_open_utc"),
+      "next_round_close_utc":close,
+      "next_target":context.get("next_target") or {},
+      "predictions":predictions,
+      "experimental_predictions":experimental_predictions or [],
+      "double_chance_research":context.get("double_chance_research") or [],
+      "prepared_at_utc":datetime.now(timezone.utc).isoformat(),
+    }
+    serialized=json.dumps(payload,ensure_ascii=False,allow_nan=False,default=str)
+    con=connect()
+    try:
+        _schema(con)
+        con.execute("""
+          INSERT INTO prepared_market_snapshot
+            (key,season,matchday,round_id,close_utc,prepared_epoch,payload_json)
+          VALUES ('latest',?,?,?,?,?,?)
+          ON CONFLICT(key) DO UPDATE SET
+            season=excluded.season,matchday=excluded.matchday,
+            round_id=excluded.round_id,close_utc=excluded.close_utc,
+            prepared_epoch=excluded.prepared_epoch,payload_json=excluded.payload_json
+        """,(season,matchday,round_id,close,time.time(),serialized))
+        con.commit()
+    finally:
+        con.close()
+    return payload
+
+
+def load_snapshot(now=None):
+    now=time.time() if now is None else float(now)
+    con=connect()
+    try:
+        _schema(con)
+        row=con.execute("SELECT close_utc,payload_json FROM prepared_market_snapshot WHERE key='latest'").fetchone()
+    finally:
+        con.close()
+    if row is None:
+        return None
+    try:
+        close_epoch=datetime.fromisoformat(str(row["close_utc"]).replace("Z","+00:00")).timestamp()
+        if now>=close_epoch:
+            return None
+        result=json.loads(row["payload_json"])
+        if not result.get("next_round_id") or not result.get("next_matchday"):
+            return None
+        return result
+    except (ValueError,TypeError,KeyError,json.JSONDecodeError):
+        return None
+
+
+def status():
+    return dict(_STATE)
+
+
+def _loop(feed):
+    from .predictor import build_prediction
+    from . import one_x_two_market
+    while True:
+        begun=time.monotonic()
+        try:
+            context=feed.prediction_context()
+            result=build_prediction(context)
+            predictions=list(result.get("predictions") or [])
+            # Preserve E011 in a separate VIP-only field. Never mix into the
+            # normal/free recommended markets, even in a shared cache.
+            experiments=one_x_two_market.from_context(context)
+            save_snapshot(context,predictions,experiments)
+            _STATE.update(status="ready",checked_at=time.time(),error=None)
+        except Exception as exc:
+            # Keep the previous cache only until its verified close time.
+            _STATE.update(status="updating",checked_at=time.time(),error=type(exc).__name__)
+            print("[BPV-PREPARED] refresh unavailable:",type(exc).__name__,flush=True)
+        elapsed=time.monotonic()-begun
+        time.sleep(max(10,INTERVAL_SECONDS-elapsed))
+
+
+def start(feed):
+    global _STARTED
+    with _LOCK:
+        if _STARTED:
+            return False
+        _STARTED=True
+    threading.Thread(target=_loop,args=(feed,),name="bpv-shared-prepared-market",daemon=True).start()
+    return True

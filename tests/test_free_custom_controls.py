@@ -110,13 +110,10 @@ class AdminFreeMarketControlTests(unittest.TestCase):
 
         from backend import main
         with patch.object(main, "_free_round_allowed", return_value=True), \
-             patch.object(main.feed, "prediction_context", return_value={
+             patch.object(main.prepared_markets, "load_snapshot", return_value={
                  "season": "139510", "next_matchday": 3,
-                 "completed_rounds_for_grading": [], "next_target": {},
-             }), \
-             patch.object(main, "build_prediction", return_value={
-                 "season": "139510", "next_matchday": 3,
-                 "predictions": [],
+                 "next_round_id": "round-3", "next_target": {},
+                 "predictions": [], "experimental_predictions": [],
              }), \
              patch.object(main.one_x_two_market, "from_context",
                           side_effect=AssertionError("Private E011 research must stay VIP-only")):

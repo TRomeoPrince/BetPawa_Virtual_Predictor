@@ -105,8 +105,8 @@
 
 <section id="modelRecommendationsSection" class="premiumSection" aria-label="Top Recommended Picks by market" hidden>
  <div class="premiumHeader"><div>
-  <div class="premiumEyebrow">Live model shortlist · independent markets</div>
-  <h2>Top Recommended Picks</h2>
+  <div class="premiumEyebrow">Automatically prepared · independently screened markets</div>
+  <h2>VIP Recommended Picks · Highest Screened Hit Rates</h2>
   <p id="modelRecommendationsMeta" class="premiumInfo">Checking the next published matchday…</p>
  </div><button type="button" class="btn" id="refreshModelRecommendations">Refresh recommendations</button></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Independent model markets">
@@ -256,16 +256,20 @@ function displayModelRecommendations(data){
   const key=[pick.league,pick.target_home,pick.target_away].join('|');
   if(!grouped.has(key))grouped.set(key,{
    league:pick.league,home:pick.target_home,away:pick.target_away,markets:[],
-   best:0,hasPair:false
+   best:0,bestSample:0,hasPair:false
   });
   const item=grouped.get(key);
   const research=(pick.supports||[]).find(s=>s.research_status);
   item.hasPair ||= !!research;
-  item.best=Math.max(item.best,Number(pick.top_historical_win_rate||0));
+  const evidence=pick.research_evidence||{};
+  const wins=Number(evidence.validation_wins),tests=Number(evidence.validation_tests);
+  if(Number.isInteger(wins)&&Number.isInteger(tests)&&tests>0&&wins/tests>=item.best){
+   item.best=wins/tests;item.bestSample=tests;
+  }
   item.markets.push({pick,category,research});
  }
  const choices=[...grouped.values()].sort((a,b)=>
-  Number(b.hasPair)-Number(a.hasPair)||b.best-a.best
+  b.best-a.best||b.bestSample-a.bestSample||Number(b.hasPair)-Number(a.hasPair)
  ).slice(0,12);
  const td=(value,cls)=>{
   const el=document.createElement('td');el.textContent=String(value);
@@ -302,7 +306,8 @@ function displayModelRecommendations(data){
   (roundWindow?' · Expected play window: '+roundWindow.text:' · Source round time unavailable')+
   ' · '+all.length+' historically screened featured selections'+
   (watches.length?' · '+watches.length+' watch-only signals not featured':'')+
-  ' · Venue direction and sample size matter; these are not sure wins. Refresh for the next round.';
+  ' · Venue direction and sample size matter; these are not sure wins.'+
+  (data.prepared_at_utc?' · Prepared '+new Date(data.prepared_at_utc).toLocaleTimeString():'.');
  section.hidden=false;
 }
 async function loadModelRecommendations(){

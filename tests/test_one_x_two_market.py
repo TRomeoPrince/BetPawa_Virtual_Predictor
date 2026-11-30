@@ -76,8 +76,11 @@ class OneXTwoMarketTests(unittest.TestCase):
                 with patch.object(main, "_require_account", return_value=account), \
                      patch.object(main, "_session_account", return_value=account), \
                      patch.object(main, "_require_active_access", return_value=account), \
-                     patch.object(main.feed, "prediction_context", return_value=context()), \
-                     patch.object(main, "build_prediction", return_value={"predictions": [], "season": "139510", "next_matchday": 3, "next_round_id": "round-3", "latest_completed_matchday": 2}):
+                     patch.object(main.prepared_markets, "load_snapshot", return_value={
+                         "season":"139510", "next_matchday":3, "next_round_id":"round-3",
+                         "latest_completed_matchday":2, "next_target":context()["next_target"],
+                         "predictions":[], "experimental_predictions":one_x_two_market.from_context(context())
+                     }):
                     with TestClient(main.app, follow_redirects=False) as client:
                         self.assertEqual(client.get("/client/1x2").status_code, 200)
                         old = client.get("/client/wins")
