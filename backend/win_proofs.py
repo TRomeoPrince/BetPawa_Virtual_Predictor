@@ -368,7 +368,21 @@ def admin_page(status="pending", page=1, per_page=12):
 
 def admin_list(status="all"):
     """Legacy internal helper retained for existing integrations/tests."""
-    return admin_page(status=status,page=1,per_page=24)["items"]
+    if status not in ("all", "pending", "approved", "rejected"):
+        raise ValueError("Invalid proof status.")
+    con=connect()
+    try:
+        where="" if status=="all" else "WHERE p.status=?"
+        params=[] if status=="all" else [status]
+        rows=con.execute(f"""
+            SELECT p.*,a.username FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id
+            {where} ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,
+            p.id DESC LIMIT 200
+        """,params).fetchall()
+        return [_item(row) for row in rows]
+    finally:
+        con.close()
 
 
 def review(proof_id: int, decision: str, admin_id: int):
