@@ -2756,3 +2756,6 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  :root[data-bpv-theme] .bpv-floating-account{animation:none}
  :root[data-bpv-theme] .bpv-account-menu{transition:none}
 }
+
+/* VIP research rail appears only when an actual, verified featured selection exists. */
+:root[data-bpv-theme] .stadium-side-panel[hidden]{display:none!important}
