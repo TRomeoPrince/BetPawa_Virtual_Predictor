@@ -4,7 +4,7 @@ import os
 import re
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -50,6 +50,8 @@ from .db import (
     set_prediction_selected,
     save_pattern_combo,
     pending_pattern_combo_rounds,
+    vip_current_combo_keys,
+    save_vip_market_selection,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -553,6 +555,17 @@ class SubscriptionGrant(BaseModel):
 
 class SubscriptionExpiry(BaseModel):
     expires_at: str
+
+
+class VipComboChoice(BaseModel):
+    season: str
+    matchday: int
+    round_id: str
+    league: str
+    target_home: str
+    target_away: str
+    expected: str
+    selected: bool = True
 
 
 class SubscriptionRequestBody(BaseModel):
@@ -1935,6 +1948,10 @@ def recommended_picks(request: Request):
             # The homepage/client Featured section reads only these stricter
             # reviewed results. Each result is a real current-round pick.
             "predictions": public_predictions,
+            "saved_selection_keys": (vip_current_combo_keys(
+                account["user_key"],str(context["season"]),int(context["next_matchday"]))
+                if not is_free and account.get("user_key") else []),
+            "combo_editable":not is_free,
             "featured_predictions": featured,
             "research_watchlist": research_watches,
             "reviewed_h2h_patterns": recommendation_quality.reviewed_h2h_catalog(),
@@ -1947,6 +1964,46 @@ def recommended_picks(request: Request):
     except Exception as exc:
         print("Recommendation service error:", repr(exc))
         raise HTTPException(502, "Recommendations temporarily unavailable.")
+
+
+@app.post("/api/client/vip-combo")
+def vip_combo_select(payload: VipComboChoice, request: Request):
+    """Save an exact current prepared selection, without another provider call.
+
+    VIP-only: a client cannot fabricate a match, use stale prices, or
+    mutate another user's selections through a speculative market code.
+    """
+    account=_require_account(request)
+    if not _is_vip(account):
+        raise HTTPException(403,"VIP access is required to save these selections.")
+    _verify_write_origin(request)
+    snapshot=prepared_markets.load_snapshot()
+    if snapshot is None:
+        raise HTTPException(409,"Updating matchday. Refresh VIP selections.")
+    end=snapshot.get("next_round_close_utc")
+    try:
+        close=datetime.fromisoformat(str(end).replace("Z","+00:00"))
+        if close.tzinfo is None or close.astimezone(timezone.utc)<=datetime.now(timezone.utc):
+            raise ValueError("Expired or unverified round")
+    except (ValueError,TypeError,OverflowError):
+        raise HTTPException(409,"The matchday has closed. Refresh VIP selections.")
+    if (str(snapshot["season"])!=payload.season or
+        int(snapshot["next_matchday"])!=payload.matchday or
+        str(snapshot.get("next_round_id"))!=payload.round_id):
+        raise HTTPException(409,"This matchday has changed. Refresh VIP selections.")
+    matches=[p for p in snapshot.get("predictions") or [] if
+             p.get("league")==payload.league and
+             p.get("target_home")==payload.target_home and
+             p.get("target_away")==payload.target_away and
+             p.get("expected")==payload.expected]
+    if len(matches)!=1:
+        raise HTTPException(409,"That fixture and market are not available in this round.")
+    updated=save_vip_market_selection(account["user_key"],snapshot,matches[0],payload.selected)
+    if not updated:
+        raise HTTPException(409,"This selection has already been graded and cannot be edited.")
+    return {"ok":True,"selected":payload.selected,
+            "saved_selection_keys":vip_current_combo_keys(
+                account["user_key"],payload.season,payload.matchday)}
 
 
 @app.post("/api/predict/{category}")

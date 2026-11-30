@@ -353,6 +353,79 @@ def save_pattern_combo(user_id: str, report: dict, choices: list[dict]) -> int:
         con.close()
 
 
+def vip_current_combo_keys(user_id: str, season: str, matchday: int) -> list[list[str]]:
+    """Read only this authenticated user's selected, still-pending picks."""
+    con=connect()
+    try:
+        return [[str(r["league"]),str(r["target_home"]),str(r["target_away"]),
+                 str(r["expected"])] for r in con.execute("""
+          SELECT league,target_home,target_away,expected FROM user_predictions
+          WHERE user_id=? AND season=? AND matchday=? AND selected=1
+            AND outcome='PENDING'
+          ORDER BY id
+        """,(user_id,str(season),str(matchday))).fetchall()]
+    finally:
+        con.close()
+
+
+def save_vip_market_selection(user_id: str, snapshot: dict, selected_pick: dict,
+                              selected: bool) -> bool:
+    """Atomically upsert a VERIFIED prepared pick in the user's existing Combo.
+
+    The caller validates the pick against the current unexpired shared snapshot.
+    Never overwrite a graded selection or delete the user's previous history.
+    """
+    season=str(snapshot["season"])
+    md=str(snapshot["next_matchday"])
+    now=_utc_now()
+    con=connect()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("""
+          INSERT INTO user_prediction_batches
+            (user_id,season,matchday,target_round_id,candidate_count,
+             checked_at,round_open_utc,round_close_utc)
+          VALUES(?,?,?,?,?,?,?,?)
+          ON CONFLICT(user_id,season,matchday) DO UPDATE SET
+            target_round_id=excluded.target_round_id,
+            candidate_count=MAX(user_prediction_batches.candidate_count,excluded.candidate_count),
+            round_open_utc=COALESCE(excluded.round_open_utc,user_prediction_batches.round_open_utc),
+            round_close_utc=COALESCE(excluded.round_close_utc,user_prediction_batches.round_close_utc)
+        """,(user_id,season,md,str(snapshot["next_round_id"]),
+             len(snapshot.get("predictions") or []),now,
+             snapshot.get("next_round_open_utc"),snapshot.get("next_round_close_utc")))
+        key=_prediction_key(selected_pick)
+        p=selected_pick
+        con.execute("""
+          INSERT INTO user_predictions
+            (user_id,season,matchday,target_round_id,prediction_key,league,
+             selected_team,target_position,target_home,target_away,confidence,
+             alignment,expected,supports_json,selected,selected_at,created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(user_id,season,matchday,prediction_key) DO NOTHING
+        """,(user_id,season,md,str(snapshot["next_round_id"]),key,
+             p["league"],p.get("selected_team"),p.get("target_position"),
+             p["target_home"],p["target_away"],p.get("confidence"),
+             "PATTERN_TEST" if p.get("research_status")=="adaptive-forward" else "MODEL",
+             p["expected"],json.dumps(p.get("supports") or [],separators=(",",":")),
+             0,None,now))
+        changed=con.execute("""
+          UPDATE user_predictions SET selected=?,selected_at=?
+          WHERE user_id=? AND season=? AND matchday=? AND prediction_key=?
+            AND outcome='PENDING'
+        """,(int(bool(selected)),now if selected else None,user_id,season,md,key)).rowcount
+        if not changed:
+            con.rollback()
+            return False
+        con.commit()
+        return True
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
+
 def pending_pattern_combo_rounds(user_id: str) -> list[tuple[str, int]]:
     con=connect()
     try:
