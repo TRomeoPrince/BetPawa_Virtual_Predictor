@@ -267,7 +267,7 @@
   <select id="winProofFilter" aria-label="Filter win proofs"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
  <div id="adminWinProofList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
  <div class="panel" style="margin-top:22px">
-  <h3>Import reviewed Community Win Proofs</h3>
+  <h3>Import reviewed owner-submitted betting screenshots</h3>
   <p class="hint">Upload one ZIP file containing 1–25 privacy-cropped PNG, JPEG, or WebP screenshots (up to 10 MB total). Imported images are published in the homepage gallery as <strong>Community win</strong>, without claiming an unknown username. Only import screenshots whose owners permitted publication.</p>
   <div class="form"><input type="file" id="winProofZip" accept=".zip,application/zip" aria-label="Select ZIP of approved win screenshots"></div>
   <label class="hint" style="display:flex;align-items:flex-start;gap:10px;margin:12px 0"><input id="winProofRedactionConfirmed" type="checkbox" style="margin-top:2px"><span>I reviewed every screenshot: account balances, bet IDs, emails, phone numbers, and other sensitive details are hidden, and I have permission to publish them.</span></label>
@@ -1265,7 +1265,7 @@ $('importWinProofZip').addEventListener('click',async()=>{
  if(!file){feedback('Choose a ZIP of reviewed screenshots first.',true);return;}
  if(file.size>10*1024*1024){feedback('ZIP must be 10 MB or smaller.',true);return;}
  if(!confirmed){feedback('Confirm privacy redaction and permission to publish.',true);return;}
- if(!await BPVDialogs.confirm('Publish the screenshots from this ZIP publicly as Community win? The site cannot independently verify bets or payouts.'))return;
+ if(!await BPVDialogs.confirm('Publish these screenshots as owner-submitted betting results? They are not independently verified and must not be presented as separate community members.'))return;
  const btn=$('importWinProofZip');btn.disabled=true;
  try{
   const archive=await new Promise((resolve,reject)=>{
