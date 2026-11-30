@@ -259,6 +259,45 @@ def public_gallery(limit=25):
         con.close()
 
 
+
+def featured_community(limit=4):
+    """Latest approved genuine community screenshots, excluding owner originals.
+
+    Prefer a distinct actual contributor per card; fill remaining slots with
+    other latest approved screenshots. New moderation approvals replace older
+    featured images automatically. No user-submitted title is fabricated.
+    """
+    take=max(1,min(int(limit),6))
+    con=connect()
+    try:
+        rows=con.execute("""
+            SELECT p.*,a.username FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id AND a.status='active'
+            WHERE p.status='approved'
+              AND (
+                 (p.source_type='member' AND lower(a.username)<>'admin')
+                 OR (p.source_type='whatsapp'
+                     AND p.contributor_handle IS NOT NULL
+                     AND trim(p.contributor_handle)<>'')
+                 OR (p.source_type IS NULL AND lower(a.username)<>'admin')
+              )
+            ORDER BY p.reviewed_at DESC,p.id DESC
+            LIMIT 100
+        """).fetchall()
+        unique,extras,seen=[],[],set()
+        for row in rows:
+            user=(str(row["contributor_handle"]) if row["contributor_handle"]
+                  else str(row["username"])).casefold()
+            if user not in seen:
+                seen.add(user)
+                unique.append(row)
+            else:
+                extras.append(row)
+        chosen=(unique+extras)[:take]
+        return [_item(row) for row in chosen]
+    finally:
+        con.close()
+
 def mine(account_id: int):
     con = connect()
     try:
