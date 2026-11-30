@@ -434,7 +434,7 @@ function renderPatternSeasonReport(report, jobId){
        row.classList.add("patternOddsAnomaly");
        const warning=document.createElement("span");
        warning.className="patternOddsWarning";
-       warning.textContent="RED FOLDER · Unusual odds "+(monitor.direction==="increase"?"increase":"decrease")+
+       warning.textContent="RED FOLDER · Unusual odds increase"+
          " · previous "+Number(monitor.observed_min).toFixed(2)+"–"+Number(monitor.observed_max).toFixed(2)+
          " ("+monitor.matchdays+" matchdays)";
        warning.title="This is a statistical price anomaly, not proof of a market reversal or certain loss.";
