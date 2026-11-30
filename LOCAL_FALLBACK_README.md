@@ -27,9 +27,34 @@ Set-Location $target
 
 Check that `py -V` or `python --version` works and Chrome is installed. This download is a snapshot of the branch, not a Git checkout; to update it later, make a private copy of `.local-bpv` and install newer source carefully. Never share the local database, log files or bootstrap password.
 
+## Fix: Python launcher points to missing `D:\Python\python3.13t.exe`
+
+If `START_BPV_LOCAL.bat` fails with `Unable to create process using D:\Python\python3.13t.exe`, your Windows Python launcher (`py -3`) refers to a moved/uninstalled **free-threaded** Python. The updated BPV launcher tries independently verified regular CPython 3.12, 3.11 or 3.13 instead and safely rebuilds an incomplete local virtual environment. It **does not delete** `.local-bpv` or its SQLite database.
+
+To install the patched launcher on an existing ZIP-based installation **without Git and without overwriting your data**, open PowerShell:
+
+```powershell
+$root = Join-Path $env:USERPROFILE 'Desktop\Bots\BPV Local'
+$script = Join-Path $root 'local\Start-BPVLocal.ps1'
+if (!(Test-Path $script)) { throw 'Your BPV Local folder was not found.' }
+$download = 'https://raw.githubusercontent.com/TRomeoPrince/BetPawa_Virtual_Predictor/local-fallback-windows/local/Start-BPVLocal.ps1'
+Invoke-WebRequest -UseBasicParsing -Uri $download -OutFile $script
+Set-Location $root
+.\START_BPV_LOCAL.bat
+```
+
+If it now reports no working Python, inspect what Windows actually has:
+
+```powershell
+py -0p
+Get-Command python.exe -All -ErrorAction SilentlyContinue | Select-Object Source
+```
+
+The output is diagnostic; entries pointing to deleted files are **not** a successful Python install. Install the **regular CPython 3.12 64-bit Windows** build from https://www.python.org/downloads/windows/ (select "Add python.exe to PATH" if offered), reopen PowerShell, and retry the same `START_BPV_LOCAL.bat`. The app avoids the optional `3.13t` free-threaded build until dependencies support it.
+
 ## One-time setup
 
-1. On Windows install **Python 3.11 or newer**, **Git**, and **Google Chrome** (Chrome supplies Selenium's browser engine; no betPawa login credentials or browser API key are required for public fixtures).
+1. On Windows install **regular Python 3.11–3.13**, **Google Chrome**, and optionally **Git** (Chrome supplies Selenium's browser engine; no betPawa login credentials or browser API key are required for public fixtures).
 2. In PowerShell, pick the folder on your PC. For example:
 
    ```powershell
