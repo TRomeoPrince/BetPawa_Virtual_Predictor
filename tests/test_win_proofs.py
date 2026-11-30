@@ -115,6 +115,51 @@ class WinProofTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in featured],[first.json()["id"]])
         self.assertEqual(win_proofs.featured_community(1)[0]["id"],first.json()["id"])
 
+    def test_admin_review_queue_is_paginated_and_archives_are_retained(self):
+        # Moderation is a queue; older approved screenshots must remain
+        # accessible without flooding the admin interface.
+        con=win_proofs.connect()
+        try:
+            member_id=con.execute(
+                "SELECT id FROM accounts WHERE username='proofuser'").fetchone()[0]
+            for i in range(27):
+                status="pending" if i<19 else "approved" if i<25 else "rejected"
+                con.execute(
+                    "INSERT INTO win_proofs(account_id,image_name,status,created_at) "
+                    "VALUES(?,?,?,?)",
+                    (member_id,"fixture_"+str(i)+".webp",status,
+                     "2026-11-30T10:00:00+00:00"))
+            con.commit()
+        finally:
+            con.close()
+        self.assertEqual(self.guest.get("/api/admin/win-proofs").status_code,403)
+        first=self.admin.get("/api/admin/win-proofs")
+        self.assertEqual(first.status_code,200,first.text)
+        body=first.json()
+        self.assertEqual(body["status"],"pending")
+        self.assertEqual(body["total"],19)
+        self.assertEqual(body["counts"],
+                         {"all":27,"pending":19,"approved":6,"rejected":2})
+        self.assertEqual(body["page"],1)
+        self.assertEqual(body["pages"],2)
+        self.assertEqual(len(body["items"]),12)
+        second=self.admin.get("/api/admin/win-proofs?status=pending&page=2")
+        self.assertEqual(second.status_code,200)
+        self.assertEqual(len(second.json()["items"]),7)
+        self.assertTrue(set(x["id"] for x in second.json()["items"]).isdisjoint(
+            set(x["id"] for x in body["items"])))
+        # Outdated pages after moderating a large batch snap to the last page.
+        clamped=self.admin.get("/api/admin/win-proofs?status=approved&page=99")
+        self.assertEqual(clamped.status_code,200)
+        self.assertEqual(clamped.json()["page"],1)
+        self.assertEqual(len(clamped.json()["items"]),6)
+        all_rows=self.admin.get("/api/admin/win-proofs?status=all&page=3&per_page=12")
+        self.assertEqual(all_rows.status_code,200)
+        self.assertEqual(all_rows.json()["total"],27)
+        self.assertEqual(len(all_rows.json()["items"]),3)
+        for query in ("status=unknown","page=0","per_page=25"):
+            self.assertEqual(self.admin.get("/api/admin/win-proofs?"+query).status_code,400)
+
     def test_admin_bulk_import_labels_as_community_without_exposing_admin_as_winner(self):
         image_bytes = base64.b64decode(screenshot().split(",", 1)[1])
         stream = io.BytesIO()
