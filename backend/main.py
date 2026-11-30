@@ -1890,7 +1890,8 @@ def api_admin_strategies(request: Request):
 def api_win_proofs():
     """Public, approved-only user-submitted win screenshot gallery."""
     return {"items": win_proofs.public_gallery(),
-            "approved_count":win_proofs.public_approved_count()}
+            "approved_count":win_proofs.public_approved_count(),
+            "featured_community": win_proofs.featured_community(4)}
 
 
 @app.get("/api/win-proofs/{proof_id}/image")
