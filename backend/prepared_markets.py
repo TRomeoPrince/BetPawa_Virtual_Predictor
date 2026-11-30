@@ -62,6 +62,7 @@ def save_snapshot(context, predictions):
       "next_round_close_utc":close,
       "next_target":context.get("next_target") or {},
       "predictions":predictions,
+      "double_chance_research":context.get("double_chance_research") or [],
       "prepared_at_utc":datetime.now(timezone.utc).isoformat(),
     }
     serialized=json.dumps(payload,ensure_ascii=False,allow_nan=False,default=str)
