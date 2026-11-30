@@ -52,7 +52,7 @@ class LivelyHeaderTests(unittest.TestCase):
         for name in paths:
             with self.subTest(page=name):
                 page=(FRONTEND/(name+".html")).read_text(encoding="utf-8")
-                self.assertRegex(page,r'href="/bpv-themes\\.css\\?v=[a-zA-Z0-9_-]+"')
+                self.assertRegex(page,r'href="/bpv-themes\.css\?v=[a-zA-Z0-9_-]+"')
                 if name=="admin":
                     self.assertIn('/bpv-themes.css?v=admin-mobile-menu-20261201',page)
         lab=(FRONTEND/"rotation-lab.html").read_text(encoding="utf-8")
