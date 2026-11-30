@@ -72,8 +72,8 @@ const $=s=>document.querySelector(s);const page=location.pathname.split('/').fil
 const config={overs:{title:'OVERS',button:'Check Overs',desc:'Goal-over predictions only.'},unders:{title:'UNDERS',button:'Check Unders',desc:'Goal-under predictions only.'},btts:{title:'BTTS',button:'Check BTTS',desc:'Both Teams To Score predictions only.'},'1x2':{title:'1X2',button:'Check 1X2',desc:'Full-time 1 / X / 2 and Double Chance 1X / X2 / 12. Each selection uses its own bookmaker market; research candidates only appear when qualified.'}};const cfg=config[page]||config.overs;
 if(page==='1x2')$('#oneXTwoGuide').hidden=false;
 else {
- $('#topPicksHeading').textContent='Pattern Test · Selections to observe';
- $('#topPicksSubheading').textContent='Research status and forward results, not confidence-ranked bets';
+ $('#topPicksHeading').textContent='Selections at a glance';
+ $('#topPicksSubheading').textContent='Current-round fixtures · selected markets';
 }document.title=cfg.title+' · BetPawa Predictor';$('#title').textContent=cfg.title;$('#subtitle').textContent=cfg.desc;$('#go').textContent=cfg.button;$('#currentTitle').textContent='Current '+cfg.title+' predictions';document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pct=v=>v==null?'—':(Number(v)*100).toFixed(1)+'%';
 async function json(url,opt){const r=await fetch(url,opt);const t=await r.text();let d;try{d=JSON.parse(t)}catch{d={detail:t}}if(r.status===401){location.href='/login';throw new Error('Please sign in.')}if(r.status===403){throw new Error(d.detail||'Active subscription required.')}if(!r.ok)throw new Error(d.detail||t||r.statusText);return d}
@@ -95,34 +95,27 @@ function marketLabel(p){
  return label[key]||p.expected;
 }
 function adaptiveInfo(p){
- const adaptive=p.research_status==='adaptive-forward';
+ // Forward results, observation counts, strategy names and validation gates
+ // are internal. The customer only sees actionable risk notices.
  const warnings=Array.isArray(p.adaptive_warning)?p.adaptive_warning:[];
- if(!adaptive&&!warnings.length)return '';
- const n=Number(p.adaptive_forward_tests||0),wins=Number(p.adaptive_forward_wins||0);
- const days=Number(p.adaptive_forward_matchdays||0);
- const approved=p.adaptive_status==='NEW_VALIDATED_SHIFT'||p.adaptive_status==='FORWARD_SUPPORTED';
- const label=p.adaptive_status==='NEW_VALIDATED_SHIFT'?'New forward-observed shift'
-  :approved?'Pattern Test · Forward-supported':'Pattern Test · Under observation (not validated)';
- const training=p.adaptive_season_training||{};
- const seasonRate=Number(training.n)>0?' · Current-season research '+Number(training.wins||0)+'/'+Number(training.n):'';
- return (adaptive?'<span class="adaptiveTag '+(approved?'valid':'')+'">'+esc(label)+' · '+
-  wins+'/'+n+' completed prospective tests across '+days+' matchdays'+
-  seasonRate+' · No guaranteed outcome</span>':'')+
-  warnings.map(w=>'<span class="adaptiveRed">Red Folder · '+
-    esc(w.reason==='UNUSUAL_ODDS_INCREASE'?'Exceptional current-season odds increase':
-        'Unusual increase in qualifying matches')+
-    ' · Research warning, not an automatic loss.</span>').join('');
+ return warnings.filter(w=>w&&w.status==='RED_FOLDER').map(w=>
+  '<span class="adaptiveRed">Market alert · '+
+  esc(w.reason==='UNUSUAL_ODDS_INCREASE'
+    ?'Odds have risen sharply compared with the current season’s observed prices.'
+    :'More matches than usual qualify for this selection.')+
+  ' Treat this selection with extra caution.</span>'
+ ).join('');
 }
 function predictionCard(p,compact=false){
  const selected=selectedKeys.has(keyOf(p));
- const rank=p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
+ const rank=p.research_status!=='adaptive-forward'&&p.market_rank?'<span class="rank">#'+p.market_rank+'</span>':'';
  const experimental=p.research_status==='experimental';
  const research=(p.supports||[]).find(s=>s.research_status);
  const detail=experimental
   ? 'E011 experimental · '+Number(p.top_wins||0).toLocaleString('en-UG')+'/'+Number(p.top_tests||0).toLocaleString('en-UG')+' historical wins/tests · Not a proven profitable strategy'
-  :research?(research.research_status==='observation-only'
-    ? 'Pattern Test observation, not forward validated: '
-    :research.research_status==='watch'?'User watch · limited evidence: ':'Exploratory paired-fixture research: ')+research.wins+'/'+research.tests+' prospective tests'
+  :p.research_status==='adaptive-forward'
+    ? ''
+    :research?(research.research_status==='watch'?'Limited research evidence':'Recorded historical selection')
   :((p.top_wins!=null&&p.top_tests!=null)?p.top_wins+'/'+p.top_tests+' historical tests':'Historical pattern');
  const support=p.support_count>1?' · '+p.support_count+' private supports':'';
  const price=experimental&&Number.isFinite(Number(p.decimal_odds))
@@ -133,14 +126,12 @@ function predictionCard(p,compact=false){
  const time=experimental
   ?'<div class="meta" style="margin-top:7px">Current round: '+esc(schedule?schedule.text:'Time unavailable')+
    ' · No validated timing pattern</div>'
-  :(p.research_status==='adaptive-forward'
-     ? '<div class="meta" style="margin-top:8px">Verified source matchday window: '+
-       esc(schedule?schedule.text:'Unavailable')+' · No individual kickoff or guaranteed timing rule.</div>'
-     : timeComparison(p));
+  :(p.research_status==='adaptive-forward'?'':timeComparison(p));
  const button=compact?'':'<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
   (selected?'✓ In My Combo':'+ Add to My Combo')+'</button>';
  return '<div class="card '+(selected?'selected':'')+'"><div class="row"><div>'+rank+
-  '<strong>'+esc(p.league)+'</strong></div><div class="rate">'+pct(p.top_historical_win_rate)+
+  '<strong>'+esc(p.league)+'</strong></div><div class="rate">'+
+    (p.research_status==='adaptive-forward'?'':pct(p.top_historical_win_rate))+
   '</div></div><div class="fixture">'+esc(p.target_home)+' - '+esc(p.target_away)+
   '</div><div class="market">'+esc(label)+(experimental?' · Experimental':'')+
   '</div><div class="meta" style="margin-top:7px">'+esc(detail)+esc(support)+
@@ -159,9 +150,10 @@ function renderFixtures(target){
   html+=rows.map(({fixture:f,signals})=>{
    const choices=signals.map(p=>{
     const selected=selectedKeys.has(keyOf(p));
-    return '<div class="signal">'+esc(marketLabel(p))+' · '+pct(p.top_historical_win_rate)+
+    return '<div class="signal">'+esc(marketLabel(p))+
+      (p.research_status==='adaptive-forward'?'':' · '+pct(p.top_historical_win_rate))+
       (p.research_status==='experimental'?' · Experimental':'')+
-      (p.research_status==='adaptive-forward'?' · Pattern Test forward '+Number(p.adaptive_forward_wins||0)+'/'+Number(p.adaptive_forward_tests||0):'')+'</div>'+
+      '</div>'+
       adaptiveInfo(p)+
       '<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
       (selected?'✓ Selected for My Combo':'+ Select this prediction')+'</button>';
@@ -178,7 +170,7 @@ function renderFixtures(target){
   ' · Only matches with qualifying '+cfg.title+' signals are shown here.';
  bindPickButtons();
 }
-function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forEach((p,i)=>p.market_rank=i+1);const top=latestPredictions.slice(0,Math.min(5,latestPredictions.length));$('#topPicks').innerHTML=top.length?top.map(p=>predictionCard(p)).join(''):'<div class="empty">No ranked picks are available.</div>';const selected=latestPredictions.filter(p=>selectedKeys.has(keyOf(p)));$('#comboCount').textContent=selected.length+' selected';$('#combo').innerHTML=selected.length?selected.map(p=>predictionCard(p,true)).join(''):'<div class="empty">Choose the matches you personally want to follow.</div>';const groups={};for(const p of latestPredictions)(groups[p.league]??=[]).push(p);const leagues=Object.keys(groups).sort();$('#predictions').innerHTML=leagues.length?leagues.map(league=>'<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3><div class="grid">'+groups[league].map(p=>predictionCard(p)).join('')+'</div></div>').join(''):'<div class="empty">No '+esc(cfg.title)+' candidate triggered for the next matchday.</div>';bindPickButtons();renderFixtures(window.currentTarget);if(isFree)document.querySelectorAll('.pickBtn').forEach(button=>button.remove())}
+function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forEach((p,i)=>p.market_rank=i+1);const top=latestPredictions.slice(0,Math.min(5,latestPredictions.length));$('#topPicks').innerHTML=top.length?top.map(p=>predictionCard(p)).join(''):'<div class="empty">No qualifying selections for this matchday.</div>';const selected=latestPredictions.filter(p=>selectedKeys.has(keyOf(p)));$('#comboCount').textContent=selected.length+' selected';$('#combo').innerHTML=selected.length?selected.map(p=>predictionCard(p,true)).join(''):'<div class="empty">Choose the matches you personally want to follow.</div>';const groups={};for(const p of latestPredictions)(groups[p.league]??=[]).push(p);const leagues=Object.keys(groups).sort();$('#predictions').innerHTML=leagues.length?leagues.map(league=>'<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3><div class="grid">'+groups[league].map(p=>predictionCard(p)).join('')+'</div></div>').join(''):'<div class="empty">No '+esc(cfg.title)+' candidate triggered for the next matchday.</div>';bindPickButtons();renderFixtures(window.currentTarget);if(isFree)document.querySelectorAll('.pickBtn').forEach(button=>button.remove())}
 function bindPickButtons(){document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=async()=>{const p=latestPredictions.find(x=>keyOf(x)===btn.dataset.pick);if(!p||currentSeason==null||currentMatchday==null)return;const selected=!selectedKeys.has(keyOf(p));btn.disabled=true;try{await json('/api/selection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({season:String(currentSeason),matchday:String(currentMatchday),league:p.league,target_home:p.target_home,target_away:p.target_away,expected:p.expected,selected})});if(selected)selectedKeys.add(keyOf(p));else selectedKeys.delete(keyOf(p));
 BPVUI.toast(selected?'Added selection to My Combo.':'Removed selection from My Combo.');
 renderCurrent();await loadHistory()}catch(e){await BPVDialogs.alert(e.message,{title:'Could not update',notice:true})}finally{btn.disabled=false}})}
@@ -190,21 +182,11 @@ currentRoundOpenUtc=d.next_round_open_utc||null;
 currentRoundCloseUtc=d.next_round_close_utc||null;
 window.currentTarget=d.next_target||{};latestPredictions=d.predictions||[];const current=(d.personal?.last_batch||{});if(String(current.season)===String(currentSeason)&&String(current.matchday)===String(currentMatchday))selectedKeys=new Set((current.predictions||[]).filter(p=>p.selected).map(keyOf));else selectedKeys=new Set();$('#overview').style.display='grid';$('#overview').innerHTML='<div class="stat"><b>'+esc(d.latest_completed_matchday)+'</b><span class="meta">Latest completed MD</span></div><div class="stat"><b>'+esc(d.next_matchday)+'</b><span class="meta">Next matchday</span></div><div class="stat"><b>'+esc(Object.values(window.currentTarget).reduce((n,x)=>n+x.length,0))+'</b><span class="meta">Matches playing</span></div><div class="stat"><b>'+esc(latestPredictions.length)+'</b><span class="meta">'+cfg.title+' signals</span></div>';const sourceWindow=window.BPVRoundTime?.roundWindow(currentRoundOpenUtc,currentRoundCloseUtc);
 $('#msg').textContent=(isFree?'Public preview (saving picks requires VIP). ':'')+
-  'Loaded '+latestPredictions.length+' '+(page==='1x2'?'qualifying predictions':'Pattern Test observation / forward-supported selections')+' for '+cfg.title+'.'+
+  'Loaded '+latestPredictions.length+' qualifying selections for '+cfg.title+'.'+
   (sourceWindow?' Expected round window: '+sourceWindow.text+'.':' Source round time unavailable.')+
   (d.prepared_at_utc?' · Prepared '+new Date(d.prepared_at_utc).toLocaleTimeString()+'.':'');
- const monitor=d.adaptive_monitor||{};
- if(page!=='1x2'){
-  const regimes=monitor.regimes||[];
-  const supported=regimes.filter(r=>r.status==='FORWARD_SUPPORTED'||r.status==='NEW_VALIDATED_SHIFT');
-  const learning=regimes.filter(r=>!supported.includes(r));
-  $('#adaptiveNotice').hidden=false;
-  $('#adaptiveNotice').textContent=monitor.status==='MONITOR_FAILED'
-   ? 'Pattern Test observation temporarily unavailable. Existing predictions remain active and are not forward-validated Pattern Test replacements.'
-   : 'Pattern Test regime monitoring · '+supported.length+
-     ' league strategies currently supported by independent forward results; '+
-     learning.length+' still learning or under observation. Only Pattern Test selections are shown in Overs, Unders and BTTS; the old Pattern 1/2 signals are no longer published in these markets. Unvalidated selections are observation-only, not recommended high-confidence bets.';
- } else $('#adaptiveNotice').hidden=true;
+ // Internal monitoring never appears as a dashboard debug panel.
+ $('#adaptiveNotice').hidden=true;
  renderCurrent();renderHistory(d.personal)}catch(e){
  // Never leave an old round displayed beneath an Updating matchday message.
  latestPredictions=[];selectedKeys=new Set();currentSeason=null;currentMatchday=null;
