@@ -199,6 +199,15 @@ async def bpv_security_headers(request: Request, call_next):
             response=await call_next(request)
     else:
         response=await call_next(request)
+    # Authenticated/API data must not be stored by shared browser or edge caches.
+    # The approved public gallery and image routes retain their own policies.
+    path=request.url.path
+    if (path.startswith(("/api/admin/", "/api/client/", "/api/referrals/",
+                         "/api/account/", "/api/history/"))
+            or path in ("/api/auth/me", "/api/predictions",
+                        "/api/diagnose", "/api/recommended-picks",
+                        "/api/premium-picks")):
+        response.headers["Cache-Control"]="no-store, private"
     response.headers["X-Content-Type-Options"]="nosniff"
     response.headers["X-Frame-Options"]="DENY"
     response.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
