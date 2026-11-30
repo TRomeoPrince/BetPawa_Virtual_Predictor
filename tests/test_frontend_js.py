@@ -322,8 +322,39 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertNotIn("odds>2.0",risk)
         self.assertNotIn("odds>2.5",risk)
 
+    def test_reusable_matchday_status_across_all_member_routes(self):
+        shared=(FRONTEND/"bpv-live-status.js").read_text(encoding="utf-8")
+        layout=(FRONTEND/"bpv-stadium-dashboard.js").read_text(encoding="utf-8")
+        styles=(FRONTEND/"bpv-themes.css").read_text(encoding="utf-8")
+        for route in ("client.html","market.html","picks.html"):
+            source=(FRONTEND/route).read_text(encoding="utf-8")
+            self.assertIn('/bpv-live-status.js?v=20261130',source)
+            self.assertLess(source.index('/bpv-live-status.js'),
+                            source.index('/bpv-stadium-dashboard.js'))
+        for heading in ("Official Feed","Season","Playing Now","Up Next","Last Verified"):
+            self.assertIn(heading,shared)
+        self.assertIn('window',shared)
+        self.assertIn('root.BPVLiveStatus=Object.freeze({create})',shared)
+        self.assertIn('"/api/virtual/season-status"',shared)
+        self.assertIn('data-state',shared)
+        self.assertIn('lastValid?.verified_at_utc',shared)
+        self.assertIn('timeZone:EAT',shared)
+        self.assertIn('formatWindow(lastValid?.active_round)',shared)
+        self.assertIn('formatWindow(lastValid?.next_round)',shared)
+        self.assertIn('setInterval(repaint,1000)',shared)
+        self.assertIn('setInterval(()=>',shared)
+        self.assertIn('root.BPVLiveStatus',shared)
+        self.assertIn('const liveMatchday=window.BPVLiveStatus?.create',layout)
+        self.assertIn('if(isMarket)main.prepend(liveFeedHost)',layout)
+        self.assertIn('liveMatchday?.subscribe(next=>',layout)
+        self.assertNotIn('readSeasonStatus()',layout)
+        self.assertIn('@container bpv-matchday (max-width:740px)',styles)
+        self.assertIn('container-type:inline-size',styles)
+        self.assertIn('prefers-reduced-motion:reduce',styles)
+        self.assertIn('bpv-live-progress-fill',styles)
+
     def test_shared_theme_scripts_parse(self):
-        for name in ("bpv-themes.js","bpv-stadium-dashboard.js"):
+        for name in ("bpv-themes.js","bpv-stadium-dashboard.js","bpv-live-status.js"):
             result=subprocess.run(["node","--check",str(FRONTEND / name)],
                 capture_output=True,text=True,timeout=15,check=False)
             self.assertEqual(result.returncode,0,result.stderr)

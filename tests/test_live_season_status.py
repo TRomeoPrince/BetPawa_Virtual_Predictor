@@ -95,7 +95,9 @@ class LiveSeasonSelectionTests(unittest.TestCase):
     def test_frontend_separates_old_saved_history_from_live_picks(self):
         js=(ROOT/"frontend"/"bpv-stadium-dashboard.js").read_text("utf-8")
         css=(ROOT/"frontend"/"bpv-themes.css").read_text("utf-8")
-        self.assertIn("/api/virtual/season-status",js)
+        live=(ROOT/"frontend"/"bpv-live-status.js").read_text("utf-8")
+        self.assertIn("/api/virtual/season-status",live)
+        self.assertIn("liveMatchday?.subscribe(next=>",js)
         self.assertIn("String(item.season)===String(live.current_season)",js)
         self.assertIn('item.round_close_utc && Date.parse(item.round_close_utc)>Date.now()',js)
         self.assertIn("current or upcoming saved selections",js.lower())
@@ -105,9 +107,10 @@ class LiveSeasonSelectionTests(unittest.TestCase):
         self.assertIn("sourceVerified=validLiveRound",js)
         self.assertIn("String(data.next_round_id)===String(live.active_round?.round_id)",js)
         self.assertIn("String(data.next_round_id)===String(live.next_round?.round_id)",js)
-        self.assertIn("setInterval(async()=>",js)
+        self.assertIn("setInterval(repaint,1000)",live)
+        self.assertIn("POLL_MS=30000",live)
         self.assertIn(".stadium-h2h-item",css)
-        self.assertIn(".stadium-live-feed",css)
+        self.assertIn(".bpv-live-matchday",css)
         self.assertIn("My Picks Hub",js)
 
     def test_javascript_parses_when_node_available(self):

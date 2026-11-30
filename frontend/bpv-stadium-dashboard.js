@@ -341,11 +341,13 @@
   );
   heading.append(headingIcon,headingCopy);
   overview.append(heading);
-  const liveFeedStatus=el("div","stadium-live-feed","Checking the official current season…");
-  liveFeedStatus.id="stadium-live-feed";
-  liveFeedStatus.setAttribute("role","status");
-  liveFeedStatus.setAttribute("aria-live","polite");
-  overview.append(liveFeedStatus);
+  // One reusable, read-only component on ALL member routes. On Dashboard
+  // and My Picks Hub it sits directly above the personal performance stats;
+  // on market routes it appears at the top of the main content.
+  const liveFeedHost=el("div","bpv-live-host");
+  if(isMarket)main.prepend(liveFeedHost);
+  else overview.append(liveFeedHost);
+  const liveMatchday=window.BPVLiveStatus?.create(liveFeedHost) || null;
 
   const stats = el("div","stadium-stats");
   stats.setAttribute("aria-label","Your selection statistics");
@@ -530,34 +532,11 @@
     if(!response.ok) throw new Error(response.status===403?"Subscription or released access required":"Data currently unavailable");
     return response.json();
   }
-  // One source snapshot drives both the dashboard history filter and the
-  // current-round research rail; never treat old saved picks as live.
-  function readSeasonStatus(){
-    return getJSON("/api/virtual/season-status").then(data=>{
-    if(data.status!=="live" || !data.current_season || !data.active_round){
-      liveFeedStatus.textContent="Current virtual season could not be verified. Past selections remain in My Picks Hub.";
-      return null;
-    }
-    const active=window.BPVRoundTime?.roundWindow(
-      data.active_round.round_open_utc,data.active_round.round_close_utc);
-    const upcoming=window.BPVRoundTime?.roundWindow(
-      data.next_round?.round_open_utc,data.next_round?.round_close_utc);
-    liveFeedStatus.textContent=
-      "Official feed · Season "+data.current_season+
-      " · Playing MD "+data.current_matchday+
-      (active?" · "+active.text:"")+
-      (upcoming?" · Next MD "+data.next_matchday+" at "+upcoming.text:" · Next round not confirmed")+
-      " · Verified "+new Date(data.verified_at_utc).toLocaleTimeString("en-UG",{
-        timeZone:"Africa/Kampala",hour:"numeric",minute:"2-digit"
-      })+" EAT";
-    return data;
-  }).catch(()=>{
-    liveFeedStatus.textContent=
-      "Live season feed unavailable — older picks will not be presented as current.";
-    return null;
-    });
-  }
-  let seasonSnapshot=isMarket?Promise.resolve(null):readSeasonStatus();
+  // The status bar is also the single page-level owner of verified feed
+  // synchronization. Dashboard and H2H use the very same successful snapshot.
+  // Market pages only need the status bar and never trigger the extra research
+  // APIs until users press their market Check buttons.
+  let seasonSnapshot=Promise.resolve(liveMatchday?.snapshot()||null);
   function validLiveRound(data,live){
     if(!live || live.status!=="live")return false;
     const next=data?.next_round_close_utc,open=data?.next_round_open_utc;
@@ -710,20 +689,14 @@
     loadSaved();
     loadJournal();
     loadRecommended();
-    // Virtual rounds advance about every five minutes. Re-check the public
-    // source season once a minute, refreshing expensive model results only
-    // when the verified active/next round actually changes.
-    setInterval(async()=>{
-      if(document.visibilityState!=="visible")return;
-      const previous=await seasonSnapshot;
-      seasonSnapshot=readSeasonStatus();
-      const next=await seasonSnapshot;
-      const key=x=>x ? String(x.current_season)+":"+
-        String(x.active_round?.round_id)+":"+String(x.next_round?.round_id) : "unavailable";
-      if(key(previous)!==key(next)){
-        loadSaved();
-        loadRecommended();
-      }
-    },60000);
   }
+  liveMatchday?.subscribe(next=>{
+    seasonSnapshot=Promise.resolve(next);
+    // Expensive account-scoped data is refreshed only on a verified round
+    // transition. An elapsed-progress tick never refetches these APIs.
+    if(!isMarket){
+      loadSaved();
+      loadRecommended();
+    }
+  });
 })();

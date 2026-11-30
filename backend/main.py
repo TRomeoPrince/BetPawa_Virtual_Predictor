@@ -4,6 +4,7 @@ import os
 import re
 import time
 import uuid
+from threading import Lock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -616,6 +617,17 @@ def bpv_round_times_script():
         ROOT / "frontend" / "bpv-round-times.js",
         media_type="text/javascript; charset=utf-8",
         headers={"Cache-Control": "no-cache, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/bpv-live-status.js")
+def bpv_live_status_script():
+    """Shared read-only matchday status UI; all member routes use one module."""
+    return FileResponse(
+        ROOT / "frontend" / "bpv-live-status.js",
+        media_type="text/javascript; charset=utf-8",
+        headers={"Cache-Control": "no-cache, max-age=0, must-revalidate",
+                 "X-Content-Type-Options": "nosniff"},
     )
 
 
@@ -1889,13 +1901,35 @@ def status():
     }
 
 
+# A single server-process catalog check serves all signed-in users for a
+# short interval, so 100 browsers do not trigger 100 simultaneous provider
+# catalog requests. A cached verified_at_utc is NEVER replaced with now.
+_SEASON_STATUS_CACHE={"expiry":0.0,"payload":None}
+_SEASON_STATUS_LOCK=Lock()
+_SEASON_STATUS_TTL=15.0
+
+
 @app.get("/api/virtual/season-status")
 def virtual_season_status(request: Request):
     """Actual season/round windows for signed-in members; no predicted games."""
     _require_account(request)
     try:
-        actual, _, _ = feed._catalog()
-        return current_seasons.current_season_status(actual)
+        with _SEASON_STATUS_LOCK:
+            now=time.monotonic()
+            cached=_SEASON_STATUS_CACHE["payload"]
+            if cached is not None and now<_SEASON_STATUS_CACHE["expiry"]:
+                return cached
+            actual, _, _ = feed._catalog()
+            verified=current_seasons.current_season_status(actual)
+            # Unavailable source is not a successful verification. Do not
+            # manufacture a new "last verified" timestamp from a failed feed.
+            if verified.get("status")!="live":
+                _SEASON_STATUS_CACHE["expiry"]=0.0
+                _SEASON_STATUS_CACHE["payload"]=None
+                return verified
+            _SEASON_STATUS_CACHE["payload"]=verified
+            _SEASON_STATUS_CACHE["expiry"]=time.monotonic()+_SEASON_STATUS_TTL
+            return verified
     except Exception as exc:
         print("Live virtual season status unavailable:", repr(exc))
         raise HTTPException(503, "Current betPawa season feed unavailable.")
