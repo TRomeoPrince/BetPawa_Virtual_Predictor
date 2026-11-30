@@ -39,9 +39,14 @@ class PreparedMarketTests(unittest.TestCase):
         }])
         self.assertEqual(payload["next_matchday"],14)
         saved=prepared_markets.load_snapshot()
+        self.assertEqual(saved["experimental_predictions"],[])
         self.assertEqual(len(saved["predictions"]),1)
         self.assertEqual(saved["season"],"139777")
         self.assertEqual(saved["double_chance_research"][0]["selection"],"12")
+        prepared_markets.save_snapshot(context(), [], [{"research_status":"experimental","expected":"12"}])
+        isolated=prepared_markets.load_snapshot()
+        self.assertEqual(isolated["predictions"],[])
+        self.assertEqual(isolated["experimental_predictions"][0]["expected"],"12")
 
     def test_expired_matchday_not_served(self):
         prepared_markets.save_snapshot(context(close_in=60),[])
