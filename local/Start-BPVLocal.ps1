@@ -69,7 +69,11 @@ function Find-WorkingPython {
             # Prefer stable, GIL-enabled CPython 3.11–3.13; the 3.13t
             # experimental free-threaded runtime is not used for BPV.
             $test = 'import sys; assert sys.implementation.name == "cpython"; assert (3,11) <= sys.version_info[:2] < (3,14); assert "t" not in getattr(sys,"abiflags",""); print(sys.executable)'
-            $verified = & $candidate.Exe @($candidate.Args) -c $test 2>$null
+            if ($candidate.Args.Count) {
+                $verified = & $candidate.Exe $candidate.Args[0] -c $test 2>$null
+            } else {
+                $verified = & $candidate.Exe -c $test 2>$null
+            }
             if ($LASTEXITCODE -eq 0 -and $verified) {
                 Write-Step ("Using Python: " + ($verified | Select-Object -Last 1))
                 return $candidate
@@ -96,7 +100,11 @@ if (!(Test-Path $venvPython)) {
         Write-Step 'Recovering the incomplete .venv-bpv-local environment.'
         Remove-Item -LiteralPath $venvDir -Recurse -Force
     }
-    & $python.Exe @($python.Args) -m venv $venvDir
+    if ($python.Args.Count) {
+        & $python.Exe $python.Args[0] -m venv $venvDir
+    } else {
+        & $python.Exe -m venv $venvDir
+    }
     if ($LASTEXITCODE -ne 0 -or !(Test-Path $venvPython)) {
         throw 'Python virtual environment creation failed. Check Python installation and try again.'
     }
