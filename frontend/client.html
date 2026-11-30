@@ -173,7 +173,7 @@
   <p id="dcResearchMeta" class="premiumInfo">Checking available next-round quotes…</p>
  </div><div class="actions"><a class="btn primary" href="/client/1x2">Open 1X2 market</a><button type="button" class="btn" id="refreshDcResearch">Refresh research</button></div></div>
  <div class="premiumTableWrap"><table class="premiumTable" aria-label="Odds-filtered Double Chance research selections">
-  <thead><tr><th>League</th><th>Fixture</th><th>Market</th><th>Recorded odds</th><th>Implied probability</th><th>Historical win rate</th><th>Historical ROI</th></tr></thead>
+  <thead><tr><th>League</th><th>Fixture</th><th>Market</th><th>Recorded odds</th><th>Implied probability</th><th>Observed win rate</th></tr></thead>
   <tbody id="dcResearchRows"></tbody>
  </table></div>
  <p class="premiumFoot">Experimental odds-band screening only (65–80% normalized Double Chance probability). Historical 12: 5,478/7,221 (75.86%); 1X: 2,804/3,888 (72.12%), as of 21 November 2026. Hit rate and completed sample size are primary research measures; ROI is tracked separately and does not filter these candidates. High win rates do not guarantee profit. The feed does not verify sportsbook settlement or execute bets. A missing, suspended, closed or incomplete quote is never treated as a pick. Prices can change.</p>
@@ -272,20 +272,19 @@ function displayDCResearch(data){
  for(const pick of items.slice(0,40)){
   const tr=document.createElement('tr');
   const odds=Number(pick.decimal_odds),prob=Number(pick.bookmaker_probability_pct);
-  const win=Number(pick.historical_win_rate_pct),roi=Number(pick.historical_roi_pct);
+  const win=Number(pick.historical_win_rate_pct);
   for(const value of [
    pick.league,pick.home+' – '+pick.away,pick.selection+' · '+pick.label,
    Number.isFinite(odds)?odds.toFixed(2):'Unavailable',
    Number.isFinite(prob)?prob.toFixed(2)+'%':'Unavailable',
-   Number.isFinite(win)?win.toFixed(2)+'%':'Unavailable',
-   Number.isFinite(roi)?roi.toFixed(2)+'%':'Unavailable'
+   Number.isFinite(win)?win.toFixed(2)+'%':'Unavailable'
   ])tr.append(cell(value));
   body.append(tr);
  }
  if(!items.length){
   const tr=document.createElement('tr');
   const td=cell('No currently available 12 or 1X quotes qualify for the frozen 65–80% band. No picks are invented.');
-  td.colSpan=7;tr.append(td);body.append(tr);
+  td.colSpan=6;tr.append(td);body.append(tr);
  }
  $('dcResearchMeta').textContent=
   'Season '+data.season+' · Matchday '+data.next_matchday+
