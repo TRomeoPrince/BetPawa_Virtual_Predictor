@@ -131,9 +131,9 @@ def submit(account_id: int, image_base64: str, consent: bool) -> int:
 
 
 def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirmed: bool) -> int:
-    """Import reviewed screenshots as BPV community proofs from a small ZIP.
+    """Import reviewed owner-submitted screenshots from a small ZIP.
 
-    Public captions never pretend an administrator was the winning bettor.
+    Public captions explicitly attribute curated screenshots to the site owner.
     The admin explicitly confirms the screenshots have been privacy-cropped.
     """
     if redaction_confirmed is not True:
@@ -183,7 +183,7 @@ def import_curated_archive(admin_id: int, archive_base64: str, redaction_confirm
                 """INSERT INTO win_proofs
                 (account_id, image_name, status, created_at, reviewed_at, reviewed_by, caption_override)
                 VALUES (?, ?, 'approved', ?, ?, ?, ?)""",
-                (admin_id, name, _now(), _now(), admin_id, "Community win"),
+                (admin_id, name, _now(), _now(), admin_id, "Owner-submitted betting result"),
             )
         con.commit()
         return len(created)
