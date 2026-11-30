@@ -207,7 +207,7 @@ async def bpv_security_headers(request: Request, call_next):
             or path in ("/api/auth/me", "/api/predictions",
                         "/api/diagnose", "/api/recommended-picks",
                         "/api/premium-picks")):
-        response.headers["Cache-Control"]="private, no-store"
+        response.headers["Cache-Control"]="no-store, private"
     response.headers["X-Content-Type-Options"]="nosniff"
     response.headers["X-Frame-Options"]="DENY"
     response.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
