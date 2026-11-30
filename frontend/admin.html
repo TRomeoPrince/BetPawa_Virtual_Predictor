@@ -107,6 +107,33 @@
  font-size:11px;line-height:1.4;grid-column:1/-1}
 @media(max-width:420px){.patternOddsFacts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.patternOddsWarning{scroll-behavior:auto}}
+/* Compact Win Proof moderation: paginated lists instead of huge image cards. */
+.winProofQueueToolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 9px}
+.winProofQueueSummary{font-size:13px;font-weight:750;color:var(--bpv-text,var(--ink));min-width:0}
+.winProofQueueControls{margin:0;align-items:center}
+.winProofQueueCounts{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 17px}
+.winProofCount{border:1px solid var(--bpv-border,var(--line));background:var(--bpv-raised,var(--soft));color:var(--bpv-text,var(--ink));border-radius:20px;padding:6px 10px;font-size:11px;font-weight:750}
+.winProofCount[data-status="pending"]{color:var(--bpv-warning,#986818)}
+.winProofQueueList{display:grid;gap:9px;min-width:0}
+.winProofQueueItem{min-width:0;padding:10px 12px;background:var(--bpv-surface,var(--panel));border:1px solid var(--bpv-border,var(--line));border-radius:12px}
+.winProofQueueMain{display:flex;gap:12px;align-items:center;min-width:0}
+.winProofQueueThumb{width:70px;height:64px;flex:none;object-fit:contain;background:var(--bpv-raised,var(--soft));border-radius:8px;border:1px solid var(--bpv-border,var(--line))}
+.winProofQueueInfo{min-width:0;flex:1}
+.winProofQueueTitle{display:block;font-size:13px;font-weight:800;color:var(--bpv-text,var(--ink));overflow-wrap:anywhere;line-height:1.45}
+.winProofQueueMeta{font-size:11px;color:var(--bpv-muted,var(--muted));line-height:1.5;margin:2px 0 0}
+.winProofQueueActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.winProofQueueActions .btn{padding:8px 10px;font-size:11px}
+.winProofQueuePreview{min-width:0;margin:9px 0 0;border-top:1px solid var(--bpv-border,var(--line));padding-top:8px}
+.winProofQueuePreview summary{cursor:pointer;font-size:12px;color:var(--bpv-link,var(--green));font-weight:750}
+.winProofQueuePreviewImage{display:block;width:min(380px,100%);max-height:520px;height:auto;object-fit:contain;margin-top:10px;border-radius:10px;background:var(--bpv-raised,var(--soft))}
+.winProofQueuePreview a{font-size:12px;color:var(--bpv-link,var(--green))}
+.winProofPager{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.winProofPager span{font-size:12px;font-weight:750;color:var(--bpv-text,var(--ink))}
+.winProofImportPanel{margin-top:22px;min-width:0}
+.winProofImportPanel>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--bpv-link,var(--green));border:1px solid var(--bpv-border,var(--line));border-radius:11px;padding:12px;background:var(--bpv-raised,var(--soft))}
+.winProofImportBody{margin-top:10px!important}
+@media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
+
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -286,10 +313,20 @@
 <section id="win-proofs" class="tab panel hidden">
  <h2>Win Proof · Review Member Screenshots</h2>
  <p class="hint">Screenshots are member claims. Before approval, check that no phone numbers, account IDs, bank details or other sensitive data appear. Approval only authorizes public display; it is not independent verification of a payout or betting result.</p>
- <div class="form"><button class="btn primary" type="button" id="refreshWinProofs">Refresh submissions</button>
-  <select id="winProofFilter" aria-label="Filter win proofs"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
- <div id="adminWinProofList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
- <div class="panel" style="margin-top:22px">
+ <div class="winProofQueueToolbar">
+  <div class="winProofQueueSummary" id="winProofQueueSummary" role="status" aria-live="polite">Loading the review queue…</div>
+  <div class="form winProofQueueControls"><button class="btn primary" type="button" id="refreshWinProofs">Refresh</button>
+   <select id="winProofFilter" aria-label="Filter win proofs"><option value="pending" selected>Pending review</option><option value="approved">Approved archive</option><option value="rejected">Rejected archive</option><option value="all">All screenshots</option></select>
+  </div>
+ </div>
+ <div id="winProofQueueCounts" class="winProofQueueCounts" aria-label="Win Proof status counts"></div>
+ <div id="adminWinProofList" class="winProofQueueList" aria-live="polite"></div>
+ <div class="winProofPager" id="winProofPager" hidden>
+  <button type="button" class="btn" id="winProofPrev" aria-label="Previous page of screenshots">Previous</button>
+  <span id="winProofPageLabel" aria-live="polite">Page 1</span>
+  <button type="button" class="btn" id="winProofNext" aria-label="Next page of screenshots">Next</button>
+ </div>
+ <details class="winProofImportPanel"><summary>Import reviewed screenshot ZIP</summary><div class="panel winProofImportBody">
   <h3>Import reviewed owner-submitted betting screenshots</h3>
   <p class="hint">Upload one ZIP file containing 1–25 privacy-cropped PNG, JPEG, or WebP screenshots (up to 10 MB total). Imported images appear under their individually confirmed contributor, or as owner-submitted when no contributor is specified. Only import screenshots whose owners permitted publication.</p>
   <div class="form"><input type="file" id="winProofZip" accept=".zip,application/zip" aria-label="Select ZIP of approved win screenshots"></div>
@@ -297,7 +334,7 @@
   <textarea id="winProofAttributions" rows="4" placeholder="owner_original_01.webp = king&#10;owner_original_02.webp = notorious" aria-label="Confirmed contributor for individual original screenshots"></textarea>
   <label class="hint" style="display:flex;align-items:flex-start;gap:10px;margin:12px 0"><input id="winProofRedactionConfirmed" type="checkbox" style="margin-top:2px"><span>I reviewed every screenshot: account balances, bet IDs, emails, phone numbers, and other sensitive details are hidden, and I have permission to publish them.</span></label>
   <button class="btn primary" id="importWinProofZip" type="button">Import and publish reviewed screenshots</button>
- </div>
+ </div></details>
 </section>
 
 <section id="premium-picks" class="tab panel hidden">
