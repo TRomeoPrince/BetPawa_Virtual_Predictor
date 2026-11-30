@@ -168,9 +168,9 @@ class AdaptiveForwardTests(unittest.TestCase):
           ("English","c","d"):{"over25":4.91},
         }
         with patch.object(adaptive,"_admin_equivalent_report",
-                          return_value=(admin_report,"ADMIN_CURRENT_ROUND")), \\
-             patch.object(adaptive,"_price_quotes",return_value=market_quotes):
-            picks,_=adaptive.advance(_context(2),self.legacy)
+                          return_value=(admin_report,"ADMIN_CURRENT_ROUND")):
+            with patch.object(adaptive,"_price_quotes",return_value=market_quotes):
+                picks,_=adaptive.advance(_context(2),self.legacy)
         selected=[p for p in picks if p.get("research_status")=="adaptive-forward"]
         self.assertEqual(len(selected),1)
         self.assertEqual(selected[0]["decimal_odds"],1.42)
