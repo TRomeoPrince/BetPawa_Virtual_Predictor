@@ -501,7 +501,7 @@ function displayModelRecommendations(data){
    const odds=Number(pick.decimal_odds);
    const hasOdds=pick.quote_status==='recorded_current_round'&&
     Number.isFinite(odds)&&odds>1;
-   link.textContent=label;
+   link.textContent=String(label||'').replace(/\\s+/g,' ').trim();
    const stat=document.createElement('span');stat.className='fixtureMarketCurrentRate';
    stat.textContent='Current win rate: '+(hasRate?rate.toFixed(1)+'%':'Unavailable');
    const price=document.createElement('span');price.className='fixtureMarketOdds';
@@ -510,7 +510,6 @@ function displayModelRecommendations(data){
    if(hasOdds)actions.append(price);
    link.title='View '+category+' market'+
     (hasOdds?' · bookmaker odds recorded at preparation':'');
-   actions.append(link);
    if(data.combo_editable){
     const toggle=document.createElement('button');
     toggle.type='button';toggle.className='vipComboBtn';
@@ -554,12 +553,13 @@ function displayModelRecommendations(data){
   const fixture=td('','fixture');
   const fixtureButton=document.createElement('button');
   fixtureButton.type='button';fixtureButton.className='fixtureMarketTeamButton';
-  fixtureButton.textContent=item.home+' – '+item.away;
+  fixtureButton.textContent=item.home+' – '+item.away+'  ▾';
   fixtureButton.setAttribute('aria-expanded','false');
   fixtureButton.setAttribute('aria-label','Show markets for '+item.home+' versus '+item.away);
   fixtureButton.addEventListener('click',()=>{disclosure.open=!disclosure.open;});
   disclosure.addEventListener('toggle',()=>{
    fixtureButton.setAttribute('aria-expanded',String(disclosure.open));
+   fixtureButton.textContent=item.home+' – '+item.away+(disclosure.open?'  ▴':'  ▾');
   });
   fixture.append(fixtureButton);
   tr.append(td(item.league),fixture,markets);
