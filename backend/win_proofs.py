@@ -420,8 +420,15 @@ def delete_own(proof_id: int, account_id: int):
 def image_path(proof_id: int, viewer_id: int | None = None, is_admin: bool = False) -> Path | None:
     con = connect()
     try:
-        row = con.execute("SELECT account_id,image_name,status FROM win_proofs WHERE id=?", (proof_id,)).fetchone()
+        row = con.execute("""
+            SELECT p.account_id, p.image_name, p.status, a.status AS account_status
+            FROM win_proofs p
+            JOIN accounts a ON a.id=p.account_id
+            WHERE p.id=?
+        """, (proof_id,)).fetchone()
         if row is None:
+            return None
+        if row["status"] == "approved" and row["account_status"] != "active" and not is_admin:
             return None
         if row["status"] != "approved" and not (is_admin or viewer_id == row["account_id"]):
             return None
