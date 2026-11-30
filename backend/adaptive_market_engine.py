@@ -65,6 +65,11 @@ def _schema(con):
       role TEXT NOT NULL, market TEXT NOT NULL, count INTEGER NOT NULL,
       PRIMARY KEY(season,matchday,league,role,market)
     );
+    CREATE TABLE IF NOT EXISTS adaptive_admin_candidates (
+      season TEXT NOT NULL, league TEXT NOT NULL, role TEXT NOT NULL,
+      market TEXT NOT NULL, frozen_matchday INTEGER NOT NULL,
+      PRIMARY KEY(season,league,role,market)
+    );
     """)
 
 
@@ -389,6 +394,12 @@ def advance(context, original):
     if not rows or max(r["matchday"] for r in rows)!=next_md-1:
         return list(original),{"status":"INCOMPLETE_CURRENT_SOURCE"}
     history=_training(rows)
+    # Identical historical-season rule selection to Admin Pattern Test. A
+    # current-season-only learner cannot supply the same MD6 selections.
+    try:
+        admin_report,admin_source=_admin_equivalent_report(context,rows)
+    except (ValueError,TypeError,KeyError,OverflowError) as exc:
+        admin_report,admin_source=None,"ADMIN_REPORT_ERROR_"+type(exc).__name__
     source=defaultdict(list)
     for r in rows:
         if r["matchday"]==next_md-1:source[r["league"]].append(r)
@@ -400,7 +411,7 @@ def advance(context, original):
         _schema(con)
         # Cleanup applies ONLY to these transient research tables, never
         # user accounts, subscriptions, settled history or saved picks.
-        for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts"):
+        for table in ("adaptive_regimes","adaptive_forward_trials","adaptive_selection_counts","adaptive_admin_candidates"):
             con.execute("DELETE FROM "+table+" WHERE season<>?",(season,))
         _settle(con,season,rows)
         picks_by_role={}
@@ -468,6 +479,40 @@ def advance(context, original):
                     activated.append((league,category,role,market,item,
                                      history.get(league,{}).get((role,market),{}),
                                      forward,status,warn))
+        # Admin and client markets must emit the same eligible market rows,
+        # not a different/current-season-only subset. Reuse the already
+        # observed trial ledger for forward validation; freeze the chosen
+        # historical-admin candidate BEFORE counting later outcomes.
+        if admin_report is not None:
+            selected=[]
+            seen=set()
+            for league,role,market,item,training in _admin_market_candidates(admin_report):
+                expected=picks_by_role.get((league,role,market),())
+                if not any(p["home"]==item["home"] and p["away"]==item["away"]
+                           and p["position"]==item["position"] for p in expected):
+                    continue
+                key=(league,role,market,item["home"],item["away"])
+                if key in seen:continue
+                seen.add(key)
+                con.execute("""INSERT OR IGNORE INTO adaptive_admin_candidates
+                  (season,league,role,market,frozen_matchday)
+                  VALUES(?,?,?,?,?)""",(season,league,role,market,next_md))
+                frozen=con.execute("""SELECT frozen_matchday FROM adaptive_admin_candidates
+                  WHERE season=? AND league=? AND role=? AND market=?""",
+                  (season,league,role,market)).fetchone()
+                forward=_forward(con,season,league,role,market,
+                                 frozen["frozen_matchday"])
+                supported=(forward["n"]>=MIN_FORWARD_EVENTS and
+                           forward["matchdays"]>=MIN_FORWARD_MATCHDAYS and
+                           forward["rate"] is not None and forward["rate"]>=MIN_FORWARD_RATE)
+                status="FORWARD_SUPPORTED" if supported else "OBSERVING"
+                selected.append((league,_market_family(LABELS[market]),role,market,
+                                 item,training,forward,status,
+                                 count_surges.get((league,role,market))))
+            activated=selected
+            summaries=[{"league":r["league"],"category":_market_family(LABELS[r["market"]]),
+                        "market":r["market"],"status":"OBSERVING"}
+                       for r in _admin_market_candidates(admin_report)]
         con.commit()
     finally:
         con.close()
@@ -533,5 +578,7 @@ def advance(context, original):
       "forward_supported_groups":len({(lg,cat) for lg,cat,_,_,_,_,_,status,_ in activated
                                        if status in ("FORWARD_SUPPORTED","NEW_VALIDATED_SHIFT")}),
       "red_folder_selection_surges":len(count_surges),
+      "pattern_test_selection_source":admin_source,
+      "admin_candidate_count":len(activated) if admin_report is not None else 0,
       "regimes":summaries,
     }
