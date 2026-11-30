@@ -103,9 +103,37 @@ class WinProofTests(unittest.TestCase):
         self.assertEqual(accepted.json()["imported"], 2)
         public = self.guest.get("/api/win-proofs").json()["items"]
         self.assertEqual(len(public), 2)
+        self.assertEqual(self.guest.get("/api/win-proofs").json()["approved_count"],2)
+        self.assertTrue(all(x["source_type"] == "owner" for x in public))
         self.assertTrue(all(x["caption"] == "Owner-submitted betting result" for x in public))
         self.assertTrue(all(x["caption"] != "Won by @admin" for x in public))
         self.assertTrue(all(self.guest.get(x["image_url"]).status_code == 200 for x in public))
+
+    def test_curated_zip_can_attribute_only_confirmed_whatsapp_contributors(self):
+        raw = base64.b64decode(screenshot().split(",", 1)[1])
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream,"w",zipfile.ZIP_DEFLATED) as bundle:
+            for name in ("a.webp","b.webp","c.webp","d.webp"):
+                bundle.writestr(name,raw)
+        base={"archive_base64":base64.b64encode(stream.getvalue()).decode("ascii"),
+              "redaction_confirmed":True}
+        wrong={**base,"attributions":{"not-in-zip.webp":"king"}}
+        self.assertEqual(self.admin.post("/api/admin/win-proofs/import",json=wrong).status_code,400)
+        names={"a.webp":"king","b.webp":"unknown","c.webp":"notorious"}
+        approved=self.admin.post("/api/admin/win-proofs/import",
+                                 json={**base,"attributions":names})
+        self.assertEqual(approved.status_code,200,approved.text)
+        public=self.guest.get("/api/win-proofs").json()
+        self.assertEqual(public["approved_count"],4)
+        by_name={x["username"]:x for x in public["items"]}
+        for handle in ("king","unknown","notorious"):
+            self.assertEqual(by_name[handle]["source_type"],"whatsapp")
+            self.assertEqual(by_name[handle]["caption"],"Submitted by @"+handle)
+        self.assertTrue(any(x["source_type"]=="owner" for x in public["items"]))
+        rejected=self.admin.post("/api/admin/win-proofs/import",
+                                 json={**base,"attributions":{"a.webp":"somebodyelse"}})
+        self.assertEqual(rejected.status_code,400)
+        self.assertEqual(self.guest.get("/api/win-proofs").json()["approved_count"],4)
 
     def test_bad_curated_archive_does_not_publish_anything(self):
         invalid = base64.b64encode(b"not a zip").decode("ascii")
