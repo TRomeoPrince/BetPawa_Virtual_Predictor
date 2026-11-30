@@ -510,9 +510,12 @@ def advance(context, original):
                                  item,training,forward,status,
                                  count_surges.get((league,role,market))))
             activated=selected
-            summaries=[{"league":r["league"],"category":_market_family(LABELS[r["market"]]),
-                        "market":r["market"],"status":"OBSERVING"}
-                       for r in _admin_market_candidates(admin_report)]
+            summaries=[{"league":lg,"category":_market_family(LABELS[market]),
+                        "market":market,"status":next(
+                         (value[7] for value in selected
+                          if value[0]==lg and value[3]==market and value[2]==role),
+                         "OBSERVING")}
+                       for lg,role,market,_,_ in _admin_market_candidates(admin_report)]
         con.commit()
     finally:
         con.close()
