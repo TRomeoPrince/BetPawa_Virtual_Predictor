@@ -70,7 +70,7 @@ class WinProofTests(unittest.TestCase):
         self.assertEqual(self.admin.post(f"/api/admin/win-proofs/{proof_id}/review",json={"decision":"approved"}).status_code,200)
         published=self.guest.get("/api/win-proofs").json()["items"]
         self.assertEqual(len(published),1)
-        self.assertEqual(published[0]["caption"],"Won by @proofuser")
+        self.assertEqual(published[0]["caption"],"Submitted by @proofuser")
         self.assertEqual(self.guest.get(f"/api/win-proofs/{proof_id}/image").status_code,200)
         self.assertEqual(self.admin.post(f"/api/admin/win-proofs/{proof_id}/review",json={"decision":"rejected"}).status_code,200)
         self.assertEqual(self.guest.get("/api/win-proofs").json()["items"],[])
