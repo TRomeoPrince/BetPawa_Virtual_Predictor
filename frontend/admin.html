@@ -80,10 +80,33 @@
 .patternLeagueChoices input{width:18px;height:18px;accent-color:#00c98c;flex:none}
 @media(max-width:650px){.patternLeaguePicker{width:100%}.patternLeagueMenu{position:static;width:100%;margin-top:5px}.patternLeagueFilter{width:100%}}
 
-/* Odds warnings do not disable, hide, rank or select any fixtures. */
-.patternOddsAnomaly{border-left:3px solid #c53336!important}
-.patternOddsWarning{display:block;flex-basis:100%;font-size:11px;font-weight:800;line-height:1.5;color:#c53336;overflow-wrap:anywhere}
-.patternOddsLearning{display:block;flex-basis:100%;font-size:11px;color:var(--bpv-muted,#66786b);line-height:1.4}
+/* Per-market warning stays OUTSIDE its checkbox label. Never changes
+   checkbox selection, ranking, or source odds; details cannot collapse to a
+   one-character grid column and stretch the card vertically. */
+.patternOddsAnomaly{border-left:3px solid var(--bpv-danger,#c53336)!important}
+.patternOddsWarning{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box;
+ border:1px solid color-mix(in srgb,var(--bpv-danger,#c53336) 34%,transparent);
+ border-left:3px solid var(--bpv-danger,#c53336);border-radius:9px;
+ background:color-mix(in srgb,var(--bpv-danger,#c53336) 7%,var(--panel,#fff));
+ color:var(--bpv-text,var(--ink));font-size:12px;line-height:1.5;padding:8px 11px;
+ overflow-wrap:normal;word-break:normal}
+.patternOddsWarning summary{display:list-item;cursor:pointer;color:var(--bpv-danger,#c53336);
+ font-size:12px;font-weight:800;line-height:1.5;padding:2px 0}
+.patternOddsWarning summary:focus-visible{outline:2px solid var(--bpv-link,var(--green));outline-offset:3px}
+.patternOddsWarning[open] summary{margin-bottom:8px}
+.patternOddsBody{color:var(--bpv-text,var(--ink));font-weight:500;line-height:1.55}
+.patternOddsFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+.patternOddsFact{min-width:0;border-radius:8px;padding:8px;
+ border:1px solid var(--bpv-border,var(--line));
+ background:var(--bpv-raised,var(--soft))}
+.patternOddsFact small{display:block;font-size:10px;color:var(--bpv-muted,var(--muted));font-weight:650}
+.patternOddsFact b{display:block;font-size:15px;line-height:1.4;color:var(--bpv-text,var(--ink));
+ font-variant-numeric:tabular-nums}
+.patternOddsFootnote{color:var(--bpv-muted,var(--muted));font-size:11px;margin:7px 0 0}
+.patternOddsLearning{display:block;min-width:0;color:var(--bpv-muted,#66786b);
+ font-size:11px;line-height:1.4;grid-column:1/-1}
+@media(max-width:420px){.patternOddsFacts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.patternOddsWarning{scroll-behavior:auto}}
 </style><link rel="stylesheet" href="/bpv-themes.css">
 </head><body>
 <main class="wrap">
@@ -432,22 +455,52 @@ function renderPatternSeasonReport(report, jobId){
      price.title=market.decimal_odds!=null?'BetPawa quoted decimal odds':'Live quote unavailable';
      row.append(radio,title,proof,price);
      const monitor=market.odds_monitor||{};
+     let warning=null;
      if(monitor.status==="RED_FOLDER"){
        row.classList.add("patternOddsAnomaly");
-       const warning=document.createElement("span");
+       warning=document.createElement("details");
        warning.className="patternOddsWarning";
-       warning.textContent="RED FOLDER · Unusual odds increase"+
-         " · previous "+Number(monitor.observed_min).toFixed(2)+"–"+Number(monitor.observed_max).toFixed(2)+
-         " ("+monitor.matchdays+" matchdays)";
-       warning.title="This is a statistical price anomaly, not proof of a market reversal or certain loss.";
-       row.append(warning);
+       const summary=document.createElement("summary");
+       summary.textContent="High Alert · Unusual odds increase · Details";
+       const body=document.createElement("div");
+       body.className="patternOddsBody";
+       body.textContent="The recorded odds are above the earlier observed range for this exact market in the current season.";
+       const earlierMin=Number(monitor.observed_min),earlierMax=Number(monitor.observed_max);
+       const now=Number(market.decimal_odds);
+       const validRange=monitor.observed_min!=null&&monitor.observed_max!=null&&
+         Number.isFinite(earlierMin)&&Number.isFinite(earlierMax);
+       const validNow=market.decimal_odds!=null&&Number.isFinite(now);
+       if(validRange||validNow){
+         const facts=document.createElement("div");
+         facts.className="patternOddsFacts";
+         const addFact=(label,value)=>{
+           const fact=document.createElement("div");fact.className="patternOddsFact";
+           const labelEl=document.createElement("small");labelEl.textContent=label;
+           const valueEl=document.createElement("b");valueEl.textContent=value;
+           fact.append(labelEl,valueEl);facts.append(fact);
+         };
+         if(validRange)addFact("Earlier observed range",earlierMin.toFixed(2)+"–"+earlierMax.toFixed(2));
+         if(validNow)addFact("Current recorded odds",now.toFixed(2));
+         body.append(facts);
+       }
+       const footnote=document.createElement("p");footnote.className="patternOddsFootnote";
+       const observedDays=Number(monitor.matchdays);
+       footnote.textContent=(Number.isInteger(observedDays)&&observedDays>0?
+         "Earlier observations: "+observedDays+" matchdays. ":"")+
+         "An unusual price does not guarantee a win or loss.";
+       body.append(footnote);
+       warning.append(summary,body);
      } else if(monitor.status==="LEARNING"){
-       const learning=document.createElement("span");
-       learning.className="patternOddsLearning";
-       learning.textContent="Odds range learning · "+monitor.matchdays+" observed matchdays";
-       row.append(learning);
+       warning=document.createElement("div");
+       warning.className="patternOddsLearning";
+       const observedDays=Number(monitor.matchdays);
+       warning.textContent="Observing odds history"+
+         (Number.isInteger(observedDays)&&observedDays>0?" · "+observedDays+" matchdays":"");
      }
      parent.append(row);
+     // Do not nest an interactive <details> element inside a checkbox label:
+     // it would toggle publication when the user expands the warning.
+     if(warning)parent.append(warning);
     };
     ordered.slice(0,3).forEach((m,i)=>addMarket(m,marketRows,i));
     fixture.append(marketRows);
