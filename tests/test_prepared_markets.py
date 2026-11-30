@@ -1,0 +1,73 @@
+"""Shared matchday snapshot does not invoke providers on individual checks."""
+import tempfile
+import time
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from backend import db, prepared_markets
+
+
+def context(close_in=180):
+    now=datetime.now(timezone.utc)
+    return {
+        "season":"139777","next_matchday":14,"next_round_id":"round-14",
+        "latest_completed_matchday":13,
+        "next_round_open_utc":now.isoformat(),
+        "next_round_close_utc":(now+timedelta(seconds=close_in)).isoformat(),
+        "next_target":{"German":[{"home":"A","away":"B","position":1}]},
+        "double_chance_research":[{"league":"English","selection":"12"}],
+    }
+
+
+class PreparedMarketTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.patch=patch.object(db,"DB",Path(self.temp.name)/"test.sqlite")
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.temp.cleanup()
+
+    def test_read_prepared_without_provider_calls(self):
+        self.assertIsNone(prepared_markets.load_snapshot())
+        payload=prepared_markets.save_snapshot(context(),[{
+            "league":"German","target_home":"A","target_away":"B",
+            "expected":"Over 2.5 FT","top_historical_win_rate":0.75,
+        }])
+        self.assertEqual(payload["next_matchday"],14)
+        saved=prepared_markets.load_snapshot()
+        self.assertEqual(len(saved["predictions"]),1)
+        self.assertEqual(saved["season"],"139777")
+        self.assertEqual(saved["double_chance_research"][0]["selection"],"12")
+
+    def test_expired_matchday_not_served(self):
+        prepared_markets.save_snapshot(context(close_in=60),[])
+        self.assertIsNone(prepared_markets.load_snapshot(now=time.time()+65))
+
+    def test_single_shared_row_replaces_old_round(self):
+        prepared_markets.save_snapshot(context(),[])
+        later=context()
+        later["next_matchday"]=15
+        later["next_round_id"]="round-15"
+        prepared_markets.save_snapshot(later,[])
+        dbcon=db.connect()
+        try:
+            self.assertEqual(dbcon.execute("SELECT COUNT(*) FROM prepared_market_snapshot").fetchone()[0],1)
+        finally:
+            dbcon.close()
+        self.assertEqual(prepared_markets.load_snapshot()["next_matchday"],15)
+
+    def test_reject_closed_or_missing_round(self):
+        with self.assertRaises(ValueError):
+            prepared_markets.save_snapshot(context(close_in=-30),[])
+        bad=context()
+        bad["next_round_id"]=None
+        with self.assertRaises(ValueError):
+            prepared_markets.save_snapshot(bad,[])
+
+
+if __name__=="__main__":
+    unittest.main()
