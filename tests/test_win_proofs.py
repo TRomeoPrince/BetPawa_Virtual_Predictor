@@ -103,7 +103,7 @@ class WinProofTests(unittest.TestCase):
         self.assertEqual(accepted.json()["imported"], 2)
         public = self.guest.get("/api/win-proofs").json()["items"]
         self.assertEqual(len(public), 2)
-        self.assertTrue(all(x["caption"] == "Community win" for x in public))
+        self.assertTrue(all(x["caption"] == "Owner-submitted betting result" for x in public))
         self.assertTrue(all(x["caption"] != "Won by @admin" for x in public))
         self.assertTrue(all(self.guest.get(x["image_url"]).status_code == 200 for x in public))
 
