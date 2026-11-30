@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import threading
 import time
 from datetime import datetime, timezone
@@ -18,9 +17,26 @@ from .db import connect
 _LOCK = threading.Lock()
 _STARTED = False
 _STATE = {"status":"starting", "checked_at":None, "error":None}
-# At most one provider scan every 5 minutes by default. Higher frequency
-# requires an explicit resource-budget review.
-INTERVAL_SECONDS = max(240, int(os.getenv("BPV_PREPARE_INTERVAL_SECONDS","300")))
+# Prepare once per verified round, close to the NEXT actual round boundary.
+# Do not run a costly provider scan once per user or on a busy fixed timer.
+RETRY_SECONDS = max(20, int(os.getenv("BPV_PREPARE_RETRY_SECONDS","30")))
+ROUND_GUARD_SECONDS = 2
+MAX_SLEEP_SECONDS = 300
+
+
+def seconds_until_next_check(close_utc, now=None):
+    """Wait until the actual round closes; on unavailable data retry boundedly."""
+    if not close_utc:
+        return RETRY_SECONDS
+    now=time.time() if now is None else float(now)
+    try:
+        close_epoch=datetime.fromisoformat(str(close_utc).replace("Z","+00:00")).timestamp()
+    except (ValueError,TypeError):
+        return RETRY_SECONDS
+    left=close_epoch + ROUND_GUARD_SECONDS - now
+    # A provider may still be settling; avoid tight loops if close has passed.
+    return min(MAX_SLEEP_SECONDS,max(ROUND_GUARD_SECONDS,left)) if left>0 else RETRY_SECONDS
+
 
 
 def _schema(con):
@@ -115,7 +131,7 @@ def _loop(feed):
     from .predictor import build_prediction
     from . import one_x_two_market
     while True:
-        begun=time.monotonic()
+        pause=RETRY_SECONDS
         try:
             context=feed.prediction_context()
             result=build_prediction(context)
@@ -123,14 +139,17 @@ def _loop(feed):
             # Preserve E011 in a separate VIP-only field. Never mix into the
             # normal/free recommended markets, even in a shared cache.
             experiments=one_x_two_market.from_context(context)
-            save_snapshot(context,predictions,experiments)
+            snapshot=save_snapshot(context,predictions,experiments)
             _STATE.update(status="ready",checked_at=time.time(),error=None)
+            pause=seconds_until_next_check(snapshot["next_round_close_utc"])
         except Exception as exc:
             # Keep the previous cache only until its verified close time.
             _STATE.update(status="updating",checked_at=time.time(),error=type(exc).__name__)
             print("[BPV-PREPARED] refresh unavailable:",type(exc).__name__,flush=True)
-        elapsed=time.monotonic()-begun
-        time.sleep(max(10,INTERVAL_SECONDS-elapsed))
+        # A successful round sleeps until its real close, rather than leaving
+        # an arbitrary five-minute blind spot after each season matchday.
+        # Failed/unavailable rounds retry at a bounded cadence, not per click.
+        time.sleep(pause)
 
 
 def start(feed):

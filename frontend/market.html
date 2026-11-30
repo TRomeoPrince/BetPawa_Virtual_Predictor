@@ -113,11 +113,14 @@ function predictionCard(p,compact=false){
 function renderFixtures(target){
  const groups=target||{};let html='';let total=0;
  for(const league of Object.keys(groups).sort()){
-  const rows=groups[league]||[];if(!rows.length)continue;
+  const rows=(groups[league]||[]).map(f=>({
+   fixture:f,
+   signals:latestPredictions.filter(x=>x.league===league&&x.target_home===f.home&&x.target_away===f.away)
+  })).filter(item=>item.signals.length>0);
+  if(!rows.length)continue;
   total+=rows.length;
   html+='<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3>';
-  html+=rows.map(f=>{
-   const signals=latestPredictions.filter(x=>x.league===league&&x.target_home===f.home&&x.target_away===f.away);
+  html+=rows.map(({fixture:f,signals})=>{
    const choices=signals.map(p=>{
     const selected=selectedKeys.has(keyOf(p));
     return '<div class="signal">'+esc(marketLabel(p))+' · '+pct(p.top_historical_win_rate)+
@@ -125,18 +128,16 @@ function renderFixtures(target){
       '<button class="pickBtn '+(selected?'on':'')+'" data-pick="'+esc(keyOf(p))+'">'+
       (selected?'✓ Selected for My Combo':'+ Select this prediction')+'</button>';
    }).join('');
-   return '<div class="fixtureCard '+(signals.length?'hasSignal':'')+'"><div class="fixture">'+
-    esc(f.home)+' - '+esc(f.away)+'</div>'+
-    (signals.length?choices:'<div class="noSignal">No qualifying '+esc(cfg.title)+' signal for this fixture.</div>')+
-    '</div>';
+   return '<div class="fixtureCard hasSignal"><div class="fixture">'+
+    esc(f.home)+' - '+esc(f.away)+'</div>'+choices+'</div>';
   }).join('');
   html+='</div>';
  }
- $('#fixtures').innerHTML=html||'<div class="empty">No next-round fixtures were returned.</div>';
+ $('#fixtures').innerHTML=html||'<div class="empty">No qualifying '+esc(cfg.title)+' predictions for this matchday.</div>';
  const schedule=window.BPVRoundTime?.roundWindow(currentRoundOpenUtc,currentRoundCloseUtc);
- $('#fixtureMeta').textContent=total+' matches in the next matchday'+
+ $('#fixtureMeta').textContent=total+' qualifying fixtures in the next matchday'+
   (schedule?' · Expected round: '+schedule.text:' · Scheduled time unavailable')+
-  ' · Multiple selections may qualify for the same fixture.';
+  ' · Only matches with qualifying '+cfg.title+' signals are shown here.';
  bindPickButtons();
 }
 function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forEach((p,i)=>p.market_rank=i+1);const top=latestPredictions.slice(0,Math.min(5,latestPredictions.length));$('#topPicks').innerHTML=top.length?top.map(p=>predictionCard(p)).join(''):'<div class="empty">No ranked picks are available.</div>';const selected=latestPredictions.filter(p=>selectedKeys.has(keyOf(p)));$('#comboCount').textContent=selected.length+' selected';$('#combo').innerHTML=selected.length?selected.map(p=>predictionCard(p,true)).join(''):'<div class="empty">Choose the matches you personally want to follow.</div>';const groups={};for(const p of latestPredictions)(groups[p.league]??=[]).push(p);const leagues=Object.keys(groups).sort();$('#predictions').innerHTML=leagues.length?leagues.map(league=>'<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3><div class="grid">'+groups[league].map(p=>predictionCard(p)).join('')+'</div></div>').join(''):'<div class="empty">No '+esc(cfg.title)+' candidate triggered for the next matchday.</div>';bindPickButtons();renderFixtures(window.currentTarget);if(isFree)document.querySelectorAll('.pickBtn').forEach(button=>button.remove())}
@@ -153,7 +154,19 @@ window.currentTarget=d.next_target||{};latestPredictions=d.predictions||[];const
 $('#msg').textContent=(isFree?'Public preview (saving picks requires VIP). ':'')+
   'Loaded '+latestPredictions.length+' qualifying '+cfg.title+' predictions.'+
   (sourceWindow?' Expected round window: '+sourceWindow.text+'.':' Source round time unavailable.')+
-  (d.prepared_at_utc?' · Prepared '+new Date(d.prepared_at_utc).toLocaleTimeString()+'.':'');renderCurrent();renderHistory(d.personal)}catch(e){$('#msg').innerHTML='<span class="error">'+esc(e.message)+'</span>'}finally{go.disabled=false}}
+  (d.prepared_at_utc?' · Prepared '+new Date(d.prepared_at_utc).toLocaleTimeString()+'.':'');renderCurrent();renderHistory(d.personal)}catch(e){
+ // Never leave an old round displayed beneath an Updating matchday message.
+ latestPredictions=[];selectedKeys=new Set();currentSeason=null;currentMatchday=null;
+ currentRoundOpenUtc=null;currentRoundCloseUtc=null;window.currentTarget={};
+ $('#overview').style.display='none';$('#overview').replaceChildren();
+ $('#topPicks').innerHTML='<div class="empty">No current prepared predictions available.</div>';
+ $('#predictions').innerHTML='<div class="empty">The next matchday is being prepared. Check again shortly.</div>';
+ $('#fixtures').innerHTML='<div class="empty">Awaiting verified qualifying fixtures for the next matchday.</div>';
+ $('#fixtureMeta').textContent='Waiting for the next prepared matchday.';
+ $('#combo').innerHTML='<div class="empty">Selections will appear after a successful Check.</div>';
+ $('#comboCount').textContent='0 selected';
+ $('#msg').innerHTML='<span class="error">'+esc(e.message)+'</span>';
+}finally{go.disabled=false}}
 
 async function checkMarketAccess(){
   const note=$('#marketAccessHint');
