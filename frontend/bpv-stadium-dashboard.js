@@ -90,15 +90,12 @@
     }
     return svg;
   }
+  // Four top-level destinations. Individual markets remain one tap away
+  // inside the Markets disclosure, avoiding eight crowded sidebar buttons.
   const menu=[
     ["dashboard","Dashboard","/client","dashboard"],
-    ["picks","My Picks Hub","/client/picks","picks"],
-    ["overs","Overs","/client/overs","overs"],
-    ["unders","Unders","/client/unders","unders"],
-    ["btts","BTTS","/client/btts","btts"],
-    ["1x2","1X2","/client/1x2","wins"],
     ["proof","Win Proof","/client#winProofSubmit","proof"],
-    ["vip","VIP Predictions","/purchase","vip"]
+    ["vip","VIP","/client#modelRecommendationsSection","vip"]
   ];
   for(const [key,label,url,icon] of menu){
     const anchor=el("a","bpv-side-link");
@@ -111,6 +108,25 @@
     nav.append(anchor);
     navAnchors.set(key,anchor);
   }
+  const marketGroup=el("details","bpv-market-nav");
+  marketGroup.id="bpv-market-nav";
+  const marketToggle=el("summary","bpv-side-link");
+  marketToggle.append(navIcon("overs"),el("span","bpv-side-label","Markets"));
+  marketGroup.append(marketToggle);
+  const marketLinks=el("div","bpv-market-nav-links");
+  for(const [key,label,icon] of [
+    ["overs","Overs","overs"],["unders","Unders","unders"],
+    ["btts","BTTS","btts"],["1x2","1X2","wins"]
+  ]){
+    const link=el("a","bpv-side-link");
+    link.href="/client/"+key;
+    link.dataset.section=key;
+    link.append(navIcon(icon),el("span","bpv-side-label",label));
+    marketLinks.append(link);
+    navAnchors.set(key,link);
+  }
+  marketGroup.append(marketLinks);
+  nav.insertBefore(marketGroup,nav.children[1]);
   const adminConsole=el("a","bpv-side-link");
   adminConsole.href="/admin";
   adminConsole.hidden=true;
@@ -312,7 +328,7 @@
     }
   });
   function navChoice(){
-    if(isPicks)return "picks";
+    if(isPicks)return "dashboard";
     if(isMarket)return page.split("/").pop();
     if(location.hash==="#winProofSubmit")return "proof";
     if(location.hash==="#premiumPicksSection"||location.hash==="#modelRecommendationsSection")return "vip";
@@ -320,6 +336,8 @@
   }
   function syncNav(){
     const active=navChoice();
+    marketGroup.open=isMarket;
+    marketToggle.classList.toggle("is-active",isMarket);
     for(const [key,anchor] of navAnchors){
       const chosen=key===active;
       anchor.classList.toggle("is-active",chosen);
@@ -430,10 +448,16 @@
     if(membership)membership.insertAdjacentElement("afterend",overview);
     else main.prepend(overview);
   } else if(!isMarket) main.prepend(overview);
+  // Keep the original My Picks Hub and all its real links/data, but place
+  // it directly under the dashboard's performance overview.
+  if(isDashboard){
+    const myPicks=main.querySelector("#picksHub");
+    if(myPicks)overview.insertAdjacentElement("afterend",myPicks);
+  }
   main.classList.add("stadium-content");
 
   const rail = el("aside","stadium-rail");
-  rail.setAttribute("aria-label","Suggested research and calculator");
+  rail.setAttribute("aria-label","Suggested research");
   const recPanel = el("section","stadium-side-panel");
   recPanel.hidden=true; // No empty VIP recommendation panel or archived filler.
   const recHead = el("div","stadium-panel-header");
@@ -489,15 +513,23 @@
   calcNote.style.margin="11px 0 0";
   calc.append(stakeLabel,oddsLabel,calcResult,calcNote);
   calcPanel.append(calcHead,calc);
-  rail.append(calcPanel);
+  // Calculator lives in the dashboard content, not a persistent right rail.
+  calcPanel.classList.add("bpv-dashboard-calculator");
+  calcPanel.id="dashboardRoiCalculator";
+  if(isDashboard){
+    const hub=main.querySelector("#picksHub");
+    if(hub)hub.insertAdjacentElement("afterend",calcPanel);
+    else overview.insertAdjacentElement("afterend",calcPanel);
+  }
   main.parentElement.insertBefore(shell,main);
+  // No empty right column on dashboard or picks; all space goes to content.
+  shell.classList.add("bpv-wide-content");
   if(isMarket)shell.classList.add("stadium-market-shell");
-  if(isMarket)shell.append(mobileBar,backdrop,sidebar,main);
-  else shell.append(mobileBar,backdrop,sidebar,main,rail);
+  shell.append(mobileBar,backdrop,sidebar,main);
 
   // On same-document hashes, scroll after layout creation; on a later page
   // navigation a delayed VIP section may become visible after API hydration.
-  const scrollTargets = new Set(["winProofSubmit","modelRecommendationsSection","premiumPicksSection","subscriptionPlans","accountSecurity"]);
+  const scrollTargets = new Set(["winProofSubmit","modelRecommendationsSection","premiumPicksSection","subscriptionPlans","accountSecurity","marketResearch","picksHub","dashboardRoiCalculator"]);
   function jumpToSection(){
     syncNav();
     const targetName=location.hash.slice(1);
