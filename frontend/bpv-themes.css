@@ -2874,32 +2874,32 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 /* A container query reflows when the actual center workspace shrinks,
    even when the viewport does not change (e.g. pinned sidebar). */
 @container bpv-matchday (max-width:740px){
- :root[data-bpv-theme] .bpv-live-grid{
+ .bpv-live-host .bpv-live-matchday .bpv-live-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
   row-gap:5px;
  }
- :root[data-bpv-theme] .bpv-live-cell{
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell{
   border-left:0;padding:8px 10px;
   border-top:1px solid var(--bpv-border);
  }
- :root[data-bpv-theme] .bpv-live-cell:first-child,
- :root[data-bpv-theme] .bpv-live-cell:nth-child(2){border-top:0}
- :root[data-bpv-theme] .bpv-live-cell:nth-child(odd){
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell:first-child,
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell:nth-child(2){border-top:0}
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell:nth-child(odd){
   border-right:1px solid var(--bpv-border);
  }
- :root[data-bpv-theme] .bpv-live-cell:last-child{
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell:last-child{
   grid-column:1/-1;border-right:0;
  }
- :root[data-bpv-theme] .bpv-live-cell[data-tooltip]:is(:hover,:focus-visible)::after{
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell[data-tooltip]:is(:hover,:focus-visible)::after{
   max-width:min(240px,65vw);
  }
 }
 @container bpv-matchday (max-width:350px){
- :root[data-bpv-theme] .bpv-live-matchday{padding:10px 8px 13px}
- :root[data-bpv-theme] .bpv-live-label,
- :root[data-bpv-theme] .bpv-live-detail{font-size:10.5px}
- :root[data-bpv-theme] .bpv-live-cell{padding:8px 7px}
- :root[data-bpv-theme] .bpv-live-value{font-size:13px}
+ .bpv-live-host .bpv-live-matchday .bpv-live-matchday{padding:10px 8px 13px}
+ .bpv-live-host .bpv-live-matchday .bpv-live-label,
+ .bpv-live-host .bpv-live-matchday .bpv-live-detail{font-size:10.5px}
+ .bpv-live-host .bpv-live-matchday .bpv-live-cell{padding:8px 7px}
+ .bpv-live-host .bpv-live-matchday .bpv-live-value{font-size:13px}
 }
 /* Container contexts are independent of theme; scoped style selectors inside
    @container must not use ancestor :root as a descendant selector. */
