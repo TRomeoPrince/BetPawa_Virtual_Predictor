@@ -138,7 +138,7 @@
 <script defer src="/bpv-admin-home.js?v=compact-live-20261130b"></script>
 </head><body>
 <main class="wrap">
-<header class="top"><div><div class="brand">Admin Console</div><div class="muted">Supervised client invitations, subscriptions and private strategies</div></div><div><a class="btn" href="/client">Client view</a> <button class="btn" id="logout">Sign out</button></div></header>
+<header class="top"><div><div class="brand">Admin Console</div><div class="muted">Supervised client invitations, subscriptions and private strategies</div></div></header>
 <nav class="tabs bpv-admin-nav" aria-label="Admin sections">
 <button type="button" class="btn active" data-tab="overview">Dashboard</button>
 <button type="button" class="bpv-admin-mobile-toggle" id="bpvAdminMenuToggle" aria-expanded="false" aria-controls="bpvAdminMenuSections">☰ Sections</button>
@@ -158,6 +158,7 @@
 <button type="button" class="btn" data-tab="free-releases">Free Access</button>
 <button type="button" class="btn" data-tab="promotions">Promotions</button>
 <button type="button" class="btn" data-tab="security">Security</button></div></details>
+<a class="btn bpv-admin-client-view" href="/client">Client view</a>
 </div>
 </nav>
 <section id="overview" class="tab panel bpv-admin-overview">
@@ -392,6 +393,7 @@
 </section>
 <section id="security" class="tab panel hidden"><h2>Administrator password</h2><p class="muted">Use a unique password of at least 12 characters. Changing it signs out all your sessions.</p><form id="securityForm" class="form"><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Current password" required><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="New password (12+)" required><button type="submit" class="btn primary">Change password</button></form></section>
 <div id="status" class="status" role="status" aria-live="polite"></div>
+<footer class="bpv-admin-footer" aria-label="Admin account actions"><span>Admin account</span><button type="button" class="btn bpv-admin-signout" id="logout">Sign out</button></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
