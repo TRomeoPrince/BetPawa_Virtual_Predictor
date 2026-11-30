@@ -308,8 +308,8 @@ class FrontendSyntaxTests(unittest.TestCase):
         self.assertNotIn("alert.textContent='Unusual market activity · review carefully'",page)
 
     def test_pattern_risk_lifecycle_is_source_scoped_and_not_fixed_odds(self):
-        engine=(ROOT / "backend" / "adaptive_market_engine.py").read_text(encoding="utf-8")
-        risk=(ROOT / "backend" / "pattern_risk_lifecycle.py").read_text(encoding="utf-8")
+        engine=(FRONTEND.parent / "backend" / "adaptive_market_engine.py").read_text(encoding="utf-8")
+        risk=(FRONTEND.parent / "backend" / "pattern_risk_lifecycle.py").read_text(encoding="utf-8")
         self.assertIn("risk.observe(risk_con,season,next_md",engine)
         self.assertIn("activated.extend(verified_alternatives)",engine)
         self.assertIn("risk_states_active",engine)
