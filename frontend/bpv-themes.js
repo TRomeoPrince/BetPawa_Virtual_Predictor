@@ -144,6 +144,25 @@
     toggle.addEventListener("click",function(){
       if(panel.hidden) open(); else close();
     });
+    // Theme selection is a real dropdown: mouse/pen leaving the picker
+    // dismisses it after a brief grace period. Touch never auto-dismisses.
+    var themeLeaveTimer = null;
+    root.addEventListener("pointerenter",function(){
+      if(themeLeaveTimer !== null) clearTimeout(themeLeaveTimer);
+      themeLeaveTimer = null;
+    });
+    root.addEventListener("pointerleave",function(event){
+      if(panel.hidden || (event.pointerType !== "mouse" && event.pointerType !== "pen")) return;
+      if(themeLeaveTimer !== null) clearTimeout(themeLeaveTimer);
+      themeLeaveTimer = setTimeout(function(){
+        themeLeaveTimer = null;
+        if(!root.matches(":hover") && !panel.hidden){
+          var focusInside = panel.contains(document.activeElement);
+          close();
+          if(focusInside) toggle.focus({preventScroll:true});
+        }
+      }, 360);
+    });
     document.addEventListener("pointerdown",function(event){
       if(!panel.hidden && !root.contains(event.target)) close();
     });
@@ -334,8 +353,54 @@
   }
   var BPVUI=Object.freeze({toast:showToast,progressStart:progressStart,progressStop:progressStop});
   window.BPVUI=BPVUI;
+  // Only interactive dropdown menus auto-close; informational <details>
+  // accordions (history, VIP picks, support, analytics) remain user-controlled.
+  // Dynamic pages can opt in using details[data-bpv-dropdown-dismiss].
+  function setupAutoDismissDropdowns(){
+    var targets=document.querySelectorAll("details.patternLeaguePicker, details[data-bpv-dropdown-dismiss]");
+    targets.forEach(function(dropdown){
+      if(dropdown.dataset.bpvDismissBound==="true")return;
+      dropdown.dataset.bpvDismissBound="true";
+      var leaveTimer=null;
+      function cancel(){
+        if(leaveTimer!==null)clearTimeout(leaveTimer);
+        leaveTimer=null;
+      }
+      dropdown.addEventListener("pointerenter",cancel);
+      dropdown.addEventListener("pointerleave",function(event){
+        if(!dropdown.open || (event.pointerType!=="mouse" && event.pointerType!=="pen"))return;
+        cancel();
+        leaveTimer=setTimeout(function(){
+          leaveTimer=null;
+          if(dropdown.open && !dropdown.matches(":hover")){
+            var active=document.activeElement;
+            var focusInside=dropdown.contains(active) && active!==dropdown.querySelector("summary");
+            dropdown.open=false;
+            if(focusInside){
+              var summary=dropdown.querySelector("summary");
+              if(summary)summary.focus({preventScroll:true});
+            }
+          }
+        },360);
+      });
+      dropdown.addEventListener("toggle",function(){if(!dropdown.open)cancel()});
+      document.addEventListener("pointerdown",function(event){
+        if(dropdown.open && !dropdown.contains(event.target)){
+          cancel();dropdown.open=false;
+        }
+      });
+      document.addEventListener("keydown",function(event){
+        if(dropdown.open && event.key==="Escape"){
+          cancel();dropdown.open=false;
+          var summary=dropdown.querySelector("summary");
+          if(summary)summary.focus({preventScroll:true});
+        }
+      });
+    });
+  }
   function initInteractions(){
     ensureUI();
+    setupAutoDismissDropdowns();
     // Show only true route transitions. In-page tabs and submit actions are
     // not navigation and must not produce fake network progress.
     document.addEventListener("click",function(event){
