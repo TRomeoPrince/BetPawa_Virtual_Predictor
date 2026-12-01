@@ -11,7 +11,8 @@ This is the **canonical permanent documentation folder**. Its audience is any ne
 2. **[HANDOVER.md](HANDOVER.md)** — the **entire** detailed technical and product history: original predictor, historical research, seven leagues, patterns, strategic changes, account/payment systems, admin/client UX, security, incidents, release outcomes, current state and future work. The 53-section original document remains preserved, with an additional section documenting this reorganization.
 3. **[reports/2026-12-01/report.md](reports/2026-12-01/report.md)** — independent detailed, date-specific progress report covering origins, research, code architecture, services, source trust, UX decisions, commercial operations, technical debt, tests, risks and current roadmap.
 4. **[history/COMMITS.md](history/COMMITS.md)** — **278 default-branch commits** recorded to the pre-reorganization snapshot, including exact SHA, UTC date, public title/extended message and link to the exact GitHub source diff.
-5. **[history/PULL_REQUESTS.md](history/PULL_REQUESTS.md)** — **all PRs #1–#110** then recorded, with original public descriptions, merged/closed/open status and links to changed files/reviews. A PR can be unmerged or superseded; its inclusion in history does not make it a live product feature.
+5. **[history/PULL_REQUESTS.md](history/PULL_REQUESTS.md)**
+6. **[history/PR_SOURCE_COMMITS.md](history/PR_SOURCE_COMMITS.md)** — **883 original PR source-commit entries (821 distinct SHA values)** spanning all 110 PRs, including unmerged proposals and intermediate fixes hidden by squash merges. — **all PRs #1–#110** then recorded, with original public descriptions, merged/closed/open status and links to changed files/reviews. A PR can be unmerged or superseded; its inclusion in history does not make it a live product feature.
 
 ## Directory structure
 
@@ -23,7 +24,8 @@ docs/
 ├── report.md                   <- pointer to newest dated report
 ├── history/
 │   ├── COMMITS.md              <- each main-reachable commit, link to full diff
-│   └── PULL_REQUESTS.md        <- each PR and its historical scope/status
+│   ├── PULL_REQUESTS.md        <- each PR and its historical scope/status
+│   └── PR_SOURCE_COMMITS.md    <- original commits from each of 110 PRs
 └── reports/
     └── 2026-12-01/
         └── report.md           <- comprehensive report as of 1 Dec 2026
