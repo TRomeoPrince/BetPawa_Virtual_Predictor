@@ -476,3 +476,79 @@
 - 2026-11-17T02:06:48Z · [`f5a676d68f7e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f5a676d68f7e7594158320e58367ea2f528e8397) — feat: add Stadium Neon to saved theme choices and dark browser chrome
 - 2026-11-17T02:07:51Z · [`6d7dbbdc303f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6d7dbbdc303f83d363b3c7ced1517c0676a3072c) — style: create Stadium Neon football-night theme with emerald glass panels, pitch lights and gold VIP accents
 - 2026-11-17T02:08:08Z · [`c98b645e359d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c98b645e359dd3e872b3f6147d20e001d7cd3586) — test: verify seventh Stadium Neon palette, dark mode and no fake statistics
+
+## PR #36 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/36/files).
+
+- 2026-11-17T02:25:43Z · [`69d94c93c84d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/69d94c93c84d3167221a002c1808c5d0424fa367) — fix: theme all client panels and add responsive Stadium Neon dashboard grid
+- 2026-11-17T02:26:47Z · [`7fbba080db6d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7fbba080db6d580e6f1dfe7f148d16e74d001bfe) — feat: render screenshot-inspired Stadium dashboard with real picks, account stats, research and manual ROI calculator
+- 2026-11-17T02:27:03Z · [`3a3d86560d91`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3a3d86560d91ac86d0e0d8a6ed278f38acc4a7f0) — feat: serve client Stadium dashboard enhancement as public static asset
+- 2026-11-17T02:27:15Z · [`c7aa85327c3c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c7aa85327c3c4d8ab9699984239e3f759ee20843) — feat: add live Stadium layout enhancement to client page
+- 2026-11-17T02:27:19Z · [`ab686d8c62e6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab686d8c62e62429fd40b9801ae8c087580292b5) — feat: add live Stadium layout enhancement to picks page
+- 2026-11-17T02:27:48Z · [`eabaae72341e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/eabaae72341ed3a8c17ddfbbfd0c55222fe93a8b) — test: opt-in stadium layout, mobile design, themed cards, real APIs and safe ROI calculator
+
+## PR #37 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/37/files).
+
+- 2026-11-17T02:41:42Z · [`928936672144`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/928936672144db3a1bf95a498a9e7873f85a92df) — fix: make Stadium sidebar routes valid, persistent across markets and responsive to section links
+- 2026-11-17T02:42:00Z · [`4de5838c643c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4de5838c643c5824688b616ba9282a13bed16883) — fix: give all-market research section a real navigation target
+- 2026-11-17T02:42:03Z · [`24533638046e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/24533638046e59ee78c112019ef730ed34edec60) — fix: keep Stadium navigation available on all four market pages
+- 2026-11-17T02:42:17Z · [`084d47ad4eb3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/084d47ad4eb3ea3fd90fbcd24df9321ed9f0070d) — fix: persistent, clickable Stadium sidebar on all market routes and mobile
+- 2026-11-17T02:42:47Z · [`d25e5b60fcc7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d25e5b60fcc76afc809e7239469cf3e1ce76c42f) — fix: retain administrator access when Stadium replaces original client header
+- 2026-11-17T02:43:27Z · [`66f1a0ec0013`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/66f1a0ec00137c233f4595ce11cc942f86c291ee) — test: verify every Stadium nav destination, persistent market layout, VIP fallback and admin link
+
+## PR #38 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/38/files).
+
+- 2026-11-17T04:27:15Z · [`c1978f2ee781`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c1978f2ee781d93ed7273955b1cd787bc0e956b0) — feat: replace Stadium sidebar with functional cross-theme BPV pill navigation
+- 2026-11-17T04:27:46Z · [`f4210c0891d7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f4210c0891d7eb767216f759bab782caa232a362) — style: replace sidebar with consistent pill navigation across all BPV themes and devices
+- 2026-11-17T04:28:25Z · [`77c19db3986a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/77c19db3986a4913588bf15d44f49be423d1d514) — fix: show market page instead of silently redirecting Free members without email; retain API access gates
+- 2026-11-17T04:28:47Z · [`514d3d11c751`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/514d3d11c7514927a63b4a0e8e3a4d5fb9a0a3d9) — ux: explain locked Free markets on page instead of making prediction buttons appear broken
+- 2026-11-17T04:28:56Z · [`a820f2c50036`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a820f2c500369544604746356436e4f838a2ab4b) — style: add theme-aware market access explanations without changing permission rules
+- 2026-11-17T04:29:25Z · [`4d1c3a6cba0e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4d1c3a6cba0e4f2c8da4486c25efa29ca28c74f2) — test: verify full functional pill navigation and market access messaging
+- 2026-11-17T04:29:48Z · [`fe8b16b4f339`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fe8b16b4f339508b0276b3d29d283651f4b381d2) — test: ensure authenticated pill links work while Free predictions remain gated
+- 2026-11-17T04:31:27Z · [`f99ae69b3903`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f99ae69b3903545aaf517ac586ff10f47222c629) — test: market pages remain accessible while data stays subscription gated
+- 2026-11-17T04:31:30Z · [`212c30ab4090`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/212c30ab40908fe8d12bbbf6e4bcb2af0d971fde) — test: market pages remain accessible while data stays subscription gated
+- 2026-11-17T04:31:33Z · [`0f35e7dbd9cc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0f35e7dbd9cc06c65d42c3f38b9f82522582a18e) — ux: clearly distinguish graded picks from verified wagers
+- 2026-11-17T04:32:05Z · [`0c3375e713d1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0c3375e713d119885b134592e43bf0820790a842) — fix: show VIP empty state so navigation is useful when no premium selections exist
+
+## PR #39 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/39/files).
+
+- 2026-11-17T04:37:21Z · [`5d76f0a41526`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5d76f0a41526c30544c3fdfa4afa38755781d213) — fix: restore vertical left sidebar containing every navigation link; add accessible mobile drawer
+- 2026-11-17T04:38:01Z · [`816de62a18e2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/816de62a18e2260ba894a2b9915e6b5b7bf325b6) — style: restore sticky left sidebar for every theme with responsive hamburger drawer and Stadium Neon finish
+- 2026-11-17T04:38:57Z · [`582b9796030a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/582b9796030a70d8cb4542b1b22f3a53df7a00ef) — test: verify full vertical sidebar and responsive mobile drawer
+- 2026-11-17T04:39:07Z · [`046b6a83da1f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/046b6a83da1fec70147796222b1694f9bf4a696c) — test: assert shared sidebar asset rather than retired horizontal pill navigation
+
+## PR #40 — MERGED
+
+**Original commits:** 8 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/40/files).
+
+- 2026-11-17T06:04:30Z · [`9ef7d2387b8c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9ef7d2387b8ce38572837ff355c50fedf4c7a956) — fix: place market main beside sidebar instead of below it in Stadium grid
+- 2026-11-17T06:04:53Z · [`389a481b3afe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/389a481b3afea7799d11195a8a4d34b6105e8611) — feat: conservative featured H2H selection with exact venues and independent validation
+- 2026-11-17T06:05:09Z · [`8cf9cb01e3b9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8cf9cb01e3b98acb98f62fc560ac734636d28ec4) — feat: expose small-sample H2H featured shortlist without altering existing predictions or access gates
+- 2026-11-17T06:05:30Z · [`087d246ff7c0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/087d246ff7c03931a1b9c76d236595b97176632b) — fix: show only source-backed featured H2H picks in dashboard recommendations with sample sizes
+- 2026-11-17T06:06:09Z · [`462726fe4300`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/462726fe430083836d84978f1a7605b58e73e40d) — fix: source-backed featured recommendations on main client page; remove inconsistent BRE-SUN
+- 2026-11-17T06:06:31Z · [`8ccfd43125fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ccfd43125fe9e26b746dbdaf6d861a6b764bcef) — test: strong H2H shortlist by exact direction; BRE-SUN removed and CRY-TOT watch kept separate
+- 2026-11-17T06:07:53Z · [`cc5b28ae70bf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cc5b28ae70bf3b7322e3acb5b2d6fbd38e5a0f5f) — docs: record featured H2H venue counts, BRE-SUN removal and small-sample caution
+- 2026-11-17T06:08:23Z · [`5f7655292ea2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5f7655292ea2ed1e544564830812252d5aa67de3) — test: strict featured endpoint returns authorized picks and preserves Free Access rules
+
+## PR #41 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/41/files).
+
+- 2026-11-17T09:17:35Z · [`4aa977ddba71`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4aa977ddba717cc760b0913f516cbdd6d31d32f7) — Use consistent 20px accessible vector icons throughout BPV sidebar
+- 2026-11-17T09:18:36Z · [`6fd1508b2bd8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6fd1508b2bd8f99ab4fc1ff844ece5fa3dc53bfb) — Refine BPV sidebar proportions, readable labels and subtle Neon active states
+- 2026-11-17T09:18:59Z · [`764261586993`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/764261586993e2d6146382bdc014c5476ae099b2) — Test consistent outline SVG icons, readable sidebar styling and mobile navigation
+
+## PR #42 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/42/files).
+
+- 2026-11-17T09:33:04Z · [`e75752f0682e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e75752f0682ea91228c2dd08904e4d9db8a509b7) — style: replace opaque Stadium Neon panels with translucent blurred glass surfaces
+- 2026-11-17T09:33:31Z · [`0474e53aacb3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0474e53aacb3bc24e8a55182b17b5926b67ac0ac) — test: verify translucent Stadium glass cards and opt-in theme safety
+- 2026-11-17T09:34:49Z · [`801975d9f6fc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/801975d9f6fc83bf165b61518974e4df52a98321) — fix: override legacy opaque client/market panels with translucent Stadium glass
