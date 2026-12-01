@@ -54,7 +54,7 @@ class LivelyHeaderTests(unittest.TestCase):
                 page=(FRONTEND/(name+".html")).read_text(encoding="utf-8")
                 self.assertRegex(page,r'href="/bpv-themes\.css\?v=[a-zA-Z0-9_-]+"')
                 if name=="admin":
-                    self.assertIn('/bpv-themes.css?v=admin-mobile-menu-20261201',page)
+                    self.assertIn('/bpv-themes.css?v=mobile-auto-hide-20261201',page)
         lab=(FRONTEND/"rotation-lab.html").read_text(encoding="utf-8")
         self.assertIn("header{display:flex",lab)
         self.assertIn("border-left:4px solid #176b51",lab)
