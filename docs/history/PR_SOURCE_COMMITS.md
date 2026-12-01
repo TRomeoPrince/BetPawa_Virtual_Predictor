@@ -1,0 +1,186 @@
+# BPV — Original Source Commits from Every Pull Request
+
+**Inventory baseline:** 1 December 2026 · PRs #1–#110, including unmerged/closed work. Branch/source commits are documented separately from the [278 main-reachable commits](COMMITS.md), because squash merges can hide intermediate commit SHA history from the default branch. Every entry links to its exact GitHub commit diff. Some SHAs legitimately appear in multiple PRs; **unmerged commits are not production features**. Deleted/private unrecorded material cannot be reconstructed.
+
+**PR titles, changes, review and exact merge status:** [PULL_REQUESTS.md](PULL_REQUESTS.md).
+
+---
+
+## PR #1 — MERGED
+
+**Original commits:** 71 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/1/files).
+
+- 2026-10-30T05:18:18Z · [`9a2d67ae3aed`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9a2d67ae3aed4185ef288c99a248dea04d26c958) — Build public client-ready landing page with responsible access messaging
+- 2026-10-30T05:18:35Z · [`4f66c37959d0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4f66c37959d07160ed7d80b39c748d22477ebe0b) — Refresh responsive client login with reliable error handling
+- 2026-10-30T05:18:45Z · [`72fd9b2e8321`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/72fd9b2e832128c66c31d556bd6fc604b602c407) — Expose account-scoped subscription request history
+- 2026-10-30T05:18:53Z · [`2af5b18e56e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2af5b18e56e3d37f83d828e143ce2dd45a17cb95) — Serve public homepage and account-specific subscription status
+- 2026-10-30T05:19:24Z · [`e65d6f724919`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e65d6f724919c69c779eb8130ce8d3d3dd0e1486) — Create responsive client dashboard with plan request status and security controls
+- 2026-10-30T05:20:24Z · [`473b7ae47236`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/473b7ae47236dcd6368e5e748e24071f134003fd) — Fix category-scoped history and personal combo performance
+- 2026-10-30T05:20:50Z · [`a867a8a5eb0d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a867a8a5eb0d5fde7541fcb8af0011c8baf32359) — Fix client market fixtures, protect private rules, and sanitize history
+- 2026-10-30T05:21:01Z · [`104f3e560c30`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/104f3e560c302f7143b7cfc00a5949b7ff06624a) — Match market pages to client design and clarify timestamp limitations
+- 2026-10-30T05:21:40Z · [`dabedf6d8e75`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dabedf6d8e759f7c72e86bea4f9c309b1cfca63d) — Add client login, subscription isolation, market history and privacy integration tests
+- 2026-10-30T05:21:48Z · [`d996c41d89a9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d996c41d89a93ecf4c597bd6144e2a1432da980e) — Add lightweight test client dependency
+- 2026-10-30T05:21:52Z · [`8ee5fb9694e0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ee5fb9694e07d28ecd1f41e04523c93699cb147) — Run client site integration tests on feature branches and pull requests
+- 2026-10-30T05:22:50Z · [`25e778cdb856`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/25e778cdb8563a57e9ffb065b931ca4d84bf78f8) — Verify selected combo grading and private rule protection across endpoints
+- 2026-10-30T05:23:22Z · [`fffd5b5eed03`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fffd5b5eed033516fb9258658075d626f788e66e) — Document client site launch requirements and non-billable review steps
+- 2026-11-06T16:07:45Z · [`cf4ce740b5c0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cf4ce740b5c05be5dcb9149d1d6a2c4f5b9064f6) — Add centralized My Picks Hub and historical bet journal
+  - Original message notes: * Add account-scoped centralized picks and manual bet journal · * Add My Picks Hub page and private picks/bet journal APIs · * Build responsive My Picks Hub with market tabs and personal bet journal · * Enable one-click grading refresh from centralized picks hub · * Feature My Picks Hub prominently on client dashboard · * Link market combos to centralized My Picks Hub · * Test centralized multi-market picks, historical selections and private bet journal · * Protect graded and historical selections from retroactive changes · * Reject late or historical selection changes at API boundary · * Verify immutable graded history and editable current pending selections · * Handle fast tab changes safely and use local dates in bet journal · * Ignore outdated responses when switching hub views rapidly · * Hide internal account key and validate journal dates in Uganda timezone · * Syntax-check client inline JavaScript in CI when Node is available · * Correct JavaScript script extraction for syntax CI · * Show live cross-market combo counts and latest picks on client dashboard · * Expose exact latest-combo counts by market for dashboard · * Display latest-matchday category counts instead of all-time totals · * Deep-link dashboard market tiles into filtered picks hub · * Assert accurate per-market counts for latest saved combo
+- 2026-11-06T18:40:49Z · [`668c28b9cead`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/668c28b9ceadedd81967d50b610efb9d8d0f2a0a) — Add supervised client invitations and ngrok tester onboarding
+  - Original message notes: * Require secure first-login password rotation and admin-issued resets with session revocation · * Enforce password setup before dashboard or APIs and add admin reset endpoint · * Add dedicated first-login password setup screen for invited clients · * Require 25+ age attestation for first client password setup · * Wire client eligibility confirmation into setup form · * Redirect temporary-password users into first-login setup · * Redesign admin client invitations with one-time credentials, copy actions and password reset · * Align client password change with secure 12-character policy and session rotation · * Add one-click Windows ngrok tunnel launcher for supervised testers · * Document supervised tester onboarding and ngrok setup for Windows · * Update client API tests to complete required first-login password setup · * Use fully onboarded clients in existing picks hub tests · * Validate invitation usernames and plans before creating client accounts · * Always close database connection when client invitation fails validation · * Return reset account directly without rescanning all clients · * Test forced password setup, admin invitations and resets, age attestation and session revocation · * Close test database connection before temporary folder cleanup · * Allow admin to paste public ngrok URL into copied tester invitations · * Document ngrok public URL field for tester invitations · * Prevent caching one-time client credentials in admin API responses · * Link supervised client onboarding and ngrok tester instructions from README
+- 2026-11-07T04:30:03Z · [`82544ee7d1df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/82544ee7d1df5bf363e4456f4850729b77fb7c65) — Implement hashed, expiring activation and personal-login tokens in backend
+- 2026-11-07T04:30:41Z · [`e05c8f3b8650`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e05c8f3b8650d76d763b9bd26f021a6fab477274) — Add client activation page, personal sign-in page and admin link controls
+- 2026-11-07T04:31:16Z · [`49ffedd71c52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/49ffedd71c524707c28292d8549a2c0120350d3e) — Test activation, sign-in, rotation, revocation and subscription gating
+- 2026-11-07T04:38:35Z · [`1ccb740c295a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1ccb740c295a1e64dc4897f87648e07bc90f99de) — Merge pull request #5 from TRomeoPrince/feature/personal-invitation-links
+  - Original message notes: Add one-tap client activation and revocable personal sign-in links
+- 2026-11-07T04:49:12Z · [`99c37ddc9ee8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99c37ddc9ee87d0f1bc1e0975d0dafffa9b45855) — Copy only private links and add confirmed client deletion
+- 2026-11-07T04:49:42Z · [`bff042ff150f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bff042ff150f4eb84f91f1d9efa155dea3f7c79f) — Preserve full client invitation and add separate copy-direct-link button
+- 2026-11-07T04:50:10Z · [`ae77d0db9bb0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae77d0db9bb0849a1ea673efeecd703180a77472) — Test deletion isolation, link invalidation and admin authorization
+- 2026-11-07T04:50:51Z · [`fe9aada90c5c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fe9aada90c5c0410be9692e92edd220c537990e4) — Merge pull request #6 from TRomeoPrince/feature/links-only-client-deletion
+  - Original message notes: Keep full invitations, add direct link copy and client deletion
+- 2026-11-07T07:06:40Z · [`54dcb92e7e18`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/54dcb92e7e185530e4f410802f4c8304eecdbd22) — Add exact subscription expiry and shared PUBLIC TRIAL with admin-set password
+- 2026-11-07T07:07:15Z · [`837bcea033cc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/837bcea033ccfd251785b5b77562e49aa044d434) — Protect shared trial password and test custom expiry and gating
+- 2026-11-07T07:07:58Z · [`2111fdf78d07`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2111fdf78d0723cf1dd4433d454a7dcf1ebdcaca) — Fix public trial admin password input JavaScript selector
+- 2026-11-07T07:09:02Z · [`cfff0d2e6141`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cfff0d2e6141f3f5502380a4de2a03858239391d) — Require age attestation for shared public trial and prevent bearer-link bypass
+- 2026-11-07T07:09:48Z · [`c821abd1af52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c821abd1af529391b9a7a90af5ba313e726f8927) — Merge pull request #7 from TRomeoPrince/feature/public-trial-expiry-controls
+  - Original message notes: Add exact subscription expiry and admin-set PUBLIC TRIAL login
+- 2026-11-07T07:33:13Z · [`373c53ac2e00`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/373c53ac2e006f6feebe3fad25398b285aece036) — Add manual payment proof ledger and exact mobile/crypto receiving instructions
+- 2026-11-07T07:33:44Z · [`91ddb87ed936`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/91ddb87ed936a60ca9bddef9557f8a56197ff92c) — Add public payment proof submission and admin verification/activation APIs
+- 2026-11-07T07:35:07Z · [`04237a4bd0ad`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/04237a4bd0adc8c24adecc764f7685259e5b288e) — Link public landing page to customer purchase request
+- 2026-11-07T07:35:44Z · [`ec0c012dc9ae`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ec0c012dc9ae91e8b96e2bbd3f54c52a452870bf) — Add payment-method, plan selection and receipt upload purchase page
+- 2026-11-07T07:36:07Z · [`15ccb387294c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/15ccb387294c4ef018d6aedf7c7e32403065c629) — Add admin payment requests table, proof review and email retry
+- 2026-11-07T07:36:56Z · [`623d3bf01b90`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/623d3bf01b900121ce3d4a3bde037be2eb1dd9e9) — Test payment request validation, admin approval and manual email fallback
+- 2026-11-07T07:42:34Z · [`1621f5e6c4ed`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1621f5e6c4ed1de4ddfb80d52d8e70ba0caafda4) — Use confirmed five subscription prices and indefinite Lifetime plan
+- 2026-11-07T07:52:16Z · [`5e907d64d5c7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5e907d64d5c7f9d6ca05b1ec520203b43d0c7e14) — Gate public purchase submissions and ensure HTTPS activation link fallback
+- 2026-11-07T07:53:15Z · [`9b963a0fb6cf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9b963a0fb6cf6180f8bda2e71d5e2e9c86932c28) — Update email-retry tests and cover disabled checkout and HTTPS origin checks
+- 2026-11-07T07:54:03Z · [`5ed6cf0f233e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5ed6cf0f233e756a079dee58846c9fe3e89f12bf) — Merge pull request #8 from TRomeoPrince/feature/customer-payment-proof-onboarding
+  - Original message notes: Add public purchase requests, proof review and verified client email onboarding
+- 2026-11-07T08:31:16Z · [`8072708a84f7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8072708a84f75082e5ca44741f62b8a29730c9c6) — Use one confirmation for client deletion without retyping username
+- 2026-11-07T08:31:43Z · [`24a04b8fb92f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/24a04b8fb92fb060e8f6e3eabafa89e6c0cc3cb4) — Merge pull request #9 from TRomeoPrince/fix/single-confirm-client-delete
+  - Original message notes: Remove redundant username prompt from Delete Client
+- 2026-11-10T18:10:00Z · [`a172d4c8ac01`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a172d4c8ac015cf6c2a1d170bae97fe2d2d2d989) — Introduce free signup, referrals, and time-bound promo pricing services
+- 2026-11-10T18:13:24Z · [`11090f4b4bbd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/11090f4b4bbdf16add02c176a26ec5e0675b39ff) — Freeze promo checkout prices and enable verified VIP upgrades to existing accounts
+- 2026-11-10T18:14:24Z · [`752d3265c1cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/752d3265c1cddcee3a481f12c70f68e993269d66) — Add signup, referral and promo routes, and enforce free market response limits
+- 2026-11-10T18:16:11Z · [`f2279271c2e9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f2279271c2e9d12f85eb331558f672d0f4714cee) — Create free-registration page and public signup entry points
+- 2026-11-10T18:18:17Z · [`9d596c0fa559`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9d596c0fa559ca541f3e87178ed9f3758e8e28c6) — Show free membership and referral dashboard; enable authenticated VIP checkout and promo codes
+- 2026-11-10T18:20:36Z · [`49a09073064f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/49a09073064f5e9243bc6741ac46e3d942b00946) — Add admin promotion manager, offer scheduling and VIP upgrade controls
+- 2026-11-10T18:21:58Z · [`1f9ad8398f9b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1f9ad8398f9bd3082905d874bb7e0e2133964feb) — Preserve expired managed-trial restrictions and verify manual subscription approvals
+- 2026-11-10T18:27:10Z · [`ab1400d6a0d2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab1400d6a0d2c116fb0c6fe05ddf5c8d75ed2538) — Fix repeat VIP renewals, cleanup referrals on delete, and show limited Free UI
+- 2026-11-10T18:30:08Z · [`cb892039ce0c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cb892039ce0c5028dc707e7884747b9b90a7da66) — Test Free registration, referral attribution, promotional prices and evening release gate
+- 2026-11-10T18:32:28Z · [`091715c12b7e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/091715c12b7e917ad796954e518a82cd53571aa2) — Prove manual payment approval upgrades the same account without duplicate renewals
+- 2026-11-10T18:33:52Z · [`846a4866d436`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/846a4866d4368202886a6d0607f0972e1e8ddbc4) — Document Free tiers, payment safeguards, promo management and deployment cautions
+- 2026-11-10T18:34:57Z · [`79af4cccba6b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/79af4cccba6b2f94666fb0d0b5793d1ec5263e20) — Merge pull request #10 from TRomeoPrince/feature/free-vip-promotions-referrals
+  - Original message notes: Free evening EPL/Dutch rounds, self-signup, VIP upgrades, promotions and referrals
+- 2026-11-11T10:17:02Z · [`97dafe50fe9e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/97dafe50fe9e67b4a68c582246b7919521f98ef3) — Add administrator-scheduled, nonrecurring five-round Free releases
+- 2026-11-11T10:17:36Z · [`9af2de98b648`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9af2de98b648976fc0aa28580d97183f5c67f729) — Replace automatic 10 PM access with admin-only scheduling endpoints and guarded public releases
+- 2026-11-11T10:18:31Z · [`5585f62a5cd0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5585f62a5cd05998c8710e058a6f97889bc3cdbd) — Remove fixed Free-round timing and league disclosures from public copy
+- 2026-11-11T10:19:10Z · [`e6479c1cac7a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e6479c1cac7a2cfeea1e2cfd6fe17c5ecab2517a) — Give admin full control of one-off Free matchday releases
+- 2026-11-11T10:20:27Z · [`c889fa80397e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c889fa80397e8b5a716a05aa0e656dd9152bb0b3) — Test nonrecurring Free releases, admin authorization and five-round restrictions
+- 2026-11-11T10:22:38Z · [`8434c0d246a9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8434c0d246a925af2ce153bb16c92fff2ca18a22) — Merge pull request #11 from TRomeoPrince/feature/admin-scheduled-free-releases
+  - Original message notes: Make free preview releases admin-controlled and remove public timing promises
+- 2026-11-11T11:07:34Z · [`dc266275f686`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dc266275f686e77bd0444a7d711a96352fe4fb57) — Lower client password minimum to eight; keep admin twelve
+- 2026-11-11T11:09:01Z · [`1b06446b2c08`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1b06446b2c08fc2984429650ed2d96dbfa08d29d) — Test eight-character customer and twelve-character administrator password policy
+- 2026-11-11T11:09:56Z · [`886359464f44`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/886359464f44508f4e43f7ccf079f4fa42bc6624) — Merge pull request #12 from TRomeoPrince/feature/customer-password-minimum-eight
+  - Original message notes: Allow 8+ character customer passwords; retain 12+ for administrators
+- 2026-11-11T11:39:09Z · [`f631df8f0601`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f631df8f0601cd33942000b14456c5229c94b4c1) — Open manual payment requests and accept reference-only or receipt-only evidence
+- 2026-11-11T11:40:21Z · [`3f7b21f7f916`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f7b21f7f916c197b780b12025597d3c89a7e610) — Allow reference-only or receipt-only payment submissions in customer and admin UI
+- 2026-11-11T11:41:34Z · [`fbecab3c4fbb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fbecab3c4fbb1cd56d15fde3f97a214775842caa) — Test both payment-evidence alternatives and document open checkout safeguards
+- 2026-11-11T11:42:33Z · [`d3363404cf63`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d3363404cf63777adad6f207ad0c7a8cff54943e) — Use distinct receipt fixtures for separate verified renewal transactions
+- 2026-11-11T11:44:01Z · [`29bb599ff327`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/29bb599ff327b994108af6317f2c42e80025a375) — Merge pull request #13 from TRomeoPrince/feature/open-manual-payments-flexible-evidence
+  - Original message notes: Open manual purchase requests and accept flexible payment evidence
+- 2026-11-11T11:52:12Z · [`5d995c00ed4a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5d995c00ed4ad258b00c1f725351b1695665173a) — Repair subscription review and activation-URL checks for existing account upgrades
+- 2026-11-11T11:53:28Z · [`941ec38f4a66`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/941ec38f4a6601536bea5d2b22601870d652f650) — Test legacy review confirmation and no-URL existing VIP payment approvals
+- 2026-11-11T11:54:43Z · [`be7710eab4a2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/be7710eab4a25055469ddd97942d9974e5dd632c) — Merge pull request #14 from TRomeoPrince/feature/fix-admin-approval-paths
+  - Original message notes: Fix admin approval errors for subscription and VIP payment requests
+- 2026-11-11T13:01:01Z · [`8789c74fe358`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8789c74fe358fb8fe127c1e3edb621129c5d6990) — Protect Railway startup with volume preflight and closed-by-default public write access
+- 2026-11-11T13:02:25Z · [`45e68bfec4ec`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/45e68bfec4ec49e680008932bc4f0fc18e723fdf) — Merge pull request #15 from TRomeoPrince/feature/railway-safeguards
+  - Original message notes: Production bootstrap: require Railway volume and disable live writes until configured
+
+## PR #2 — OPEN / UNMERGED
+
+**Original commits:** 9 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/2/files).
+
+- 2026-11-06T15:38:12Z · [`69d33be04f99`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/69d33be04f994e1e77f55504644bb6a5f6197924) — Add verified Flutterwave checkout and atomic subscription activation
+- 2026-11-06T15:38:29Z · [`7e1f2f9b8c2c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7e1f2f9b8c2ce45b8f54290d32552e3065f199c9) — Expose secure payment checkout, verification and Flutterwave webhook endpoints
+- 2026-11-06T15:39:23Z · [`9b6388d0f508`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9b6388d0f5080f41d7ca324460f715d902ecf868) — Add client payment checkout controls and verified order history
+- 2026-11-06T15:39:46Z · [`8de3bd6c7dc2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8de3bd6c7dc2dba587ba2eff2b4436383dc786f4) — Test verified payment activation, replay resistance and client isolation
+- 2026-11-06T15:40:14Z · [`34a5f9ece7da`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/34a5f9ece7da5082e6a6b55d6728e211117ff12a) — Add admin-visible payment order audit listing
+- 2026-11-06T15:40:28Z · [`f42dc2f3725f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f42dc2f3725fee3f2e242bcc61b5547a392bea07) — Expose admin-only payment audit endpoint
+- 2026-11-06T15:40:40Z · [`8d7ff1ecaf36`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8d7ff1ecaf3642f852b6c736e623d064d5014163) — Show payment order audit history in admin console
+- 2026-11-06T15:40:49Z · [`45f183664d30`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/45f183664d301a27624bf71e1d22a0d92ef5b230) — Clarify verified checkout and adult access on landing page
+- 2026-11-06T15:41:04Z · [`cade339b6c3a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cade339b6c3a31d087d1b66196eea64fba93cb64) — Document payment configuration, provider limitations and safe launch checks
+
+## PR #3 — MERGED
+
+**Original commits:** 20 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/3/files).
+
+- 2026-11-06T15:58:53Z · [`8de3407538c6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8de3407538c690fbf18bca2e5edfc3824fe89d42) — Add account-scoped centralized picks and manual bet journal
+- 2026-11-06T15:59:16Z · [`37690b4d4736`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/37690b4d47368380f51e7e0a53e9cde81d5f1a0a) — Add My Picks Hub page and private picks/bet journal APIs
+- 2026-11-06T16:00:43Z · [`6d7f450215bc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6d7f450215bc01826eebc0d6cc1517bcef97ef5e) — Build responsive My Picks Hub with market tabs and personal bet journal
+- 2026-11-06T16:01:02Z · [`6f8e74e829af`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6f8e74e829af9895d5f8a339b69073efa2e36ba0) — Enable one-click grading refresh from centralized picks hub
+- 2026-11-06T16:01:21Z · [`8c3971ba57d4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8c3971ba57d4530b82ccce4d32292495413e2e9c) — Feature My Picks Hub prominently on client dashboard
+- 2026-11-06T16:01:26Z · [`289191ddfec2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/289191ddfec2d0b6470e44acb728fb3508583f21) — Link market combos to centralized My Picks Hub
+- 2026-11-06T16:02:07Z · [`4459a1f44407`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4459a1f444072470748f301d2adebfaaaad76e99) — Test centralized multi-market picks, historical selections and private bet journal
+- 2026-11-06T16:03:15Z · [`936303c65cf1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/936303c65cf1db6573e02513304f5fb5152f1eed) — Protect graded and historical selections from retroactive changes
+- 2026-11-06T16:03:28Z · [`fdcf49c3bf54`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fdcf49c3bf54080412b778a34c9f8f8327e77b12) — Reject late or historical selection changes at API boundary
+- 2026-11-06T16:03:41Z · [`8136a7709f5c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8136a7709f5c24e49e9fbc81a75282a7f100dcf5) — Verify immutable graded history and editable current pending selections
+- 2026-11-06T16:04:03Z · [`872f9afad78d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/872f9afad78dd86ed5683950f5135089b799ca81) — Handle fast tab changes safely and use local dates in bet journal
+- 2026-11-06T16:04:17Z · [`9261df4e40bc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9261df4e40bc9adee187f1e44da4cfa5205c37ed) — Ignore outdated responses when switching hub views rapidly
+- 2026-11-06T16:04:43Z · [`f3f09687187e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f3f09687187eab88c5404d32232e8e8aa02a4736) — Hide internal account key and validate journal dates in Uganda timezone
+- 2026-11-06T16:05:22Z · [`4ff495815112`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4ff4958151120004ed92ccc9586bde41af774165) — Syntax-check client inline JavaScript in CI when Node is available
+- 2026-11-06T16:05:40Z · [`62216d0c90dc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/62216d0c90dcbd4dd3959b2ffbd7e7e3c3357816) — Correct JavaScript script extraction for syntax CI
+- 2026-11-06T16:06:15Z · [`6c957ca47d80`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6c957ca47d80560294f31e3a2f8b229b9df30da8) — Show live cross-market combo counts and latest picks on client dashboard
+- 2026-11-06T16:06:29Z · [`e6341cf2d8f1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e6341cf2d8f1eb4245cb9191402479bdbb605d5b) — Expose exact latest-combo counts by market for dashboard
+- 2026-11-06T16:06:40Z · [`cfa3291e493c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cfa3291e493c884fe670a80ef827769ab4b4b352) — Display latest-matchday category counts instead of all-time totals
+- 2026-11-06T16:06:49Z · [`7b68f1452005`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7b68f1452005b5786ec0e31397e8f7a2ac228d72) — Deep-link dashboard market tiles into filtered picks hub
+- 2026-11-06T16:07:00Z · [`022cfb46b650`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/022cfb46b6504a0bfeb014c562a34c215928c09e) — Assert accurate per-market counts for latest saved combo
+
+## PR #4 — MERGED
+
+**Original commits:** 21 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/4/files).
+
+- 2026-11-06T18:32:37Z · [`b63e0fa73973`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b63e0fa739736aaae1de4064366f742eaeffdd08) — Require secure first-login password rotation and admin-issued resets with session revocation
+- 2026-11-06T18:32:55Z · [`5c78f9fc44e7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5c78f9fc44e78f2d681c6707b067fd4b4cae791e) — Enforce password setup before dashboard or APIs and add admin reset endpoint
+- 2026-11-06T18:33:16Z · [`34e33e71c1a9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/34e33e71c1a9dbb79f523c200e0449fffc6124ab) — Add dedicated first-login password setup screen for invited clients
+- 2026-11-06T18:33:28Z · [`f44dfaa2e383`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f44dfaa2e3839ce1219f9c6df27c045cf41a3a37) — Require 25+ age attestation for first client password setup
+- 2026-11-06T18:33:44Z · [`8bf87b56494b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8bf87b56494beccbbc2e28d6ae32f7d46a1530c4) — Wire client eligibility confirmation into setup form
+- 2026-11-06T18:33:58Z · [`24b029ce846b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/24b029ce846b490b7fe7bfbb50933e70e6e18555) — Redirect temporary-password users into first-login setup
+- 2026-11-06T18:35:24Z · [`7809882bcff0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7809882bcff0bdb6384db903cd2c00cb8e46f4b2) — Redesign admin client invitations with one-time credentials, copy actions and password reset
+- 2026-11-06T18:35:36Z · [`2fd84ecb612a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2fd84ecb612a61ac05216b9342b2f756b37e3e7b) — Align client password change with secure 12-character policy and session rotation
+- 2026-11-06T18:35:46Z · [`81e74e62b72f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/81e74e62b72f40064dabf5c571616060a0b9d4ee) — Add one-click Windows ngrok tunnel launcher for supervised testers
+- 2026-11-06T18:36:04Z · [`23d474a51b58`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/23d474a51b58c1be57aa519b4a4d0864de35b75b) — Document supervised tester onboarding and ngrok setup for Windows
+- 2026-11-06T18:36:29Z · [`e4bf3e372f67`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e4bf3e372f679fd3cf6e03d510a253f141b3b109) — Update client API tests to complete required first-login password setup
+- 2026-11-06T18:36:41Z · [`6047e49b3b52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6047e49b3b52d1e8051eb06497dc653464260c8a) — Use fully onboarded clients in existing picks hub tests
+- 2026-11-06T18:36:57Z · [`0dc1c1e5947b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0dc1c1e5947be61cbc67223e751c9dba07d3e32d) — Validate invitation usernames and plans before creating client accounts
+- 2026-11-06T18:37:18Z · [`7d8c3546b4a7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7d8c3546b4a76326fe40519b0eb5d5ef9ff6a9d9) — Always close database connection when client invitation fails validation
+- 2026-11-06T18:37:36Z · [`0c6f111599cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0c6f111599cdac08f6b998d9fa176d2a62d7aef4) — Return reset account directly without rescanning all clients
+- 2026-11-06T18:37:55Z · [`3f3436f2c396`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f3436f2c396719c2a2af4beb8c2237f5b3caa18) — Test forced password setup, admin invitations and resets, age attestation and session revocation
+- 2026-11-06T18:38:12Z · [`02edb18251cf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/02edb18251cfca76602d78e9db45c54c85f999df) — Close test database connection before temporary folder cleanup
+- 2026-11-06T18:39:07Z · [`3bef40388ac7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3bef40388ac7b1861f5c28267370001cb5b06bb1) — Allow admin to paste public ngrok URL into copied tester invitations
+- 2026-11-06T18:39:16Z · [`8a86e9831ab8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8a86e9831ab8717e5cd2dacea8b451c200c352bd) — Document ngrok public URL field for tester invitations
+- 2026-11-06T18:39:42Z · [`ca1999204eba`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ca1999204eba0a1b3f598d7ef9edfd2180947171) — Prevent caching one-time client credentials in admin API responses
+- 2026-11-06T18:40:01Z · [`605e4f325901`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/605e4f325901d9ba6b9789288bf16035c240097c) — Link supervised client onboarding and ngrok tester instructions from README
+
+## PR #5 — MERGED
+
+**Original commits:** 3 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/5/files).
+
+- 2026-11-07T04:30:03Z · [`82544ee7d1df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/82544ee7d1df5bf363e4456f4850729b77fb7c65) — Implement hashed, expiring activation and personal-login tokens in backend
+- 2026-11-07T04:30:41Z · [`e05c8f3b8650`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e05c8f3b8650d76d763b9bd26f021a6fab477274) — Add client activation page, personal sign-in page and admin link controls
+- 2026-11-07T04:31:16Z · [`49ffedd71c52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/49ffedd71c524707c28292d8549a2c0120350d3e) — Test activation, sign-in, rotation, revocation and subscription gating
+
+## PR #6 — MERGED
+
+**Original commits:** 3 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/6/files).
+
+- 2026-11-07T04:49:12Z · [`99c37ddc9ee8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99c37ddc9ee87d0f1bc1e0975d0dafffa9b45855) — Copy only private links and add confirmed client deletion
+- 2026-11-07T04:49:42Z · [`bff042ff150f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bff042ff150f4eb84f91f1d9efa155dea3f7c79f) — Preserve full client invitation and add separate copy-direct-link button
+- 2026-11-07T04:50:10Z · [`ae77d0db9bb0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae77d0db9bb0849a1ea673efeecd703180a77472) — Test deletion isolation, link invalidation and admin authorization
+
+## PR #7 — MERGED
+
+**Original commits:** 4 · [PR and exact changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/7/files).
+
+- 2026-11-07T07:06:40Z · [`54dcb92e7e18`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/54dcb92e7e185530e4f410802f4c8304eecdbd22) — Add exact subscription expiry and shared PUBLIC TRIAL with admin-set password
+- 2026-11-07T07:07:15Z · [`837bcea033cc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/837bcea033ccfd251785b5b77562e49aa044d434) — Protect shared trial password and test custom expiry and gating
+- 2026-11-07T07:07:58Z · [`2111fdf78d07`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2111fdf78d0723cf1dd4433d454a7dcf1ebdcaca) — Fix public trial admin password input JavaScript selector
+- 2026-11-07T07:09:02Z · [`cfff0d2e6141`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cfff0d2e6141f3f5502380a4de2a03858239391d) — Require age attestation for shared public trial and prevent bearer-link bypass
