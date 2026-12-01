@@ -21,8 +21,8 @@ BPV grew from a virtual-football pattern study into a live service with subscrib
 - [HANDOVER.md](HANDOVER.md) — this full chronological technical and product handover.
 - [reports/2026-12-01/report.md](reports/2026-12-01/report.md) — independent, dated end-to-end progress and risk report.
 - [history/COMMITS.md](history/COMMITS.md) — every commit reachable in `main` at the 1 December baseline (278 entries), original public messages and links to exact line-level GitHub diffs.
-- [history/PULL_REQUESTS.md](history/PULL_REQUESTS.md)
-- [history/PR_SOURCE_COMMITS.md](history/PR_SOURCE_COMMITS.md) — all 883 recorded branch/source commit occurrences (821 unique SHAs) from the original 110 PRs, including unmerged/closed work. — every PR #1–#110, its original scope, dates, merged/unmerged state, and changed-files links; covers feature-branch decisions missing from squash-merges.
+- [Pull request index](history/PULL_REQUESTS.md) — PRs #1–#110 with scope, dates, status, and changed files.
+- [Pull request source commits](history/PR_SOURCE_COMMITS.md) — 883 entries (821 distinct SHAs), including intermediate commits and unmerged work.
 - [README.md](README.md) — repository documentation index; policy and deployment reference documents remain at repository root until deliberately migrated.
 
 **Source snapshot verified on 1 December 2026:** the historical shipping code is main commit `da0b5903e522450fcce874d3c08dee282e8ab872` (PR #109, CI 335 passing tests), followed by documentation-only PR #110 and main commit `18275bb22f5bb7e13940ba7758976a5604a39aee` (Railway SUCCESS). This further documentation reorganization will introduce its own PR and commits after that cutoff and is described in section 54 and the dated report. Future agents must verify the new main HEAD and deployment rather than relying on this static historical checkpoint.
@@ -1107,7 +1107,7 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 
 ---
 
-## 34. EXCLUSIVE Pattern Test source for Overs, Unders and BTTS — 2026-11-30
+## 34. Pattern Test as the sole source for Overs, Unders and BTTS — 2026-11-30
 
 **Explicit user correction:** The owner showed visible legacy Over 2.5 rates around 68.7%, 63.1% and 66.4% and reiterated that **Pattern Test was agreed to REPLACE Patterns 1 and 2**, not to sit behind them until fully forward-validated. They specifically named Overs and BTTS, with Unders included in prior agreed replacement scope. Our preceding PR #73 wrongly left the old goal/BTTS rules as active fallback, despite the user's repeated directive. This release corrects the discrepancy.
 
@@ -1124,7 +1124,7 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 
 ---
 
-## 35. FIX: user Pattern Test screens blank despite admin hunt showing next-round picks — 2026-11-30
+## 35. Member Pattern Test picks missing after admin preparation — 2026-11-30
 
 **Actual reproduced visual discrepancy:** User screenshots from season **139585**, latest MD5, next MD6, show admin Pattern Test selecting e.g. English Follow Loser → Under 3.5, Spanish Follow Winner → Under 3.5, Italian Follow Winner → Under 3.5 and German Follow Loser → Under 3.5, including current verified fixtures and other market variations. At the same time, client Overs and BTTS each display **0 selections**, 7 leagues "still learning", despite a confirmed upcoming fixture catalogue of 66 matches.
 
@@ -1232,7 +1232,7 @@ You are taking responsibility for this BPV project. Read the repository, verify 
 
 ---
 
-## 41. Owner-submitted betting screenshots: honest Win Proof attribution — 2026-11-30
+## 40a. Owner-submitted betting screenshots: honest Win Proof attribution — 2026-11-30
 
 Owner provided many real betpawa screenshots (dark and light source themes) for the existing moderated Win Proof gallery, alongside AI-generated **fictional edits** varying balances, IDs and betting results. **Only originals with privacy redactions are appropriate to publish as evidence. Never use the fictional/generated screenshots as actual bets, imply a batch from one owner represents unrelated winning community members, or invent winners/username endorsements.** Screenshot moderation is not bookmaker payout verification or proof that BPV predictions caused the result.
 
@@ -1244,7 +1244,7 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 ---
 
-## 42. Seamless Win Proof motion from even 1–2 approved screenshots; accurate public counts & WhatsApp contributor attribution — 2026-11-30
+## 40b. Seamless Win Proof motion from even 1–2 approved screenshots; accurate public counts & WhatsApp contributor attribution — 2026-11-30
 
 **Owner screenshot:** Production gallery had exactly TWO approved cards (one @Mado, one @admin) and did not move. User rightly expects moving images even with only two approved items. Earlier frontend required `list.length>=3` to activate animation; there was no numeric count in the public API or homepage. User additionally identified non-site-member contributors `@king`, `@unknown`, `@notorious` to whom specific authentic receipts may belong, but stake sizes alone must never be used to impersonate these people.
 
@@ -1260,7 +1260,7 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 ---
 
-## 43. Win Proof owner-caption suppression and production gallery — 2026-11-30 (PR #86)
+## 40c. Win Proof owner-caption suppression and production gallery — 2026-11-30 (PR #86)
 
 - **User requirement:** The real moving Win Proof gallery was confirmed to be working well. Remove the visible "Owner submitted" text from screenshots curated by the site owner; leave those cards visually uncaptioned, while keeping genuine submissions from other users credited by their actual username.
 - **Implementation:** `frontend/index.html` card renderer checks `item.source_type === "owner"` (and the legacy caption `Owner-submitted betting result`) and omits the per-card `figcaption` entirely for those images. Member and explicitly confirmed WhatsApp contributor cards retain their actual `Submitted by @handle` attribution and provenance note. No changes to the API's `source_type`, `caption`, stored metadata, images, admin approvals, public gallery description/disclosures or frontend scrolling mechanism.
@@ -1270,7 +1270,7 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 ---
 
-## 44. Theme-aware animated performance statistic cards — 2026-11-30 (PR #87)
+## 40d. Theme-aware animated performance statistic cards — 2026-11-30 (PR #87)
 
 - **Scope:** Four existing statistics in the shared `frontend/bpv-stadium-dashboard.js` component: `Graded hit rate` (`stadium-win-rate`), `Graded wins` (`stadium-win-total`), `Selected picks` (`stadium-pick-total`), `Reported net P/L` (`stadium-journal-profit`). This shared dashboard component is reused on the main client dashboard and related member pages. No modification to prediction, journal, or financial calculations.
 - **Visual effects:** CSS in `frontend/bpv-themes.css`, scoped to `:root[data-bpv-theme] .stadium-stat`, replaces the static bottom accent with a 2.5px flowing gradient underlay cycling every 5s; four cards use staggered negative delays. A masked conic-gradient `::after` overlay creates a rounded perimeter light orbit (2px stroke, 2.6s/revolution) on mouse hover, with 4px vertical lift, understated accent-tinted shadow and border brightening. Touch uses a smaller pressed-state effect. All accent shades derive from existing theme variables `--bpv-primary`, `--bpv-highlight`, `--bpv-border`, and `--bpv-text`; no new hardcoded single-theme border colours. Layered pseudo-elements preserve original cards' sizing, padding and layout; pinned sidebar/right panels must remain undisturbed.
@@ -1413,7 +1413,7 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 **Normal rollout:** branch from latest main, modify minimally, add/adjust regressions, ensure tests green, open PR, merge (squash if appropriate), verify Railway deploy for *exact merge commit*, check /api/status, and where possible test actual authenticated browser functionality and several screen widths/themes. Preserve database volume and backup. Cloudflare-fronted public domain vs direct Railway origin should be examined before changing security settings. The old direct origin bypass concern should not be “solved” with unverified platform changes that lock out the provider or members.
 
-## 51. Data integrity, privacy and user-approved behavior that MUST survive
+## 51. Data integrity, privacy, and product requirements
 
 - **Never migrate, reset, replace or purge production SQLite data casually:** accounts, passwords/hashes, sessions, subscription expiry, manual purchase evidence and approval audit trails, referrals, commission wallet liabilities, free releases, personal picks/Combos/graded results, Pattern Partner submissions, public proof metadata/images, admin review archives, cached provider rounds, and manually published Premium selections. Confirm backup and restore before schema/storage changes.
 - Keep the actual source-provider link and exact EAT clock: observed current-season hit rate is *descriptive evidence*, NOT a guaranteed future win probability, and certainly not proven financial ROI. Never invent odds, scores, dates or market availability. Risk/high-alert labels must remain per market and explainable but internal rule IDs/formulas remain server-side.
@@ -1437,7 +1437,7 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 **Do not mistake future work for delivered features:** full push notifications, universally verified provider schedule, future ML predictors, automatic external payments, or imaginary “live win probabilities” are not necessarily present just because a draft spec mentioned them.
 
-## 53. Instructions to any incoming ChatGPT conversation or engineering agent
+## 53. Development and release workflow
 
 1. **Read this document, sections 46–53 first for recency, then 0–45 for full historical context.** Also read BPV_CHATGPT_START_HERE.md, README.md, RAILWAY_DEPLOY.md, NEW_PATTERNS/README.md and focused policy documents before touching related modules. If a linked source cannot be opened, say which source is unavailable rather than guessing.
 2. **Verify your working reality** with current main HEAD, PR statuses, GitHub Actions, Railway latest production status/SHA, /api/status and repository tree. Do not reuse a historical SHA as if it is live now. Review existing uncommitted/out-of-band work if available; the ChatGPT connector cannot see a user's Windows disk.
@@ -1465,6 +1465,6 @@ On 1 December 2026, the owner asked for a handover covering BPV from its origins
 
 **Documentation reorganization source change:** [GitHub PR #111](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111) contains the work requested in this conversation: establishing the AI-neutral documents folder, 1 December progress report, root compatibility pointers, exact 278 mainline commits, all 110 prior PRs, all 883 source-PR commit entries and archive regression checks. This is a **docs/test-only PR**. Its final merge SHA and checks must be read from the linked GitHub PR; they cannot be pre-recorded into a file before GitHub creates the final merge commit. The historical indexes intentionally retain a cutoff at PR #110 and main 18275bb2; later updates must incorporate #111 and subsequent releases.
 
-**How later AI work must update the archive:** Do not let the project history freeze again. After each major production change: (a) record user request, why, code files, exact PR/head and merge SHA, CI and Railway status, consequences and reversals in this handover; (b) update or generate the `main` commit and PR indices through the latest known SHA (using GitHub APIs); (c) append a dated progress report when a significant milestone or handover occurs; (d) update START_HERE with current blockers. Distinguish documented intent vs actual deployed behavior; keep unsupported facts explicitly marked unverified. Never leak secrets, identities, uploaded payments or sensitive evidence into this public repository.
+**Recording subsequent releases.** Do not let the project history freeze again. After each major production change: (a) record user request, why, code files, exact PR/head and merge SHA, CI and Railway status, consequences and reversals in this handover; (b) update or generate the `main` commit and PR indices through the latest known SHA (using GitHub APIs); (c) append a dated progress report when a significant milestone or handover occurs; (d) update START_HERE with current blockers. Distinguish documented intent vs actual deployed behavior; keep unsupported facts explicitly marked unverified. Never leak secrets, identities, uploaded payments or sensitive evidence into this public repository.
 
-**Complete-history limitation, not an omission:** The GitHub default branch only shows commits reachable from it; squash-merged feature branches may have additional source commits and PRs may have review activity not represented in the `main` commit graph. Individual PR links provide original changed-file diffs, branch commit lists and reviews. Earliest reachable `main` commit is dated 2026-10-01, whereas some experimental pattern analysis, conversations or local scripts may have preceded that. Their original unrecorded commits cannot truthfully be recovered. All original narrative and research files that survive in the repository remain linked and must not be “filled in” with guesses.
+**Scope of the Git record.** The GitHub default branch only shows commits reachable from it; squash-merged feature branches may have additional source commits and PRs may have review activity not represented in the `main` commit graph. Individual PR links provide original changed-file diffs, branch commit lists and reviews. Earliest reachable `main` commit is dated 2026-10-01, whereas some experimental pattern analysis, conversations or local scripts may have preceded that. Their original unrecorded commits cannot truthfully be recovered. All original narrative and research files that survive in the repository remain linked and must not be “filled in” with guesses.

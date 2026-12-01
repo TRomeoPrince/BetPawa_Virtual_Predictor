@@ -1,6 +1,6 @@
 # NEW_PATTERNS — BPV research notebook
 
-**Private research only.** Created 13 November 2026. This directory captures the market-specific patterns from previous betPawa Virtual Football research and the existing private predictor rules; adding a pattern here does **not** activate or change any production prediction.
+**Research notebook.** Started 13 November 2026. This directory captures the market-specific patterns from previous betPawa Virtual Football research and the existing private predictor rules; adding a pattern here does **not** activate or change any production prediction.
 
 ## Folder map
 - [Wins](Wins/PATTERNS.md): Home/Away wins, home/away fixture-direction studies and exploratory ranked-position leads.

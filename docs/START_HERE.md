@@ -1,4 +1,4 @@
-# BPV — Start Here (Any AI Assistant or Developer)
+# Getting started with BPV
 
 **Project:** BetPawa Virtual Predictor (BPV)  
 **Repository:** https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor  
@@ -6,17 +6,17 @@
 **Admin:** https://bpvirtual.cc.cd/admin  
 **Prepared:** 1 December 2026 (Africa/Kampala, UTC+3)  
 **Primary, comprehensive source:** [HANDOVER.md](HANDOVER.md) (54 chronological sections). **Dated independent report:** [reports/2026-12-01/report.md](reports/2026-12-01/report.md). **Full Git history:** [history/COMMITS.md](history/COMMITS.md) (278 main commits), [history/PULL_REQUESTS.md](history/PULL_REQUESTS.md) (110 PRs), and [history/PR_SOURCE_COMMITS.md](history/PR_SOURCE_COMMITS.md) (883 original PR source commits, 821 unique).  
-**This file is a startup/verification companion, not a replacement for the full handover or the dated progress report.**
 
-## Project context, entire recorded Git history and project decisions are documented
+
+## Project background
 
 Do **not** attempt to reconstruct the project from screenshots or start a new app. Read HANDOVER.md, the dated report and the exact Git history indexes. It follows the original BetPawa rule-based predictor, its seven virtual football leagues, authenticated selection tracking, multiple market engines, Pattern Test / season history, manually published Premium Picks, user Combo and journal, timing/odds anomaly research, subscriptions/payment approval, referrals and the Predictor Coins wallet, Win Proof, admin moderation, responsive client/admin dashboards, multi-theme UI, reliability/security, deployment, and the latest UI fixes.
 
 **Historical origin:** The original rule-based strategy and its private source patterns were developed before the present client-facing website and are discussed in README.md, NEW_PATTERNS/README.md, backend/private_rules.py and handover sections 0–8. Private pattern trigger formulas and rule identities must remain server-side. Past experiments and historical win rates are not evidence of guaranteed real-money profit.
 
-**Most recent verified baseline before the reorganization:** PR #109 shipped feature commit da0b5903e522450fcce874d3c08dee282e8ab872 with 335 passing tests. Documentation-only PR #110 subsequently merged as main commit 18275bb22f5bb7e13940ba7758976a5604a39aee and Railway showed SUCCESS. The new docs library change introduces an additional PR after #110. **Always verify live GitHub/Railway state afresh**; a static handover is a snapshot, not deployment telemetry.
+**Release checkpoint.** Feature PR #109 merged as `da0b5903` with 335 passing tests. Railway reported success for documentation PR #110 at `18275bb2`. GitHub subsequently merged documentation PRs #111 and #112. Check the current GitHub head and active Railway deployment before relying on these checkpoints.
 
-## Exact takeover procedure
+## Repository and deployment checks
 
 1. Ask the owner to **connect the GitHub and Railway plugins** in the new ChatGPT conversation if they are not already connected. The repository is public, but repo writes and deployment verification require the correct accounts. A Markdown attachment cannot transfer old plugin permissions, sessions, cookies, passwords, or access to the owner's local Windows machine.
 2. Read all of HANDOVER.md. Start with sections 46–54 for the current UI/architecture, then read sections 0–45 for the full historical sequence, then review all three Git history indexes for every recorded default-branch commit, original PR source commit and pull request and earlier decisions. Follow references to README.md, RAILWAY_DEPLOY.md, NEW_PATTERNS/README.md, FREE_VIP_PROMOS_REFERRALS.md, REFERRAL_WALLET_POLICY.md, PURCHASE_REQUEST_SETUP.md and other focused documents only as relevant.
@@ -45,7 +45,7 @@ Do **not** attempt to reconstruct the project from screenshots or start a new ap
 
 **Storage and backup:** Confirm attached persistent Railway SQLite volume, snapshots/restores and local Windows fallback sync state before data-impacting changes. Avoid assumptions based only on old docs.
 
-## Important mistakes to avoid repeating
+## Lessons from earlier releases
 
 - **PR #99:** Referenced newly created dashboard JavaScript without FastAPI routes to serve it. Production appeared unchanged despite green CI/Railway. **PR #100 fixed that by adding routes and HTTP tests.** Always request assets over HTTP in tests when changing page script delivery.
 - **PR #95:** Removed the interactive homepage workspace when the owner wanted only a small “Interactive demo” label removed; **PR #96 restored it**. Avoid deleting useful functionality without explicit instruction.
@@ -54,15 +54,8 @@ Do **not** attempt to reconstruct the project from screenshots or start a new ap
 - Don't publish exposed provider data or strategy secrets in a handover.
 - Don't mistake separate owner projects (TaskHarbor, GOLD_AI, Telegram bots) for BPV.
 
-## Starting a new work session
+## Brief for a new work session
 
-> I am continuing development of my existing BPV / BetPawa Virtual Predictor project. Read docs/START_HERE.md, docs/HANDOVER.md and docs/reports/2026-12-01/report.md completely, including all 54 historical sections and both Git history indexes, and inspect https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor. Do not rebuild or restart the project. First verify main HEAD, latest PR status, automated tests, current Railway deployment, data storage and known issues. Respect the documented owner decisions and keep the private strategy backend-only. When I ask for a feature, directly implement it using connected GitHub/Railway tools, test, merge, deploy and report the exact evidence. Never fabricate completion, outcomes, account metrics or browser verification. Ask for missing connections only if necessary. Continue from the verified code and my latest requested task.
+> Continue BPV from its existing repository. Read the project handover, the dated progress report, and the three Git history indexes. Verify the current GitHub commit and Railway deployment, then work from the latest requested task. Keep production data and private strategy logic protected, and report which checks you ran and what they verified.
 
----
-
-**Security and responsibility:** This is a public-repository-safe briefing. It intentionally contains **no admin passwords, API tokens, production environment values, session secrets, customer identities or financial transaction records**. Each new ChatGPT session still needs its own authorized integrations. Refer to the full historical handover for detailed project evolution and the latest code for exact implementation.
-
-
----
-
-The [documentation index](README.md) links to the handover, dated reports and Git history. Keep secrets and private customer records out of these public documents.
+See the [documentation index](README.md) for the handover, report, and Git indexes.

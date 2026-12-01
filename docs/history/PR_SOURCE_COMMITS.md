@@ -1,6 +1,6 @@
 # BPV — Original Source Commits from Every Pull Request
 
-**Inventory baseline:** 1 December 2026 · PRs #1–#110, including unmerged/closed work. Branch/source commits are documented separately from the [278 main-reachable commits](COMMITS.md), because squash merges can hide intermediate commit SHA history from the default branch. Every entry links to its exact GitHub commit diff. Some SHAs legitimately appear in multiple PRs; **unmerged commits are not production features**. Deleted/private unrecorded material cannot be reconstructed.
+This snapshot covers PRs #1–#110 as of 1 December 2026. Each entry links to its original commit, including source commits absent from the default branch after a squash merge. A SHA can appear in more than one PR.
 
 **PR titles, changes, review and exact merge status:** [PULL_REQUESTS.md](PULL_REQUESTS.md).
 

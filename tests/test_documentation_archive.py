@@ -26,7 +26,7 @@ class ProjectDocumentationTests(unittest.TestCase):
         self.assertIn("# BPV — Comprehensive Project Handover", s)
         self.assertIn("## 0. Current progress", s)
         self.assertIn("## 45. Scalable Admin Win Proof moderation queue", s)
-        self.assertIn("## 53. Instructions to any incoming ChatGPT", s)
+        self.assertIn("## 53. Development and release workflow", s)
         self.assertIn("## 54. Project documentation and Git history", s)
         self.assertGreater(len(s), 200_000)
         self.assertIn("docs/reports/2026-12-01/report.md", s)

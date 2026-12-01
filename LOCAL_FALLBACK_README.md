@@ -2,7 +2,7 @@
 
 This is a **locally hosted copy of BP Virtual**, based on the same application code as production, with no paid hosting dependency. It runs on your own Windows computer on loopback address `http://127.0.0.1:8010`.
 
-> This is a contingency instance, NOT a synced replica of the live Railway website. Local users, subscriptions, balances, receipts, and selected picks begin in a **separate local SQLite database**. Running this program does not automatically make `bpvirtual.cc.cd` available to other people. Do not copy production account information to GitHub or publish the localhost server directly to the internet.
+> The fallback instance uses a **separate local SQLite database** for users, subscriptions, balances, receipts, and selected picks. Running this program does not automatically make `bpvirtual.cc.cd` available to other people. Do not copy production account information to GitHub or publish the localhost server directly to the internet.
 
 ## Install without Git (recommended for first-time Windows setup)
 

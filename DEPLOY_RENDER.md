@@ -2,7 +2,7 @@
 
 This repository includes a Render Blueprint in `render.yaml` and a Docker image that installs Chromium for the BetPawa public-feed reader.
 
-## Important: persistent hosting costs
+## Hosting and persistent storage
 
 The Blueprint selects a **paid Starter web service** and a **1 GB persistent disk**. This is intentional: the app stores administrator/client accounts, subscriptions, sessions, prediction history, and cached rounds in SQLite. Render's free web services lose local files when they restart or spin down and cannot attach a persistent disk, so a free deployment is only suitable for a disposable demo.
 

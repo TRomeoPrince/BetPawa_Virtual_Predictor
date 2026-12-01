@@ -1,6 +1,6 @@
 # Supervised client onboarding + ngrok tester setup
 
-This is a **local test deployment**, not a cloud-hosted website. Your Windows PC must stay on, connected to the internet, and keep both `run.bat` and `start-ngrok.bat` running. The public HTTPS URL is provided by ngrok and may change when restarted, depending on your ngrok plan/domain configuration.
+The test site runs on your Windows PC and uses ngrok for public HTTPS access. Your Windows PC must stay on, connected to the internet, and keep both `run.bat` and `start-ngrok.bat` running. The public HTTPS URL is provided by ngrok and may change when restarted, depending on your ngrok plan/domain configuration.
 
 ## 1. Update the test branch on your Windows PC
 

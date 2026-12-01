@@ -3,7 +3,7 @@
 ## Rates and eligibility
 A referrer gets 20% on every manually verified and approved VIP payment by their referred customer in the first 30 elapsed days after that customer's first approved VIP payment. On and after the 30-day boundary, each verified paid purchase or renewal earns 15%.
 
-Commission is calculated from the ACTUAL locked UGX amount on the verified purchase request, after any promotional pricing, rounded half up to a whole UGX shilling.
+Calculate commission on the locked UGX amount recorded on the verified purchase request after any promotional discount. Round half up to a whole shilling.
 
 Examples:
 - Weekly UGX 5,000 promotional payment during first 30 days: UGX 1,000 credit
