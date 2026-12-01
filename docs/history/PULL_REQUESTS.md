@@ -2,7 +2,7 @@
 
 **Snapshot:** 1 December 2026 (Africa/Kampala) · **Repository:** https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor · **Captured PR range:** #1–#110 · **Count:** 110.
 
-Each entry records its original public request text, creation/merge/close dates, status, and link to its GitHub **Files changed** and discussions. This provides intent, decisions, abandoned work, fixes and reversals; it supplements, rather than duplicates, the exact per-commit SHA index in [COMMITS.md](COMMITS.md). **Only merged changes reached `main`; closed/unmerged proposals are historical, not active implementation.** Original PR descriptions may reflect proposals that were later corrected; the current source and recent owner instructions take priority.
+Each entry records its original public request text, creation/merge/close dates, status, and link to its GitHub **Files changed** and discussions. This provides intent, decisions, abandoned work, fixes and reversals; it supplements, rather than duplicates, the exact per-commit SHA index in [COMMITS.md](COMMITS.md). **Only merged changes reached `main`; closed/unmerged proposals are historical, not active implementation.** Historical original PR narrative is preserved except sensitive payment recipient identifiers redacted from this public-facing documentation; follow the linked source and verify current live payment setup with authorized owner, not this archive. Original PR descriptions may reflect proposals that were later corrected; the current source and recent owner instructions take priority.
 
 ---
 
@@ -385,7 +385,7 @@ Each entry records its original public request text, creation/merge/close dates,
 **Original PR description (preserved as written at this snapshot):**
 
 > ## Payment destination (user-confirmed)
-> - Replace obsolete MTN receiving instructions with **Airtel Money — 0753208363 — Norah Nagawa** in the public VIP purchase catalog and customer payment instructions. The checkout renders the catalog dynamically and displays the account name and number.
+> - Replace obsolete MTN receiving instructions with **Airtel Money — [payment recipient details redacted in public archive]** in the public VIP purchase catalog and customer payment instructions. The checkout renders the catalog dynamically and displays the account name and number.
 > - Update payment acceptance tests and the admin payment-review warning. Keep unrelated cryptocurrency addresses and plans untouched.
 > - Historical transactions and their stored `payment_method` values remain unchanged; existing receipts and subscription data are not migrated or overwritten.
 > 
