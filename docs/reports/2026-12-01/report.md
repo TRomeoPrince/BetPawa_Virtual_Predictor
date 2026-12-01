@@ -456,6 +456,8 @@ The owner asked on **1 December 2026** for a permanent, AI-agnostic documentatio
 - **docs/START_HERE.md:** Reusable, vendor-neutral prompt and takeover procedure for a new AI/chat.
 - Original root documentation links remain as compatibility entrypoints; later reports are stored under docs/reports/YYYY-MM-DD/report.md.
 
+**Implementation source:** [PR #111 — permanent BPV documentation library and complete history](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111) contains this documentation migration itself. The report records the owner's request and project-management decision; check that PR's final merged SHA and CI for its actual outcome. No code or production-data migration is intended.
+
 **Cutoff rule:** The two history indexes describe the verified repository up to main **18275bb2** (PR #110). A new documentation branch necessarily produces additional Git commits after the list was generated; the live GitHub PR for this migration is the authoritative record of those edits and will be linked from the canonical HANDOVER and/or index once its number is allocated. The next documentation refresh must include the resulting new main commit. No assistant can truthfully record its own final future merge SHA before GitHub creates it.
 
 **No runtime features were changed to produce this report.** Reorganizing documentation is not a betting-system release; any Railway redeploy caused by GitHub main updates is a deployment side-effect, not a claim that strategy, account or user balances changed.
