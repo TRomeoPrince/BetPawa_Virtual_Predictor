@@ -1050,3 +1050,99 @@
 - 2026-11-30T06:29:06Z · [`fa67582d1b84`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fa67582d1b84a3d0ed681ed19ada6ef45aa84b83) — ops: log non-sensitive Pattern Test candidate counts and exact report source per prepared matchday
 - 2026-11-30T06:29:14Z · [`3e8b8a2ae8b5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3e8b8a2ae8b5967efe3d851ad674bfbe2d8829dd) — test: ensure source- and market-count logging survives collector refactors
 - 2026-11-30T06:29:24Z · [`585bbb8dfcdd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/585bbb8dfcdd44e922b4db565c2a5479d000a6bd) — docs: note admin-equivalent candidate source diagnostics and production verification
+
+## PR #78 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/78/files).
+
+- 2026-11-30T06:44:35Z · [`f9d00fc13da4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f9d00fc13da471e43c45a9fa0bba0347c4ca4fc0) — ui: hide internal pattern test status and ratios; show only fixtures and actionable market warnings
+- 2026-11-30T06:45:10Z · [`08f9f0cbf1dc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/08f9f0cbf1dca6710fcf76780084a41af1f3bcab) — ui: show automatically prepared current VIP market overview above separate historical published results
+- 2026-11-30T06:45:33Z · [`c0a94f3d84bd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c0a94f3d84bdda0e260182619e0126ce8c461a23) — ui: remove debug ratios, ranking badges and repetitive notes from customer match cards
+- 2026-11-30T06:45:42Z · [`53d8f5c51463`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/53d8f5c514632fe62ccb9da35bc42df475cd75cc) — test: customer UI hides internal study statistics and shows current VIP market snapshot first
+- 2026-11-30T06:46:41Z · [`02b546a0cad2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/02b546a0cad279d355ef2cd8b82d9bcbb9f6dea4) — nav: VIP sidebar opens current automatically updated market selections rather than old published results
+- 2026-11-30T06:47:02Z · [`aaa85bd2947a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/aaa85bd2947aac13adf5cae172b78cca731a36d7) — docs: quiet customer research and current-vs-published VIP separation
+
+## PR #79 — MERGED
+
+**Original commits:** 9 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/79/files).
+
+- 2026-11-30T06:57:03Z · [`cf1fbb3499fa`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cf1fbb3499facdc8890d729042c31ba5215299ce) — feat: expose actual current-season hit rates and genuine next-round bookmaker quotes in market snapshots
+- 2026-11-30T06:57:33Z · [`305cd737c876`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/305cd737c8769294aa9cc5a878f78530006cd7e0) — ui: show descriptive current-season hit rates and source-recorded prices, restore colored market labels
+- 2026-11-30T06:57:45Z · [`36dca8c15e53`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/36dca8c15e535b83adbbd2a69b6112cb8e68aef3) — ui: add current-season rates and actual recorded 2-decimal odds to live VIP market chips
+- 2026-11-30T06:58:29Z · [`fa7e4a7e45d2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fa7e4a7e45d276b4e2d2293779b719b9755bfb33) — test: current-season rate, honest unavailable odds and exact next-round quote matching
+- 2026-11-30T06:58:49Z · [`7230655f5605`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7230655f5605fdb865345d04d2e9c2672010016c) — test: use Python 3.11-compatible nested context managers for quote matching
+- 2026-11-30T06:59:00Z · [`f4a265c11cdf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f4a265c11cdf2c0b7b874b99274005d01e3d01a8) — test: current-season percent and two-decimal source odds render consistently across themes
+- 2026-11-30T06:59:16Z · [`dd139b6eccb5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dd139b6eccb53f7f5a18824c6d9ba83f85a1a439) — docs: record current-season statistics, verified quote visibility and theme-aware market styling
+- 2026-11-30T07:00:52Z · [`a5287ddd1d72`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a5287ddd1d72f0a729226fc3ba8a9564c52d0cec) — fix: preserve theme stylesheet as final style layer per sitewide contract
+- 2026-11-30T07:00:59Z · [`8eb81207d68b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8eb81207d68b359cedc47a6d31ab42cf7cb8ca83) — test: assert season and odds render across both card layouts without exact whitespace dependence
+
+## PR #80 — MERGED
+
+**Original commits:** 8 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/80/files).
+
+- 2026-11-30T07:21:31Z · [`7569404f4437`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7569404f443702c46185af976ba6297e331ddaf3) — feat: atomic VIP current-round Combo selections with no historical row rewrites
+- 2026-11-30T07:21:59Z · [`61aa310e5c9a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/61aa310e5c9ae2278d1e213825d4cbee604daa5c) — feat: verified VIP-only single-click current-round Combo endpoint and selected-state response
+- 2026-11-30T07:22:22Z · [`6be93cb2e254`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6be93cb2e2546f60e2c5baf1c0693ed64bcb401c) — ui: one-click VIP Combo and per-market expandable warning explanations for actual triggering markets
+- 2026-11-30T07:23:38Z · [`72bf70621863`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/72bf706218639bad55c2ed027264cc58dd239969) — test: VIP-only direct Combo saves, two-market selection, isolation, expiry, grade lock and origin checks
+- 2026-11-30T07:24:09Z · [`15fdef14ae8c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/15fdef14ae8c00c9f495649499b5e702b256d58a) — test: direct VIP Combo controls and market-scoped risk details are always present
+- 2026-11-30T07:24:25Z · [`5e1c26ee41ed`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5e1c26ee41edf678f3a199dcfbd7d9c229a5c301) — docs: handover one-click VIP Combo and precise odds / selection-surge warnings
+- 2026-11-30T07:26:01Z · [`e70f78394a36`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e70f78394a365690717a56148f299cfd88c29500) — fix: preserve existing recommendation responses for non-user test/admin contexts
+- 2026-11-30T07:26:09Z · [`0a3b15d91298`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0a3b15d9129816b3e156218cc96abafa91648dec) — fix: keep custom themed error feedback and avoid native browser alerts
+
+## PR #81 — MERGED
+
+**Original commits:** 10 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/81/files).
+
+- 2026-11-30T08:20:48Z · [`3f1df0599857`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f1df059985781c912ac46c0eaf34d7f64eabe67) — feat: season-local high/moderate/deterioration/recovery/forward-verified shift monitor
+- 2026-11-30T08:21:18Z · [`5a77d0b713df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5a77d0b713df5cb376e08fcc46da9591d73385bb) — feat: feed per-market moderate, shift, recovery and independently verified alternatives into shared prepared selections
+- 2026-11-30T08:22:05Z · [`ae0b102ac392`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae0b102ac392104b8d0aac32cfe9489c446328d7) — fix: risk alerts remain stable on same matchday refresh, even if quotes temporarily disappear
+- 2026-11-30T08:22:53Z · [`2e8776a1adbd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2e8776a1adbda39916e07056d7cec0a3d6a13acb) — ui: per-market elegant moderate, shift, recovery and high-risk warning disclosures
+- 2026-11-30T08:23:11Z · [`de701dacc85e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/de701dacc85ea566d66bb4b7e3c64c98058404c3) — ui: polished user-facing High, Moderate, Possible Shift and Verified alert details on market pages
+- 2026-11-30T08:23:40Z · [`7a83df704323`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7a83df7043238d37c86c4ac7b7ef5057e372eb0b) — test: high→moderate→decline→verified shift and recovery, idempotence and league/market isolation
+- 2026-11-30T08:23:51Z · [`4c606ef2c74c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4c606ef2c74c8e8ef82a70308e2ddfa189e1c05d) — test: all customer warning states are scoped and styled without internal technical ratios
+- 2026-11-30T08:24:03Z · [`4e0561748588`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4e0561748588bbfda8a4995912fd5a94d28a0b77) — feat: show verified-alternative status on its exact newly selected market without hiding incumbent
+- 2026-11-30T08:24:23Z · [`53391590e796`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/53391590e79655d489b118ba5a488db6cd2be89b) — docs: fully document seasonal Moderate Risk, deterioration, recovery and independently verified shift lifecycle
+- 2026-11-30T08:25:39Z · [`7330522a5796`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7330522a57964884aeabf2ec8ceca295f1b48916) — test: use existing FRONTEND fixture root for new risk monitor source assertion
+
+## PR #82 — MERGED
+
+**Original commits:** 13 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/82/files).
+
+- 2026-11-30T10:48:26Z · [`da2d6b038dad`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/da2d6b038dadc216e195f1d9bc24498415771d78) — feat: reusable live matchday status bar with true EAT verification, connection states and progress
+- 2026-11-30T10:49:11Z · [`7a7a09c8b952`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7a7a09c8b952fdf1f85858a0d47e9bd0f86795ee) — feat: serve unified matchday status JS as a cache-revalidated static asset
+- 2026-11-30T10:49:34Z · [`9faddfc22f59`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9faddfc22f59a3718c81ed7dad5c8de2557466c6) — feat: share one live feed status component and round-transition updates across all dashboard routes
+- 2026-11-30T10:49:45Z · [`6234157a24d8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6234157a24d836ae40c07311ee7bb93ee20791d2) — feat: load shared live status display on all BPV member routes
+- 2026-11-30T10:49:48Z · [`f2b984fd8b32`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f2b984fd8b320e3d97907b02a52f34d007a91d56) — feat: load shared live status display on all BPV member routes
+- 2026-11-30T10:49:51Z · [`84fe2aad965c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/84fe2aad965c4ec33e7f8ee5dadd600835d700b7) — feat: load shared live status display on all BPV member routes
+- 2026-11-30T10:50:10Z · [`5f2c897f0dfc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5f2c897f0dfcc9ea298079fa549b9064d6c8b1f1) — style: compact five-zone theme-aware status bar with container queries, tooltips and reduced motion
+- 2026-11-30T10:50:23Z · [`87e60dfd17fb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/87e60dfd17fb49a00549744e37c93192e0013a4b) — fix: container-query CSS selectors match actual descendants when sidebar changes center column width
+- 2026-11-30T10:50:42Z · [`8a8ce68f2bb4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8a8ce68f2bb445580a0df7d5bde6b25276260ccd) — perf: brief synchronized server season-status cache preserves actual verification timestamp across many users
+- 2026-11-30T10:52:06Z · [`644760ef5990`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/644760ef5990d2d2fb19cbbbe1b0c0f35c7e972d) — test: shared season status reuses genuine verified timestamps and never caches unavailable feed
+- 2026-11-30T10:52:16Z · [`bbb9d104e5cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bbb9d104e5cdd4436e6e340560beed614b87f0e7) — test: shared live status module, source freshness, responsive layout and every member route
+- 2026-11-30T10:52:36Z · [`78343c02d7ef`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/78343c02d7ef4de7c3791f07384aefef8e849174) — docs: unified live matchday bar architecture, source freshness, responsiveness and deployment checks
+- 2026-11-30T10:54:04Z · [`47f47d877794`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/47f47d87779424c8c1ce2257262d48a17afbed48) — test: source verification now belongs to shared reusable matchday bar rather than layout shell
+
+## PR #83 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/83/files).
+
+- 2026-11-30T12:09:31Z · [`50284855a59f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/50284855a59f87f265aeec20a16fcb62180ceb49) — fix: honest source attribution for owner-curated betting screenshots
+- 2026-11-30T12:09:41Z · [`d6d09ebdf6df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d6d09ebdf6dfc0413722ae36d1eadf6a3fda79d5) — ui: disclose owner-submitted provenance of curated proof imports
+- 2026-11-30T12:09:51Z · [`1987a6c13863`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1987a6c138638c88a4b9b4d822841e508b6387f4) — ui: accurate gallery introduction distinguishes owner examples and community submissions
+- 2026-11-30T12:10:13Z · [`7e3219b300c0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7e3219b300c0b28ac791ca8e982bc5d8f4fb20b8) — docs: source integrity and owner attribution for genuine screenshot ZIP imports
+- 2026-11-30T12:13:33Z · [`361871c8b01a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/361871c8b01abb9e5043b0d51ee858f8f4d616be) — test: owner-curated proof captions remain accurately attributed
+
+## PR #84 — MERGED
+
+**Original commits:** 10 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/84/files).
+
+- 2026-11-30T12:32:43Z · [`ca6690f30e37`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ca6690f30e3794ca8de20d51fe5090ed3ec581fb) — fix: seamless animated Win Proof gallery even with one or two approvals, real approved count and no initial empty flash
+- 2026-11-30T12:32:56Z · [`baf0b8baaef7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/baf0b8baaef78dedfe99025843b67667b57cf839) — feat: approved total and explicitly attributed WhatsApp contributor screenshot imports
+- 2026-11-30T12:33:06Z · [`7dd65144ef17`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7dd65144ef17ee64f9e8a589b7eccc38b66ba5b4) — api: approved screenshot count and per-file confirmed WhatsApp attribution mapping
+- 2026-11-30T12:33:31Z · [`f5366e84436d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f5366e84436d0f5f525b49cdb4502b094fe466e1) — admin: map each original screenshot filename to a confirmed WhatsApp contributor, never inferred from stake size
+- 2026-11-30T12:33:51Z · [`faca148cd67f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/faca148cd67f1e73a264462876748dc3220a5323) — test: public approved count and explicit per-image WhatsApp contributor attribution
+- 2026-11-30T12:33:59Z · [`221ae6e18a66`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/221ae6e18a66e060a057be7e3533a1cf7e289de8) — test: seamless two-image Win Proof marquee, responsive repeats and per-image reviewed attribution
+- 2026-11-30T12:34:35Z · [`0045a4a9f4c6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0045a4a9f4c649dfe98f94a13f005dec0ff6d43d) — docs: fix Win Proof motion at two items, approved counts and explicit WhatsApp contributor mapping
+- 2026-11-30T12:36:10Z · [`98c6cd9307d0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/98c6cd9307d0a95d911e2d8d09798a2047330ab4) — test: align legacy Win Proof expectations with honest new gallery and attribution behavior
+- 2026-11-30T12:36:14Z · [`dce44bcbde8e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dce44bcbde8eb8b77e6fe01e4e1c2243a7a9c9d1) — test: align legacy Win Proof expectations with honest new gallery and attribution behavior
+- 2026-11-30T12:37:31Z · [`7341cfaac8e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7341cfaac8e3a20be767fb0c2cbba47a4ef22820) — test: gallery visibility is now controlled by shared windowEl after real API response
