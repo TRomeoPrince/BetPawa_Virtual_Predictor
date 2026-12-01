@@ -769,6 +769,15 @@ def public_social_preview_head():
     )
 
 
+@app.head("/")
+def public_home_head():
+    """Allow external preview crawlers to verify the public landing page with HEAD."""
+    return Response(status_code=200, media_type="text/html", headers={
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
 @app.get("/")
 def home():
     """Public marketing page; private dashboards remain behind authentication."""
