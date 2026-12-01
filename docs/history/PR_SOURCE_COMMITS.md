@@ -552,3 +552,120 @@
 - 2026-11-17T09:33:04Z · [`e75752f0682e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e75752f0682ea91228c2dd08904e4d9db8a509b7) — style: replace opaque Stadium Neon panels with translucent blurred glass surfaces
 - 2026-11-17T09:33:31Z · [`0474e53aacb3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0474e53aacb3bc24e8a55182b17b5926b67ac0ac) — test: verify translucent Stadium glass cards and opt-in theme safety
 - 2026-11-17T09:34:49Z · [`801975d9f6fc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/801975d9f6fc83bf165b61518974e4df52a98321) — fix: override legacy opaque client/market panels with translucent Stadium glass
+
+## PR #43 — MERGED
+
+**Original commits:** 20 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/43/files).
+
+- 2026-11-17T10:41:55Z · [`85b4643841c8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/85b4643841c815417dadf8d869568bc28f544fc5) — feat: propagate authoritative betPawa round window in UTC
+- 2026-11-17T10:42:01Z · [`cfe5b806c31b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cfe5b806c31b8ed5e18d41198d5b5ed687f0aea3) — feat: propagate authoritative betPawa round window in UTC
+- 2026-11-17T10:42:05Z · [`fb73d8267e67`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fb73d8267e672bb0d835c93f3bce42f65e1b5b9b) — feat: propagate authoritative betPawa round window in UTC
+- 2026-11-17T10:42:11Z · [`65f0f38503cb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/65f0f38503cb62fb04bf23e6393786e4e25cfcfb) — feat: propagate authoritative betPawa round window in UTC
+- 2026-11-17T10:42:16Z · [`1ed3a2184d76`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1ed3a2184d764bc969e4ef42ea661589a9262c94) — db: persist source round window additively without touching history
+- 2026-11-17T10:42:21Z · [`e7c5612fc912`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e7c5612fc912de0b0a88e3e23cd53533510436e6) — db: persist source round window additively without touching history
+- 2026-11-17T10:42:26Z · [`617e58eac27e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/617e58eac27ea794b68951689623d9689c6396a6) — feat: expose saved picks scheduled round window
+- 2026-11-17T10:42:48Z · [`e60c03726de3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e60c03726de3957d2618b73fafd9cc59ddfa4ba2) — fix: import UTC timezone for source round timestamps
+- 2026-11-17T10:43:31Z · [`5447f52cfc2d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5447f52cfc2d54d75ec9b3e2a47e0d76f0c545cd) — feat: safely format actual betPawa round windows in EAT; distinguish model-only estimates
+- 2026-11-17T10:43:45Z · [`370458a38116`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/370458a38116c116b36b99275f1515931f666a87) — feat: serve read-only round-window formatter to dashboard, markets and picks
+- 2026-11-17T10:43:59Z · [`1939682b883d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1939682b883db9c613a8c13e2daa41ffe5861866) — feat: load source-timed matchday formatting on client pages
+- 2026-11-17T10:44:05Z · [`5dd7194d915a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5dd7194d915a81ba73f4c33e455ee8a2d4d06730) — feat: load source-timed matchday formatting on client pages
+- 2026-11-17T10:44:11Z · [`db71789c4b52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/db71789c4b52e73a465a15b78668e5793a9f2be9) — feat: load source-timed matchday formatting on client pages
+- 2026-11-17T10:44:44Z · [`9d3249437c32`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9d3249437c32774f9f54846a10c1caf46c151cc1) — feat: show precise EAT round window or visibly labeled historical estimates on saved picks and research cards
+- 2026-11-17T10:45:11Z · [`d23ea8215bfa`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d23ea8215bfa23378b3f4211edb7fb7d199006d8) — feat: show verified source round windows or clearly labeled estimates for saved selections
+- 2026-11-17T10:45:53Z · [`a0edb3a53982`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a0edb3a539828025814816b52c091f9a3e748332) — feat: use betPawa round times in every market, clearly mark model estimates
+- 2026-11-17T10:46:43Z · [`48d9794e1b1d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/48d9794e1b1d6ae09e8fb8535b8ed2a24854c7c1) — style: make Stadium cards visibly transparent over illuminated stadium backdrop with good contrast
+- 2026-11-17T10:46:59Z · [`bccddb301e48`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bccddb301e48873c237d3a6a6c41034b2010dcec) — fix: force theme and JS asset revalidation so users see live styling updates
+- 2026-11-17T10:47:41Z · [`0969449098f2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0969449098f2c42958a711f51e1cc5f20db63853) — test: source round times persisted, legacy estimates labeled, browser assets and Stadium glass
+- 2026-11-17T10:49:19Z · [`8fb6eb6051fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8fb6eb6051fe8211fe783e942efa865f77a42acf) — feat: show actual EAT next-round schedule above central recommended markets
+
+## PR #44 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/44/files).
+
+- 2026-11-20T15:49:25Z · [`f240d1499b66`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f240d1499b665b4114ac641b41297a7672e86a03) — feat: resolve actual live virtual season and round from source UTC schedule, never from saved history
+- 2026-11-20T15:49:45Z · [`36e682154dbd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/36e682154dbdc94a5b70de4c64c44bef4a8d3694) — feat: authenticated season-status endpoint verifying real betPawa current and upcoming matchdays
+- 2026-11-20T15:50:16Z · [`0d35f6f51f46`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0d35f6f51f468f263d0aaae0b32866f6f058fa7d) — feat: preserve owner's exact reviewed TOT-CHE, TOT-CRY, CRY-TOT and AST-CRY H2H research watchlist
+- 2026-11-20T15:50:44Z · [`ec9cafdf72d5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ec9cafdf72d5cd02dbbd8e921964ec6076c24959) — feat: deliver user's historical H2H shortlist separately from verified upcoming model picks
+- 2026-11-20T15:51:35Z · [`9e4fbc692bc9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9e4fbc692bc972c3cfcc99a618ef05ffe328ab2d) — ui: separate current season status, current saved picks, and historical H2H research
+- 2026-11-20T15:52:57Z · [`ba4195b94119`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ba4195b94119939df9fa1aff8d52862c1cd8ee16) — fix: show verified current-season picks only and preserve requested H2H catalog as clearly historical research
+- 2026-11-20T15:54:01Z · [`6a79f0c2b13c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6a79f0c2b13c43d1a8ba211e8c0aa352c821f3bc) — fix: include round ID so upcoming recommendations can be checked against official active/next rounds
+- 2026-11-20T15:54:24Z · [`9074bf735b40`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9074bf735b403add47eae9e09e09423112f8b2e6) — fix: verify candidate against official active OR next round ID without falsely rejecting current betting round
+- 2026-11-20T15:54:53Z · [`b5e115dd3e89`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b5e115dd3e89449cd89ac87c22156480c8eb3047) — style: distinguish verified current-round picks from owner's archival H2H shortlist
+- 2026-11-20T15:55:46Z · [`4563e4f39fd6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4563e4f39fd6ad3cb179ae26f9e0e7ccdeda3faa) — feat: refresh virtual season every minute, recheck selected picks only on round changes
+- 2026-11-20T15:56:26Z · [`56e906571ea9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/56e906571ea9d4aace41f307ad42d2ae83a5a7ee) — test: confirm official current season, block stale/future, preserve requested archival H2H watchlist
+
+## PR #45 — MERGED
+
+**Original commits:** 7 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/45/files).
+
+- 2026-11-21T06:51:58Z · [`4266fcb6a4f1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4266fcb6a4f175dd44a7bf3e3f68e4252bb57b5c) — Add conservative Double Chance quote screening research module
+- 2026-11-21T06:52:10Z · [`907aa9ed5b9e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/907aa9ed5b9eb553f35d56de803b03dc6a415bcd) — Screen next-round Double Chance prices before market close
+- 2026-11-21T06:52:26Z · [`42e9e8c4b096`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/42e9e8c4b0965b910c086263226872a39980e000) — Expose experimental Double Chance research to VIP dashboard and admin catalog
+- 2026-11-21T06:52:37Z · [`dbd71a0f3958`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dbd71a0f3958a3f585f11b3844ecb0e7d7664f64) — Expose VIP access flag for DC research presentation
+- 2026-11-21T06:52:49Z · [`ff670bfad057`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ff670bfad057f51c91120e2f958b1525652e68aa) — Show clearly labelled odds-filtered 12 and 1X research on member dashboard
+- 2026-11-21T06:53:05Z · [`472efc5c9940`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/472efc5c9940fb5318001cd817f97a06152cae62) — Test Double Chance live quote selection and experimental-only access
+- 2026-11-21T06:53:27Z · [`407398b1539b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/407398b1539be10278201bba05f9a4cacc0a50c7) — Suppress cached Double Chance candidates when trading closes
+
+## PR #46 — MERGED
+
+**Original commits:** 17 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/46/files).
+
+- 2026-11-21T07:32:06Z · [`2b980a87d35c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2b980a87d35cb935aaea3235c28bc518fb96fedb) — Adapt qualified Double Chance quotes into 1X2 market predictions without a profitability gate
+- 2026-11-21T07:32:23Z · [`b56072feda9d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b56072feda9d3b9bbc8db40037b7941a455f1a95) — Add canonical 1X2 market and expose E011 12/1X candidates as saveable, gradable selections
+- 2026-11-21T07:32:32Z · [`233db7c9ede7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/233db7c9ede715ff2d74288b6c7068b859054ef2) — Grade 1X/X2/12 correctly and include all 1X2 options in legacy-safe market history
+- 2026-11-21T07:32:39Z · [`b5066590a922`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b5066590a9228740e84734b19a0ac07f8dc0adfb) — Classify saved 1X2 and Double Chance picks together without migrating older records
+- 2026-11-21T07:32:58Z · [`2aba5870f0e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2aba5870f0e38214bef1bfa2acbc8ea815b8476b) — Rename market header and browser navigation to 1X2 with result and Double Chance legend
+- 2026-11-21T07:33:17Z · [`1e39b0a9d055`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1e39b0a9d0551730ace28f42391cb80a609c3d5a) — Display 1X2/Double Chance options, experimental hit rates, and multiple signals per fixture
+- 2026-11-21T07:33:25Z · [`8ab7eddb1962`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ab7eddb19627adcc7580e8fb09828a0966bdda0) — Rename shared sidebar WINS to 1X2 with canonical market route
+- 2026-11-21T07:33:39Z · [`20329ad2a988`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/20329ad2a988b62bad2b33b4efa382d6750169c7) — Link dashboard Double Chance research and renamed 1X2 market without ROI screening
+- 2026-11-21T07:33:48Z · [`61f1b4516dc4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/61f1b4516dc4018b84851058256a4a2482c5a0b4) — Label historical saved full-time and Double Chance selections as 1X2 in My Picks Hub
+- 2026-11-21T07:34:30Z · [`375a7c47fe26`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/375a7c47fe260671de0b3fede4471af777dbd50b) — Add end-to-end 1X2, Double Chance grading and backward compatibility tests
+- 2026-11-21T07:34:54Z · [`314bf0e32bc3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/314bf0e32bc3115223d999e6808948527b0ae854) — Keep old WINS links redirecting while preserving sign-in checks
+- 2026-11-21T07:35:09Z · [`24518d588b7b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/24518d588b7b7e31e161f1410aef78d2cbf5221b) — Update stadium sidebar route checks for 1X2
+- 2026-11-21T07:35:16Z · [`9f943bbe5f06`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9f943bbe5f063f9cf502bc5d1c42a49e53564a99) — Test canonical 1X2 navigation and backward-compatible WINS route
+- 2026-11-21T07:35:26Z · [`a18870d57e25`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a18870d57e25b283d80741c6dceb95c596ff3277) — Authenticate page session explicitly in 1X2 integration test
+- 2026-11-21T07:35:41Z · [`58b1bd237159`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/58b1bd237159de52732f4963e638d42b83718602) — Avoid dropping exact-band DC candidates after displayed probability rounding
+- 2026-11-21T07:36:28Z · [`08145b2b4912`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/08145b2b4912030d9e913194c9231027b274c581) — Give restricted-member test a realistic account key
+- 2026-11-21T07:36:49Z · [`dff166821e58`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dff166821e581cc53688e5096edb5caa56ccc0d6) — Provide complete mock prediction metadata in 1X2 integration test
+
+## PR #47 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/47/files).
+
+- 2026-11-21T08:38:00Z · [`e0dd89e229fd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e0dd89e229fd4ea3619a49b910b4c4a1224dab16) — Keep existing sidebar order and correctly highlight active 1X2
+- 2026-11-21T08:38:04Z · [`97ff96b80448`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/97ff96b8044883cce285870e57ed29136af33ed9) — Refresh sidebar asset without changing its layout
+- 2026-11-21T08:38:06Z · [`053921da6b6c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/053921da6b6ccaa7d2367b7adfd323e6a2d777ad) — Refresh sidebar asset without changing its layout
+- 2026-11-21T08:38:09Z · [`2cf941d44f6c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2cf941d44f6cf662b02555280b392c3b460d8922) — Refresh sidebar asset without changing its layout
+- 2026-11-21T08:38:11Z · [`a48644c18ba5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a48644c18ba5bbc7178e9964dc22dcf546093e15) — Regression-check 1X2 active sidebar and cache-busted layout
+
+## PR #48 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/48/files).
+
+- 2026-11-21T10:32:05Z · [`c14c7aadd613`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c14c7aadd613d6aa0b3233b51c04e220aef471bd) — Allow admin-selected 1X2 in free releases without changing legacy defaults
+- 2026-11-21T10:32:09Z · [`590665b99274`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/590665b992749713c59e876f2230a1215bee3b19) — Show 1X2 option in Free Access editor; preserve existing defaults and navigation
+- 2026-11-21T10:32:11Z · [`6e07ec0879ba`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6e07ec0879ba9fa2fc0937629e2198c1cf96ed60) — Expose admin-authorized 1X2 with public market code in free status
+- 2026-11-21T10:32:31Z · [`7dc63f45613e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7dc63f45613ed53f48586beb4a008bd1ebb9e0ce) — Accept public 1x2 alias while storing canonical wins market
+- 2026-11-21T10:32:44Z · [`6c6488556681`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6c64885566810fdc727f6f30f530864fdc252af0) — Test opt-in 1X2 free releases, canonical market alias, and VIP privacy
+
+## PR #49 — MERGED
+
+**Original commits:** 17 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/49/files).
+
+- 2026-11-29T05:44:46Z · [`307e8480e3f9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/307e8480e3f9d1e85f3fc3f0f01d7a6f3bbf93cb) — Add lookahead-safe pattern inversion research engine
+- 2026-11-29T05:44:53Z · [`b27007ed77b5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b27007ed77b5fecc574f5e78b4ac2ff480ca3a26) — Expose secured admin-only rotation research API and page
+- 2026-11-29T05:45:07Z · [`2cdb4622945d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2cdb4622945d0e85499dfd748d6cb28998388d07) — Add admin Rotation Lab CSV upload and research dashboard
+- 2026-11-29T05:45:22Z · [`75a962bb5fc8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/75a962bb5fc8356e8117e7b736b9291b8f741449) — Test trigger ties, next-round selection and lookahead isolation
+- 2026-11-29T05:45:27Z · [`427ce8e6cf8b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/427ce8e6cf8b6bb6ba119c58fa84b2aa57e1bca2) — Link new research lab without modifying admin navigation tabs
+- 2026-11-29T05:45:40Z · [`a52b15104211`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a52b15104211ab64fb9e37d5031de1c62c5fb381) — Apply existing same-origin safeguard to rotation lab research POST
+- 2026-11-29T05:46:01Z · [`bd8e9aefbf8e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bd8e9aefbf8ed4d17faee0ddd47725d5c25d10f1) — Allow rolling inversion selection to carry across seasons
+- 2026-11-29T05:46:35Z · [`b8fa422e5f16`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b8fa422e5f163dfa2c7075c71549a1b13741ce4b) — Read completed multi-league rounds from BPV's existing settled cache
+- 2026-11-29T05:46:39Z · [`63619c3bf65a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/63619c3bf65aa7a7b6eaf0981c75b2432cd33894) — Expose secured research of BPV's collected settled rounds
+- 2026-11-29T05:46:53Z · [`85b0c2a7b958`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/85b0c2a7b9587132dc167a1e55ded81b33c7f68d) — Add analysis button for settled rounds collected by BPV
+- 2026-11-29T06:02:24Z · [`9a03623a2217`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9a03623a22171fb5861f70169232ee4dc91d94e6) — Add readable per-league inversion hunt with separate winner loser both and position tests
+- 2026-11-29T06:02:34Z · [`8ba13480544e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ba13480544e679d4723fb91ab0762cfe96a6a55) — Add admin-only one-tap Pattern Test hunt API
+- 2026-11-29T06:02:51Z · [`8a1712a2c2e4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8a1712a2c2e413ccd13645feec458db72d8db098) — Add Pattern Test admin tab with one-tap all/individual-league hunt and result cards
+- 2026-11-29T06:03:03Z · [`a194b355ee58`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a194b355ee58d9e2730af098a70c525cbad69317) — Test Pattern Test summary, both-team semantics and league filtering
+- 2026-11-29T06:03:26Z · [`2fc71bcd43cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2fc71bcd43cdfdc7976b615fa78c5e3d5a4c3fd2) — On admin hunt request fetch a bounded set of missing finished rounds
+- 2026-11-29T06:03:33Z · [`c1b289382786`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c1b289382786af3c748b90f3fe7cd285913478d1) — Refresh bounded completed source rounds before admin Pattern Test analysis
+- 2026-11-29T06:03:47Z · [`ba2656421dfe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ba2656421dfe1924069febe8e92694f3f062b24c) — Show source refresh coverage in Pattern Test results
