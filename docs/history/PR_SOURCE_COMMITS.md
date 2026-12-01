@@ -324,3 +324,75 @@
 - 2026-11-12T07:24:04Z · [`6b94fb18b8fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6b94fb18b8fef02db3c5d7c285736423c622bb79) — Show only enabled free prediction markets to members during release
 - 2026-11-12T07:25:30Z · [`40584c9052eb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/40584c9052ebb371829251a64f0c280c18474dc2) — Polish accessible Free-market checkboxes and expired-release editing guidance
 - 2026-11-12T07:26:26Z · [`83f6a6e3c9f0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/83f6a6e3c9f0afd4ebdf3c2449a1cbbd28dcac6f) — Test free-window end times, market restrictions, expired release editing and safe legacy migration
+
+## PR #22 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/22/files).
+
+- 2026-11-12T07:55:12Z · [`7fa1c646e937`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7fa1c646e9375874d457dfa03e36a93be40bc889) — Update Airtel Money VIP receiver account to Norah Nagawa
+- 2026-11-12T07:55:53Z · [`0dbf087e0fea`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0dbf087e0fea626f442cc0facbe68731d740264c) — Align VIP payment tests and instructions with current Airtel Money recipient
+- 2026-11-12T07:56:02Z · [`2b85f9a34f64`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2b85f9a34f64733f899444b6a327e911498977ed) — Align VIP payment tests and instructions with current Airtel Money recipient
+- 2026-11-12T07:56:09Z · [`648d37edf67d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/648d37edf67d379894a225f16b078555e1a48ede) — Align VIP payment tests and instructions with current Airtel Money recipient
+- 2026-11-12T07:56:17Z · [`2d76d6a532b0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2d76d6a532b05852ecbec2636df6b8802e7bebde) — Align VIP payment tests and instructions with current Airtel Money recipient
+- 2026-11-12T08:01:08Z · [`c6a6182053c2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c6a6182053c2d9275288f2c290fd200b3bb4f448) — Add auditable pattern partnership applications and manual Lifetime VIP rewards
+- 2026-11-12T08:02:07Z · [`1dc1ba0ba994`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1dc1ba0ba994c2d0f4ab45bea3558cbe8eb0a9a0) — Add public pattern partner submission and private reviewed Lifetime VIP reward API
+- 2026-11-12T08:03:11Z · [`e963d7ea0a3c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e963d7ea0a3c00accbb8bbb9f307b3287d36ff2f) — Add public Pattern Partners application page and Lifetime VIP reward conditions
+- 2026-11-12T08:03:45Z · [`faade7a0c4f7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/faade7a0c4f72c8103f1378b531133091b2f6ea4) — Invite Pattern Partners on homepage with verified Lifetime VIP incentive
+- 2026-11-12T08:05:18Z · [`edcd8e818d0f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/edcd8e818d0f20569f7fcd747f1f8ebb5b5e1f61) — Review and reward adopted Pattern Partner submissions in Admin Console
+- 2026-11-12T08:06:41Z · [`e7bb597bb13b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e7bb597bb13b7af0199a8e3f139e1e83d40120ad) — Test Pattern Partner applications, restricted admin approval and Lifetime VIP awards
+
+## PR #23 — MERGED
+
+**Original commits:** 19 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/23/files).
+
+- 2026-11-12T08:23:41Z · [`8c3cd4771c1f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8c3cd4771c1f76795950d795bd6f30cd2f5d8511) — Replace Lifetime VIP contributor reward with verified rule attribution
+- 2026-11-12T08:24:00Z · [`3b410ef26aae`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3b410ef26aae3b5752d9620c9e49761de0751525) — Require deployed strategy ID when activating verified pattern contributors
+- 2026-11-12T08:26:24Z · [`d1abf99bc417`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d1abf99bc417c30b9a9e780ab1ba89549a19f42f) — Change admin pattern reward workflow to verified deployed-strategy ownership
+- 2026-11-12T08:26:51Z · [`e5966e495b6c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e5966e495b6c29eb773fb0dbd10e8ecd1c72a340) — Replace Lifetime VIP partner offer with transparent capped coin proposal
+- 2026-11-12T08:27:18Z · [`fd7e74f6f798`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fd7e74f6f798ca8bc52941c198a91b62889e68e0) — Add exact 100 PC per UGX wallet projection without changing ledger or payouts
+- 2026-11-12T08:28:02Z · [`b31b76cf3984`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b31b76cf39848561fffee5cd34d54ac32824e912) — Show transparent Predictor Coin balances alongside unchanged UGX value
+- 2026-11-12T08:41:17Z · [`9310d246c89a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9310d246c89ae1cbfdf861bbd1fafe304ec735c7) — Add capped subscription-period contributor reward ledger, settlement and reversals
+- 2026-11-12T08:41:51Z · [`e969b6c9346e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e969b6c9346e4ca8ae210c2f9d65ea1ec480b7c4) — Integrate contributor ledger into existing UGX wallet summaries, payouts and audit history
+- 2026-11-12T08:42:07Z · [`17b6c5931b92`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/17b6c5931b92d1749028818cdf3e40797ab91fbc) — Timestamp actual selected picks for attribution; keep private rule metadata private
+- 2026-11-12T08:42:26Z · [`b690f13d620c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b690f13d620c96516b01ef29d3927cd3b76438c5) — Reserve at most 5% contributor pool atomically on verified VIP purchases
+- 2026-11-12T08:43:14Z · [`7d01a1744e17`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7d01a1744e17615b4dca87727220bfe23f530229) — Initialize attribution schema and retain all picks in capped allocation denominator
+- 2026-11-12T08:43:52Z · [`ec66f3661e12`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ec66f3661e12b12a96ca565232c15c87f1fe3bbf) — Settle due contributor rewards on wallet access and reverse them with verified refunds
+- 2026-11-12T08:44:11Z · [`834d3f5dd030`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/834d3f5dd0305999fa3a52cb11653557889522bc) — Expose audited admin settlement/refund endpoints for capped contributor rewards
+- 2026-11-12T08:44:44Z · [`25e88dec9f50`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/25e88dec9f50d8442aa4d723227b8f10da3eceb2) — Update partner tests to verify strategy attribution and no surprise Lifetime VIP grants
+- 2026-11-12T08:46:21Z · [`fc996d4c3ab5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fc996d4c3ab5cd6336e5698c17e7017c9c6774e2) — Add admin controls for contributor reward period settlement, status and refunds
+- 2026-11-12T08:47:10Z · [`79194e0cfca6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/79194e0cfca651730d27ceec76cc2c6fad7606da) — Test capped coin rewards from actual picks, no duplicate settlement and full refunds
+- 2026-11-12T08:48:26Z · [`8f60aeb87938`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f60aeb87938b23741ccd9c62b9ce88533697601) — Initialize prediction tables before synthetic contributor reward fixture
+- 2026-11-12T08:48:39Z · [`a110a26b748d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a110a26b748ddf77456adf0c922b433fdae3f9b7) — Explain contributor earning window and exact 5% cap
+- 2026-11-12T08:49:08Z · [`411f438e6601`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/411f438e6601d366fd525dcce645f7ac7a47074c) — Document Predictor Coins, capped attribution, payout accounting and reversal policy
+
+## PR #24 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/24/files).
+
+- 2026-11-13T10:26:02Z · [`81696d7f381d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/81696d7f381dc407f9ac8379039f92ee4ff79eff) — Document BPV historical patterns by market and read-only data collection
+
+## PR #25 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/25/files).
+
+- 2026-11-13T17:34:18Z · [`0aa4688c54da`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0aa4688c54da5af4db93d76069e6cea24f344eef) — Publish curated VIP premium picks with active Free Access visibility
+
+## PR #26 — MERGED
+
+**Original commits:** 2 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/26/files).
+
+- 2026-11-13T17:43:20Z · [`a79128cba75f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a79128cba75fdba32c2e51e89cc59d8c71c6819f) — Add moderated member Win Proof uploads and moving homepage gallery
+- 2026-11-13T17:44:09Z · [`599b5ca28bcb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/599b5ca28bcb53e93a3357b4244523ee9519d802) — Fix admin session setup in Win Proof authorization test
+
+## PR #27 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/27/files).
+
+- 2026-11-13T18:16:51Z · [`c13d4883d681`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c13d4883d681e8331e9720e4bb13db4c0995bd35) — Show member-scoped referral funnel, referred usernames and credited conversions
+
+## PR #28 — MERGED
+
+**Original commits:** 2 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/28/files).
+
+- 2026-11-13T18:23:39Z · [`8f37aee986b9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f37aee986b973e53394bd6cc9218f6d5ff71f75) — Grade premium picks from settled betPawa rounds one minute after matchday
+- 2026-11-13T18:25:12Z · [`8bff199d0869`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8bff199d0869e265bd27bbaabd2aa448997fc7d8) — Isolate premium access-control tests from live score network lookups
