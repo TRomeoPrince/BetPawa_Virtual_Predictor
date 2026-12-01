@@ -1451,3 +1451,7 @@
 - 2026-12-01T01:29:43Z · [`2885cf10e8e4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2885cf10e8e43d4ff4d1b96330803e1b18517d3f) — docs: update full BPV history through PR 109 with production snapshot, unresolved issues, and ChatGPT takeover instructions
 - 2026-12-01T01:30:21Z · [`ab7e767c0471`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab7e767c047167156f5c8fa8ddf1fead69021e1e) — docs: add fresh-ChatGPT onboarding prompt, source map and verification procedure
 - 2026-12-01T01:30:33Z · [`c886ac9d1376`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c886ac9d1376b7976c09b58998e20903c9a0ab8f) — docs: link new ChatGPT takeover guide and complete updated handover from README
+
+---
+
+**Coverage verification (1 December 2026):** 110 of 110 PR commit lists retrieved, **883 PR source-commit occurrences (821 distinct SHAs)**. Repetition occurs where the same source commit is part of more than one PR's history. Includes PR #2 (OPEN, unmerged) and PRs #85/#104 (CLOSED without merge); do not treat their code as deployed. This expands upon the separately indexed **278 commits reachable in main**. PR #111 or later documentation commits did not exist at the captured snapshot and should be appended or regenerated at the next update. Other abandoned/deleted/private refs outside accessible PR history remain outside the recoverable evidence.
