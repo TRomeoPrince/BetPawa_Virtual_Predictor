@@ -1,5 +1,8 @@
 # BetPawa Predictor v0.4.0
 
+> **New ChatGPT / Claude handover (updated 1 December 2026):** Read [BPV_CHATGPT_START_HERE.md](BPV_CHATGPT_START_HERE.md) first, then the [complete project history, current architecture, decisions, tests, deployments and known gaps](CLAUDE_PROJECT_HANDOFF.md). The history is intentionally chronological; latest sections 46–53 supersede obsolete early UI notes. Always verify current main and Railway before changes.
+
+
 The local folder remains **BetPawa Predictor**.
 
 ## v0.3.0
