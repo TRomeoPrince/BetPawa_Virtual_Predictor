@@ -404,7 +404,52 @@ def job_status():
     with _lock:
         if _job is None:
             return {"status": "idle"}
-        return dict(_job)
+        return {k: v for k, v in _job.items() if k != "comparison_inputs"}
+
+
+def compare_win_rates(league, minimum, basis):
+    """Compare settings against the same captured hunt inputs."""
+    leagues = set(selected_leagues(league))
+    if not 0 <= minimum <= 100 or basis not in ("current", "historical"):
+        raise ValueError("Choose a win rate from 0 to 100 and a valid sample.")
+    with _lock:
+        inputs = _job.get("comparison_inputs") if _job and _job["status"] == "complete" else None
+        if inputs is None or not leagues.issubset(selected_leagues(_job["league"])):
+            raise ValueError("Run a Pattern Test hunt for the selected leagues first.")
+        report = _job["report"]
+    rows = []
+    for trigger in ("total", "winner"):
+        for ties in ("all", "first"):
+            comparison = season_report(**inputs, league=league, trigger=trigger, ties=ties)
+            for result in comparison["leagues"]:
+                best = result["best"]
+                if best is None:
+                    continue
+                markets = {}
+                for fixture in result["prediction"]:
+                    for candidate in fixture["markets"]:
+                        market = candidate["market"]
+                        item = markets.setdefault(market, {**candidate, "fixtures": []})
+                        item["fixtures"].append(fixture["fixture"])
+                current = result["current"]
+                markets.setdefault(best["market"], {
+                    "selection": MARKET_LABELS[best["market"]],
+                    "current_wins": current["wins"], "current_n": current["n"],
+                    "past_wins": best["past_wins"], "past_n": best["past_n"],
+                    "fixtures": [],
+                })
+                prefix = "current" if basis == "current" else "past"
+                for item in markets.values():
+                    wins, count = item[prefix + "_wins"], item[prefix + "_n"]
+                    if count and wins * 100 >= minimum * count:
+                        rows.append({
+                            "league": result["league"], "trigger": trigger, "ties": ties,
+                            "role": LABELS[best["role"]], "selection": item["selection"],
+                            "wins": wins, "count": count, "fixtures": item["fixtures"],
+                        })
+    rows.sort(key=lambda row: (-row["wins"]/row["count"], -row["count"]))
+    return {"season": report["current_season"], "matchday": report["next_matchday"],
+            "partial_history": bool(report["source_errors"]), "rows": rows}
 
 
 def refresh_current_market_odds(feed):
@@ -585,13 +630,14 @@ def _execute(feed, job):
             for lg in rotation.LEAGUE_NAMES:
                 if required and required.issubset(by_league_day[(lg, sid)]):
                     eligible[lg].add(sid)
-        report = season_report(fixtures, current_season=str(current["id"]),
-                               next_fixtures=next_fixtures,
-                               league=job["league"], trigger=job["trigger"], ties=job["ties"],
-                               expected_latest_matchday=latest + 1,
-                               eligible_past_seasons_by_league=eligible,
-                               source_expected_fixture_counts=expected_source_counts,
-                               next_quotes=next_quotes, trusted_cache=True)
+        comparison_inputs = dict(
+            fixtures=fixtures, current_season=str(current["id"]), next_fixtures=next_fixtures,
+            expected_latest_matchday=latest + 1, eligible_past_seasons_by_league=eligible,
+            source_expected_fixture_counts=expected_source_counts,
+            next_quotes=next_quotes, trusted_cache=True,
+        )
+        report = season_report(**comparison_inputs, league=job["league"],
+                               trigger=job["trigger"], ties=job["ties"])
         from datetime import datetime, timezone
         next_spec=rounds[latest+1] if next_md is not None and latest+1<len(rounds) else None
         next_times=(next_spec or {}).get("tradingTime") or {}
@@ -612,7 +658,7 @@ def _execute(feed, job):
             report["odds_monitor_storage"]=annotate_report(report,job["trigger"],job["ties"])
         except Exception:
             report["odds_monitor_storage"]={"warning":"Odds monitoring temporarily unavailable"}
-        _update(job, report=report, status="complete",
+        _update(job, report=report, comparison_inputs=comparison_inputs, status="complete",
                 message="History checked; see coverage and any missing seasons.")
     except Exception as exc:
         _update(job, status="failed", message=type(exc).__name__ + ": " + str(exc)[:300])

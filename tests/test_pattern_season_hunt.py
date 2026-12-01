@@ -8,6 +8,29 @@ def row(season, day, pos, home, away, h, a, league="French"):
 
 
 class PatternSeasonHistoryTests(unittest.TestCase):
+    def test_win_rate_comparison_checks_four_settings_without_changing_hunt(self):
+        from unittest.mock import patch
+        from backend import pattern_season_hunt as hunt
+
+        fixtures = [row(season, day, 1, "AAA", "BBB", 5, 1)
+                    for season in ("101", "102") for day in range(1, 16)]
+        context = {"fixtures": fixtures, "current_season": "102"}
+        report = {"current_season": "102", "next_matchday": None, "source_errors": []}
+        job = {"status": "complete", "league": "French", "report": report,
+               "comparison_inputs": context}
+        with patch.object(hunt, "_job", job):
+            result = hunt.compare_win_rates("French", 100, "current")
+            self.assertNotIn("comparison_inputs", hunt.job_status())
+            with self.assertRaisesRegex(ValueError, "selected leagues"):
+                hunt.compare_win_rates("Spanish", 60, "historical")
+            with self.assertRaisesRegex(ValueError, "0 to 100"):
+                hunt.compare_win_rates("French", 101, "current")
+        self.assertEqual({(r["trigger"], r["ties"]) for r in result["rows"]},
+                         {("total", "all"), ("total", "first"),
+                          ("winner", "all"), ("winner", "first")})
+        self.assertTrue(all(r["wins"] == r["count"] == 14 for r in result["rows"]))
+        self.assertIs(job["report"], report)
+
     def test_large_trusted_settled_archive_does_not_hit_public_50k_cap(self):
         # Mimic the real settled round cache with more than 50,000 fixtures,
         # while keeping user-provided analyses subject to the public limit.
