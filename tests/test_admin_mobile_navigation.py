@@ -32,7 +32,7 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn("if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open'))",ADMIN)
         self.assertIn("if(bpvAdminMobile())closeAdminMobileMenu();",ADMIN)
         self.assertIn("event.key==='Escape'",ADMIN)
-        self.assertIn("!bpvAdminNav.contains(event.target)",ADMIN)
+        self.assertIn("if(bpvAdminNav.contains(event.target))return;",ADMIN)
         self.assertIn("other.open=false",ADMIN)
         self.assertIn("if(group&&!window.matchMedia('(max-width:760px)').matches)",ADMIN_HOME)
 
