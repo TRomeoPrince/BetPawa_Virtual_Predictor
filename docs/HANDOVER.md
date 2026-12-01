@@ -12,9 +12,9 @@
 
 ---
 
-## How to use this permanent handover (2026-12-01)
+## Reading the project record
 
-**This is the complete history and operating context of the BPV project, not a generic technical README or a document addressed only to Claude.** It preserves all previous decisions, reversals, incidents, release descriptions and owner preferences. Do not trim the historical sections when refreshing it; add dated entries and distinguish changes from verified runtime behavior. Specific older sections may describe superseded implementation states, such as the former WINS navigation, old one-pick-per-fixture storage limitations, Render plans, old themed layouts and the 29 November baseline.
+BPV grew from a virtual-football pattern study into a live service with subscriber tools, payments, and a research console. This handover follows that development through the decisions, experiments, and releases that shaped the site. Earlier sections describe features as they existed at the time, including the former WINS navigation and the original one-pick-per-fixture limit. Check the latest entries against the code and deployment before resuming work.
 
 **Canonical documentation structure:**
 - [START_HERE.md](START_HERE.md) — concise takeover sequence and a reusable prompt for a new AI/chat.
@@ -283,7 +283,7 @@ The longer-term aim is to reduce guesswork and manual back-and-forth between mul
 - Which markets and quotas should Free Access permit now? Keep existing configured values until instructed.
 - Before expanding payouts or automation, what explicit legal/financial safeguards and approval checkpoints are required?
 
-### 0.6 Handover tracking checklist for Claude
+### 0.6 Handover checklist
 
 Maintain a short **current-progress log** (in a new repository document or tracked issues) for every substantive future change. Each record should state date/EAT, branch/PR, source problem, feature status BEFORE/AFTER, test suite/CI link, exact Railway deployed SHA, live manual verification outcome, which data was preserved, and unresolved follow-ups. Do not silently mark a feature “complete” because tests compiled.
 
@@ -767,7 +767,7 @@ If future GitHub notification says failed, inspect its specific run ID, commit S
 
 ---
 
-## 17. Outstanding problems, investigations and priorities for Claude
+## 17. Open investigations and priorities
 
 ### P0 — protect data, access and payments
 - Confirm current Railway backup schedule and tested restore method. Do not manipulate attached production SQLite without snapshot.
@@ -874,7 +874,7 @@ If future GitHub notification says failed, inspect its specific run ID, commit S
 
 ---
 
-## 21. Direct instruction to Claude
+## 21. Resuming BPV development
 
 You are taking responsibility for this BPV project. Read the repository, verify the current branch and deployment, and continue development from the real code rather than restarting the project. Preserve production data, customer subscriptions, wallet balances, payment evidence, account security, private rule definitions and the site's existing navigation. Use historical, season-aware research with independent checks; distinguish historical success from real-money profitability and never fabricate betPawa odds or outcomes. When the owner requests implementation, execute tests and make the actual repository/deployment changes available through the normal PR/CI/Railway flow. Report exact completed work and what still needs verification. This handover provides context; the repository, production state and the owner remain the final sources of truth.
 
@@ -1450,9 +1450,9 @@ Owner provided many real betpawa screenshots (dark and light source themes) for 
 
 ---
 
-## 54. Permanent documentation system, exhaustive recorded history, and 2026-12-01 progress report
+## 54. Project documentation and Git history
 
-**Owner's direct request on 1 December 2026:** The handover must serve ANY incoming ChatGPT conversation, Claude, other AI or developer and encompass the **whole project's origin, purpose, decisions, code architecture, strategy research, commercial features, implementation incidents, every recoverable commit/PR/change, current verified status, unresolved matters, and next-step procedures**. A short “latest changes” summary is insufficient. The owner requested a proper GitHub `docs/` folder, a separate deeply detailed progress report dated 2026-12-01 named `report.md`, and a permanent non-vendor-specific `HANDOVER.md`. This documentation restructuring **itself** must be part of the history.
+On 1 December 2026, the owner asked for a handover covering BPV from its origins through the latest release. The work brought the project history, architecture, research, open issues, and development procedures into `docs/`, alongside a dated progress report and indexes of recoverable commits and pull requests.
 
 **Implementation:**
 1. The complete ~227 KB/53-section historical handover was copied intact into `docs/HANDOVER.md` and extended with this section; preceding sections have not been deleted or summarized. Its opening header and audience were made AI-agnostic. The original root `CLAUDE_PROJECT_HANDOFF.md` becomes a **compatibility pointer** rather than a second independently maintained history.

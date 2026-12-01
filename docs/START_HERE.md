@@ -54,7 +54,7 @@ Do **not** attempt to reconstruct the project from screenshots or start a new ap
 - Don't publish exposed provider data or strategy secrets in a handover.
 - Don't mistake separate owner projects (TaskHarbor, GOLD_AI, Telegram bots) for BPV.
 
-## Copy this into a new ChatGPT, Claude or other AI conversation
+## Starting a new work session
 
 > I am continuing development of my existing BPV / BetPawa Virtual Predictor project. Read docs/START_HERE.md, docs/HANDOVER.md and docs/reports/2026-12-01/report.md completely, including all 54 historical sections and both Git history indexes, and inspect https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor. Do not rebuild or restart the project. First verify main HEAD, latest PR status, automated tests, current Railway deployment, data storage and known issues. Respect the documented owner decisions and keep the private strategy backend-only. When I ask for a feature, directly implement it using connected GitHub/Railway tools, test, merge, deploy and report the exact evidence. Never fabricate completion, outcomes, account metrics or browser verification. Ask for missing connections only if necessary. Continue from the verified code and my latest requested task.
 
@@ -65,4 +65,4 @@ Do **not** attempt to reconstruct the project from screenshots or start a new ap
 
 ---
 
-**Documentation migration milestone (1 December 2026):** The owner requested a permanent AI-neutral GitHub docs/ archive with a single canonical HANDOVER, a dated full report and indexed records of every recoverable Git commit/PR. This document is one outcome. The old root CLAUDE_PROJECT_HANDOFF.md and BPV_CHATGPT_START_HERE.md paths are compatibility entrypoints, not the primary sources. This is a public-safe document; do not paste secrets or private customer records into it.
+The [documentation index](README.md) links to the handover, dated reports and Git history. Keep secrets and private customer records out of these public documents.

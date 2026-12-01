@@ -1,6 +1,6 @@
 # BetPawa Predictor v0.4.0
 
-> **Permanent project documentation (reorganized 1 December 2026):** Begin with the **[docs/ library](docs/README.md)**, then read the AI-neutral **[complete historical handover](docs/HANDOVER.md)** and **[dated full project report](docs/reports/2026-12-01/report.md)**. Every recorded main commit and PR is indexed in **[docs/history](docs/history/COMMITS.md)**. The root CLAUDE_PROJECT_HANDOFF.md and BPV_CHATGPT_START_HERE.md files are preserved as redirects for older links. This README records earlier versions; current code and the latest dated handover sections supersede outdated v0.x functionality descriptions.
+> Start with the [BPV documentation index](docs/README.md) for the [project handover](docs/HANDOVER.md), [1 December progress report](docs/reports/2026-12-01/report.md), and [Git history](docs/history/COMMITS.md). This README also records earlier versions of BPV.
 
 
 The local folder remains **BetPawa Predictor**.

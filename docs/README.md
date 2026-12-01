@@ -3,7 +3,7 @@
 **Last reorganized:** 1 December 2026 (Africa/Kampala)  
 **Project:** BetPawa Virtual Predictor (BPV) · [GitHub source](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor) · [Live site](https://bpvirtual.cc.cd/)
 
-This is the **canonical permanent documentation folder**. Its audience is any new ChatGPT conversation, Claude, other AI, developer, maintainer, owner or reviewer. It is designed to explain **what BPV is, where it began, what has changed in source control, why decisions were made, what is deployed and how to resume safely**. Do not treat it as a one-time provider-specific handoff.
+Use this index to trace how BPV developed, find the evidence behind a release or decision, and pick up work from the current repository and deployment.
 
 ## Read in this order
 
@@ -49,7 +49,7 @@ These sources remain in the repository and must not be silently rewritten during
 - [GitHub Actions workflow](../.github/workflows/tests.yml) — authoritative standard test invocation.
 - [Root legacy CLAUDE_PROJECT_HANDOFF.md](../CLAUDE_PROJECT_HANDOFF.md) and [root BPV_CHATGPT_START_HERE.md](../BPV_CHATGPT_START_HERE.md) — compatibility entrypoints directing readers to this library.
 
-**This archive's own implementation is documented in [PR #111](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111)** and section 54 of the full handover. All permanent history indices use a pre-PR-111 snapshot cutoff; refresh them after the documentation PR's final merge to include its actual SHA without inventing future commit identities.
+**This archive's own implementation is documented in [PR #111](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111)** and section 54 of the full handover. The history indexes use a pre-PR-111 snapshot cutoff; refresh them after the documentation PR's final merge to include its actual SHA without inventing future commit identities.
 
 ## Documentation and release discipline
 
