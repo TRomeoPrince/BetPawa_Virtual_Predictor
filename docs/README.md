@@ -49,6 +49,8 @@ These sources remain in the repository and must not be silently rewritten during
 - [GitHub Actions workflow](../.github/workflows/tests.yml) — authoritative standard test invocation.
 - [Root legacy CLAUDE_PROJECT_HANDOFF.md](../CLAUDE_PROJECT_HANDOFF.md) and [root BPV_CHATGPT_START_HERE.md](../BPV_CHATGPT_START_HERE.md) — compatibility entrypoints directing readers to this library.
 
+**This archive's own implementation is documented in [PR #111](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111)** and section 54 of the full handover. All permanent history indices use a pre-PR-111 snapshot cutoff; refresh them after the documentation PR's final merge to include its actual SHA without inventing future commit identities.
+
 ## Documentation and release discipline
 
 A substantive production code or policy change should include:
