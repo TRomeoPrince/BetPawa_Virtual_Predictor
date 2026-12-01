@@ -1,4 +1,4 @@
-"""Protect BPV's permanent, AI-neutral documentation and recovered Git history."""
+"""Protect BPV's project documentation and recovered Git history."""
 import re
 import unittest
 from pathlib import Path
@@ -20,14 +20,14 @@ def document(path):
     return (DOCS / path).read_text(encoding="utf-8")
 
 
-class PermanentDocumentationTests(unittest.TestCase):
+class ProjectDocumentationTests(unittest.TestCase):
     def test_handover_retains_complete_chronological_history(self):
         s = document("HANDOVER.md")
         self.assertIn("# BPV — Comprehensive Project Handover", s)
         self.assertIn("## 0. Current progress", s)
         self.assertIn("## 45. Scalable Admin Win Proof moderation queue", s)
         self.assertIn("## 53. Instructions to any incoming ChatGPT", s)
-        self.assertIn("## 54. Permanent documentation system", s)
+        self.assertIn("## 54. Project documentation and Git history", s)
         self.assertGreater(len(s), 200_000)
         self.assertIn("docs/reports/2026-12-01/report.md", s)
 
@@ -38,7 +38,7 @@ class PermanentDocumentationTests(unittest.TestCase):
         self.assertIn("## 4. Research origins", s)
         self.assertIn("## 16. Architecture", s)
         self.assertIn("## 21. Known issues", s)
-        self.assertIn("## 25. Dated documentation milestone", s)
+        self.assertIn("## 25. Project documentation and Git history", s)
         self.assertGreater(len(s), 45_000)
 
     def test_main_commits_coverage(self):

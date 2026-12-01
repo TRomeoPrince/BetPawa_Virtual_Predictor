@@ -339,7 +339,7 @@ This section groups the evolution. **For every recorded commit and every PR body
 | #93–#101, Nov 30 | Past-results summaries, homepage label-vs-workspace correction, cache protections, compact member home with VIP count, correct JS routes, dense market-history simplification |
 | #102–#109, Nov 30–Dec 1 | Design 02 lively headers, mobile/admin navigation and sign-out placement, fixture-first VIP market families/current win rates, social image metadata, crawler compatibility, auto-hide nav and sitewide dropdown auto-dismiss |
 | #110, Dec 1 | Consolidated historical Claude/ChatGPT handover and new AI starter guide, without changing production prediction logic |
-| Documentation restructuring after #110 | Establish a permanent docs/ directory, dated full project report, AI-neutral HANDOVER.md, exhaustive main commit and PR historical indexes and preserved compatibility links (this very project-management request) |
+| Documentation restructuring after #110 | Organized the handover, dated progress report, and Git history under docs/ and kept earlier links working |
 
 **Closed or undelivered PRs matter:** PR #2 (automatic payments) was still open and unmerged; PR #85 (outdated Win Proof owner attribution) was closed and superseded; PR #104 (VIP expansion branch) was closed and replaced by successful PR #105. Treating every PR description as a feature that shipped would misdescribe BPV.
 
@@ -441,9 +441,9 @@ A future worker should be able to answer these questions with **actual evidence*
 
 ---
 
-## 25. Dated documentation milestone: this report and the permanent archive
+## 25. Project documentation and Git history
 
-The owner asked on **1 December 2026** for a permanent, AI-agnostic documentation system that another ChatGPT, Claude or any developer can import to understand **the whole BPV journey**, including every recoverable commit, every reported change, reversals, the latest state and how to carry forward development. A short release digest or a handover named only for Claude was explicitly insufficient.
+On 1 December 2026, the owner requested a full account of BPV’s development, including the decisions that changed direction, the latest project state, and the work still open. The dated report records that checkpoint, and the handover gives the next maintainer the context to continue.
 
 **Work produced in this documentation change:**
 
@@ -456,7 +456,7 @@ The owner asked on **1 December 2026** for a permanent, AI-agnostic documentatio
 - **docs/START_HERE.md:** Reusable, vendor-neutral prompt and takeover procedure for a new AI/chat.
 - Original root documentation links remain as compatibility entrypoints; later reports are stored under docs/reports/YYYY-MM-DD/report.md.
 
-**Implementation source:** [PR #111 — permanent BPV documentation library and complete history](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111) contains this documentation migration itself. The report records the owner's request and project-management decision; check that PR's final merged SHA and CI for its actual outcome. No code or production-data migration is intended.
+**Implementation source:** [PR #111 — BPV documentation and Git history](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111) contains this documentation migration itself. The report records the owner's request and project-management decision; check that PR's final merged SHA and CI for its actual outcome. No code or production-data migration is intended.
 
 **Cutoff rule:** The two history indexes describe the verified repository up to main **18275bb2** (PR #110). A new documentation branch necessarily produces additional Git commits after the list was generated; the live GitHub PR for this migration is the authoritative record of those edits and will be linked from the canonical HANDOVER and/or index once its number is allocated. The next documentation refresh must include the resulting new main commit. No assistant can truthfully record its own final future merge SHA before GitHub creates it.
 
