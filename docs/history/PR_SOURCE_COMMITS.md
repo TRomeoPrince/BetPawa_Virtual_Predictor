@@ -960,3 +960,93 @@
 - 2026-11-30T04:27:41Z · [`76362fee7213`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/76362fee721343978901e10d0394e0436b4230d8) — test: saved VIP 1X2 picks come from separate prepared experimental selections
 - 2026-11-30T04:27:43Z · [`99cdec2ad274`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99cdec2ad274568d1c8747341af62cdcdcabbcf7) — test: top VIP picks remain validated and current under prepared snapshots
 - 2026-11-30T04:27:53Z · [`7fb81123b66a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7fb81123b66ad424fd48feeea9ef8f92d97e1e65) — docs: record integration-test migration to prepared snapshots
+
+## PR #71 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/71/files).
+
+- 2026-11-30T04:47:55Z · [`d28d4735e170`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d28d4735e170d29572fa60a77ac1b9fa9608bef3) — fix: schedule shared prediction collection around true matchday rollover
+- 2026-11-30T04:48:05Z · [`88c6ef5d61a7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/88c6ef5d61a77c2261ff60c009203de34289a8cc) — fix: display only qualifying fixtures and clear stale market results on update errors
+- 2026-11-30T04:48:13Z · [`c07bfc777c11`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c07bfc777c11d6c8e3e020acf3121cef0004b414) — test: next background fetch follows actual matchday boundary and bounded retry
+- 2026-11-30T04:48:21Z · [`29b4e36998b2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/29b4e36998b20e5056bf1391f6604a60f966b6ee) — test: qualifying-only market fixtures and no stale results after failed Check
+- 2026-11-30T04:48:32Z · [`8ff9e3d94db3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ff9e3d94db3baf0420abe0e769974956ceb1ea6) — docs: diagnose live 503 rollover gap and qualifying fixtures UX repair
+
+## PR #72 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/72/files).
+
+- 2026-11-30T04:52:12Z · [`ab8dac84252f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab8dac84252faae9fad8817f11551d54e626367e) — feat(local): independent Windows BPV local host with Chrome app shortcut
+- 2026-11-30T04:52:35Z · [`68b40c001f94`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/68b40c001f9420d8b139fc32cfa4d4093e690951) — feat(local): safe Windows start stop and SQLite backup utilities
+- 2026-11-30T04:52:37Z · [`c0a3946c3604`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c0a3946c3604a12f07dea14bbfde4035a18f4849) — feat(local): safe Windows start stop and SQLite backup utilities
+- 2026-11-30T04:52:39Z · [`813dcd03a02e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/813dcd03a02ebbf3e10e30fd0e199fd5fe5092f2) — feat(local): safe Windows start stop and SQLite backup utilities
+- 2026-11-30T04:52:41Z · [`7f27811139d0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7f27811139d00f95d2ea6d5cd771ef4ba138d3ab) — feat(local): safe Windows start stop and SQLite backup utilities
+- 2026-11-30T04:52:43Z · [`f2f909e6aabf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f2f909e6aabfe37ee0427278c343f0dd94b84951) — feat(local): safe Windows start stop and SQLite backup utilities
+- 2026-11-30T04:52:53Z · [`434cc57bce74`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/434cc57bce74fe99408cdcd2db034973b6af9303) — chore(local): exclude local data accounts logs and virtualenv from Git
+- 2026-11-30T04:52:56Z · [`8f6dcfd02de1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f6dcfd02de11275cc3820be10b4e4959f7b0d34) — fix(local): define app launcher before use and tolerate quoted process arguments
+- 2026-11-30T04:53:09Z · [`d82ec7216449`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d82ec7216449356b7f18fa14eb7aa44acdf96d30) — docs(local): Windows fallback setup usage migration limitations and costs
+- 2026-11-30T04:53:29Z · [`b4b690daa537`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b4b690daa537503685d51e92333a9eb0a029a420) — test(local): guard independent Windows app launchers, backups and security
+- 2026-11-30T04:53:42Z · [`cb2c71b8dca0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cb2c71b8dca065d25b886658c93b8d3d48b3be10) — docs: handover Windows local contingency and Railway Hobby cost risk
+
+## PR #73 — MERGED
+
+**Original commits:** 18 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/73/files).
+
+- 2026-11-30T05:08:24Z · [`49e69f317342`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/49e69f317342a46f3ae8a30233d5ed2ff4593277) — ui: hide empty VIP H2H rail and remove unscheduled archived research filler
+- 2026-11-30T05:08:30Z · [`502f63979607`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/502f63979607f1aa75031451edbd302a69eae759) — style: ensure empty VIP research panels stay hidden in every theme
+- 2026-11-30T05:09:25Z · [`33cfe3e0d78f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/33cfe3e0d78f0ef133a3cb353e94f6603d5ae8a0) — docs: provide Git-free Windows local installation for PowerShell 5.1
+- 2026-11-30T05:10:34Z · [`8ab1627fe804`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8ab1627fe804c85982549cb6b8753431a250be72) — feat: record seasonal Pattern Test candidates and gate market replacement on forward verification
+- 2026-11-30T05:10:54Z · [`ae9579724c2c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae9579724c2c635fac2f17c3db20d720a34b31b9) — feat: monitor all current-season candidate odds before promotion, surface Red Folder surges
+- 2026-11-30T05:11:09Z · [`5bf9deec532e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5bf9deec532e56cb766ac9d8f4766ebb6d0930a2) — feat: run season-local prospective Pattern Test monitor inside single shared collector
+- 2026-11-30T05:11:20Z · [`1de881c69c98`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1de881c69c980005ba14a62a7c4aa57443a412d1) — feat: auto-feature strongest prospectively screened adaptive picks alongside reviewed H2H
+- 2026-11-30T05:11:42Z · [`9f69676788b2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9f69676788b2f6916c5868538926cca74895efe5) — feat: expose safe market regime state to users and full forward monitor only to admin
+- 2026-11-30T05:11:57Z · [`4705d62f5776`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4705d62f5776bfc7f1559725c0da2659ecdfdf4f) — ui: clearly distinguish legacy predictions from forward-observed Pattern Test shifts and Red Folder warnings
+- 2026-11-30T05:12:09Z · [`cddf4d1c2ce0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cddf4d1c2ce02a7550be4fb35b121578d3db8232) — ui: hide empty VIP shortlist and label prospectively screened Pattern Test selections
+- 2026-11-30T05:12:30Z · [`8d2cc36e8660`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8d2cc36e8660d5f54158ff8c6fb074fa43e433b8) — test: forward-only promotion, repeat-round idempotency, season reset and fallback
+- 2026-11-30T05:13:24Z · [`504a7a0af3a3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/504a7a0af3a36764172c651caa9c044972f67336) — test: hide empty VIP sidebar and show only evidenced adaptive monitoring warnings
+- 2026-11-30T05:13:50Z · [`e802918f1166`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e802918f1166e6c6946d63bbb3a40458729d89cf) — feat: carry factual Red Folder odds and selection-surges warnings onto still-active legacy fixtures
+- 2026-11-30T05:13:58Z · [`9be73436fcd5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9be73436fcd564e1d66e1106ff59b7839455c05d) — ui: show Red Folder warnings on both legacy and promoted adaptive selections
+- 2026-11-30T05:14:15Z · [`6a6cf49515c3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6a6cf49515c39735573e1b83bb21be38fab2bac9) — docs: handover adaptive market forward validation, VIP H2H cleanup, Git-free installation and Railway trial risks
+- 2026-11-30T05:15:52Z · [`e66eb95730cb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e66eb95730cb2584cb58d9875f247d648a94eba2) — test: no longer require archived H2H sidebar filler after approved UX removal
+- 2026-11-30T05:15:55Z · [`e65519a73496`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e65519a734965f2c03f978f8e47a3117a5180030) — style: keep theme CSS last to preserve intentional theme overrides
+- 2026-11-30T05:16:30Z · [`c23621d36f3f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c23621d36f3f6953d002fa835ec131932ced734e) — fix: deduplicate exact fixture/market when validated regimes shift across market families
+
+## PR #74 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/74/files).
+
+- 2026-11-30T05:31:28Z · [`4e8509e80e3a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4e8509e80e3a4312cf8a561e7ce4a61011849571) — fix(local): probe real installed Python, bypass stale 3.13t launcher, recover incomplete venv safely
+- 2026-11-30T05:31:40Z · [`d513f5d30fdf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d513f5d30fdfc678ae7a19d6d9d07009fded101d) — fix(local): pass selected Python version as an explicit PowerShell 5.1 native argument
+- 2026-11-30T05:31:49Z · [`76f67436ff64`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/76f67436ff6464d5d21802daa175b0082dc231e3) — docs(local): recover PowerShell 5.1 from stale Python 3.13t path without Git or deleting data
+- 2026-11-30T05:31:56Z · [`a2150f3ff9c6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a2150f3ff9c677a0f5b17cca6773770baac01d8b) — test: broken Windows py launcher fallback and non-destructive venv recovery
+- 2026-11-30T05:32:08Z · [`0ef9645a53be`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0ef9645a53bea56b888394bd88791f0be83dcbcc) — docs: log confirmed Windows 3.13t missing-executable failure and safe Git-free recovery
+
+## PR #75 — MERGED
+
+**Original commits:** 7 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/75/files).
+
+- 2026-11-30T05:50:45Z · [`671eabc5e69e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/671eabc5e69e7be4514007d6f3e5c529615eafd5) — fix: make Pattern Test exclusive source for current Overs, Unders and BTTS with unvalidated observation labels
+- 2026-11-30T05:50:52Z · [`6883a0bbf5d4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6883a0bbf5d4efc0ec96796272ceae6bc8b7aac0) — fix: never resurrect legacy markets if Pattern Test monitoring raises an exception
+- 2026-11-30T05:51:08Z · [`64bb367efbb8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/64bb367efbb8fd2bb46362b1fa88825121ceb654) — ui: clearly label Pattern Test observations and stop ranking legacy signal confidence in Overs/Unders/BTTS
+- 2026-11-30T05:51:21Z · [`fb821e5ff964`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fb821e5ff964a4c22aef6fe9c382c19557a6256a) — test: Pattern Test observations replace all legacy goal and BTTS signals while 1X2 remains
+- 2026-11-30T05:51:36Z · [`da17c914f1fc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/da17c914f1fc6457cb93a0b81649fa69a6e7666a) — docs: record explicitly agreed Pattern Test exclusive market source and observation-only labeling
+- 2026-11-30T05:52:45Z · [`b9e694856dba`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b9e694856dbac9327081c23b420c2c014bc72555) — test: assert updated explicit non-guarantee language for observation-only Pattern Test picks
+- 2026-11-30T05:53:47Z · [`62452f60867b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/62452f60867bfc08322eba886146f2aa72600a2c) — test: replace obsolete legacy-fallback assertion with explicit Pattern Test only statement
+
+## PR #76 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/76/files).
+
+- 2026-11-30T06:23:44Z · [`f2d5320f60bc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f2d5320f60bcd86561ca91cab25a809ea23f979f) — fix: reuse admin Pattern Test historical-season selector from shared settled SQLite archive
+- 2026-11-30T06:24:00Z · [`150b5d55c30f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/150b5d55c30f437494583a35c18bf27836c04353) — fix: publish same verified next-round selections as admin hunter while freezing each candidate for forward checks
+- 2026-11-30T06:24:16Z · [`666ebae246e6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/666ebae246e65bc29e07a312740276368962818b) — test: admin Pattern Test parity, observation labeling and verified fixture guard
+- 2026-11-30T06:24:30Z · [`4fc432942626`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4fc4329426260c4e2300faab757896456cec58fc) — docs: diagnose admin/user Pattern Test mismatch and historical-season parity fix
+- 2026-11-30T06:26:19Z · [`a05ec5eded5d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a05ec5eded5dc123ef019b9e374c68bcef39f243) — fix: summarize admin candidate tuples correctly and preserve validation status
+- 2026-11-30T06:26:28Z · [`444427f601fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/444427f601feca671d6435a8f3c02aa7b11f9039) — test: season reset permits empty candidate freeze table until a rule is chosen
+
+## PR #77 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/77/files).
+
+- 2026-11-30T06:29:06Z · [`fa67582d1b84`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fa67582d1b84a3d0ed681ed19ada6ef45aa84b83) — ops: log non-sensitive Pattern Test candidate counts and exact report source per prepared matchday
+- 2026-11-30T06:29:14Z · [`3e8b8a2ae8b5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3e8b8a2ae8b5967efe3d851ad674bfbe2d8829dd) — test: ensure source- and market-count logging survives collector refactors
+- 2026-11-30T06:29:24Z · [`585bbb8dfcdd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/585bbb8dfcdd44e922b4db565c2a5479d000a6bd) — docs: note admin-equivalent candidate source diagnostics and production verification
