@@ -3672,3 +3672,22 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
  }
  :root[data-bpv-theme] .bpv-admin-footer{margin-top:18px;padding:14px}
 }
+
+
+/* Mobile admin header only: slide away on downward scrolling, return upward.
+   Hidden state never expands the page or blocks content under the sticky bar. */
+@media(max-width:760px){
+ :root[data-bpv-theme] .bpv-admin-nav:not(.menu-open){
+  transition:transform .2s ease-out,opacity .2s ease-out;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav.bpv-nav-hidden:not(.menu-open){
+  transform:translate3d(0,calc(-100% - 12px),0);
+  opacity:0;pointer-events:none;
+ }
+ :root[data-bpv-theme] .bpv-admin-nav.menu-open{
+  transform:none!important;opacity:1;pointer-events:auto;
+ }
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+ :root[data-bpv-theme] .bpv-admin-nav{transition:none!important}
+}

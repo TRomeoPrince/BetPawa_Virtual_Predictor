@@ -22,7 +22,7 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn('id="logout"',ADMIN.split('<footer class="bpv-admin-footer"',1)[1])
         self.assertEqual(ADMIN.count('id="logout"'),1)
         self.assertIn('class="bpv-admin-menu-body"',ADMIN)
-        self.assertIn('/bpv-themes.css?v=admin-mobile-menu-20261201',ADMIN)
+        self.assertIn('/bpv-themes.css?v=mobile-auto-hide-20261201',ADMIN)
         for section in ("clients","purchases","win-proofs","pattern-test","security"):
             self.assertIn('data-tab="'+section+'"',ADMIN)
 
@@ -35,6 +35,24 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn("if(bpvAdminNav.contains(event.target))return;",ADMIN)
         self.assertIn("other.open=false",ADMIN)
         self.assertIn("if(group&&!window.matchMedia('(max-width:760px)').matches)",ADMIN_HOME)
+
+    def test_mobile_bar_hides_on_down_scroll_and_reappears_up(self):
+        self.assertIn("let bpvAdminLastScrollY=Math.max(0,window.scrollY)",ADMIN)
+        self.assertIn("const movement=scrollY-bpvAdminLastScrollY",ADMIN)
+        self.assertIn("if(scrollY<120){",ADMIN)
+        self.assertIn("if(bpvAdminScrollDistance>20){",ADMIN)
+        self.assertIn("if(bpvAdminScrollDistance< -14){",ADMIN)
+        self.assertIn("bpvAdminNav.classList.add('bpv-nav-hidden')",ADMIN)
+        self.assertIn("bpvAdminNav.classList.remove('bpv-nav-hidden')",ADMIN)
+        self.assertIn("bpvAdminNav.addEventListener('focusin'",ADMIN)
+        self.assertIn("window.addEventListener('resize'",ADMIN)
+        rules=CSS.split("/* Mobile admin header only:",1)[1]
+        self.assertIn("@media(max-width:760px)",rules)
+        self.assertIn(".bpv-admin-nav.bpv-nav-hidden:not(.menu-open)",rules)
+        self.assertIn("transform:translate3d(0,calc(-100% - 12px),0)",rules)
+        self.assertIn("opacity:0;pointer-events:none",rules)
+        self.assertIn(".bpv-admin-nav.menu-open",rules)
+        self.assertIn("(prefers-reduced-motion:reduce)",rules)
 
     def test_desktop_menu_collapses_when_cursor_leaves(self):
         # Mouse/pen users can leave the dropdown without having to click again.
