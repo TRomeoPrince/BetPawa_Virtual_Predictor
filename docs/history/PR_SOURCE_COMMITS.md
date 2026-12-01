@@ -1403,3 +1403,51 @@
 
 - 2026-11-30T21:32:37Z · [`780681c37374`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/780681c37374041712d1c4a178f38e3936a49537) — ui: VIP compact BTTS/OVERS/UNDERS family chips with expandable team choices and current win rates
 - 2026-11-30T21:32:44Z · [`2cc942ce9aa2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2cc942ce9aa2df2658e82327b65af6ad99572f0e) — test: fixture chips are market families and expanded bets retain real current-season win rates
+
+## PR #106 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/106/files).
+
+- 2026-11-30T21:49:06Z · [`5d918f17a62e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5d918f17a62ecca588374d60c5025cbee54033b5) — feat: generate cached BPV social preview JPEG for shared links
+- 2026-11-30T21:49:17Z · [`478d181077f0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/478d181077f0f8f773ba5cc83b64dd1743d2054c) — feat: expose public cacheable social-preview JPEG with GET and HEAD
+- 2026-11-30T21:49:25Z · [`cbf180e574d7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cbf180e574d78fbdb889986ad6ba8ae4c64f568a) — seo: add WhatsApp, Facebook, Telegram and X preview metadata to landing page
+- 2026-11-30T21:49:36Z · [`1e9a90ef789e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1e9a90ef789eabecb948272b981d4eebf3665724) — test: verify public JPEG preview and Open Graph metadata for WhatsApp
+- 2026-11-30T21:49:52Z · [`aac892fe79b7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/aac892fe79b78ab6cfd4b462b7d540c5647b5e13) — test: use unambiguous JPEG magic byte assertion
+
+## PR #107 — MERGED
+
+**Original commits:** 8 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/107/files).
+
+- 2026-12-01T01:05:45Z · [`4df2a4508184`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4df2a4508184c50ee74ce1b42a5d5944f19ca48b) — fix: collapse admin desktop navigation when pointer leaves or clicks away
+- 2026-12-01T01:06:48Z · [`753d813bb7bd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/753d813bb7bdf05c4931ca77964afd7b1d75f860) — fix: respond 200 to HEAD / for link-preview crawlers
+- 2026-12-01T01:07:05Z · [`9fff89ca6d33`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9fff89ca6d33577e0df5c3dbec1f2f2acb5d537d) — test: desktop navigation collapses on pointer leave without affecting mobile taps
+- 2026-12-01T01:07:12Z · [`82bdc2a7131d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/82bdc2a7131da7ac4cae3e1004cacd54d86ca304) — test: link-preview crawlers can HEAD public homepage then GET Open Graph tags
+- 2026-12-01T01:07:42Z · [`ac9fcf4b1e46`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ac9fcf4b1e468ef79b4d33b33fb1e845360a516d) — compat: use baseline JPEG preview for conservative social crawler decoders
+- 2026-12-01T01:07:51Z · [`a7fde6b9ec56`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a7fde6b9ec56b1940bc65370ce9b1d59ae03d847) — seo: place Open Graph metadata before scripts and refresh baseline JPEG preview URL
+- 2026-12-01T01:07:59Z · [`1264990e9f5a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1264990e9f5ae83635eb6a7e024e567d91321757) — test: assert refreshed WhatsApp preview URL and HEAD compatibility
+- 2026-12-01T01:09:23Z · [`bf1062a391cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bf1062a391cd5565a538e8d8dda3f177ad4515fc) — test: recognize guarded outside-click handler for mobile and desktop
+
+## PR #108 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/108/files).
+
+- 2026-12-01T01:17:38Z · [`e42171fb98b0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e42171fb98b03eb18b602390e6ec5786b1fcef60) — feat(admin): auto-hide mobile navigation on downward scroll and restore upward
+- 2026-12-01T01:17:47Z · [`0b9609f69c69`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0b9609f69c69442f41b56e2c08d45a501d736c8c) — style: mobile admin nav slides out on scroll down with reduced-motion support
+- 2026-12-01T01:17:58Z · [`1ff27c932102`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1ff27c9321029b6b45f2bfd8de85739452828406) — test: validate mobile nav hides on down-scroll and restores on up-scroll
+- 2026-12-01T01:18:16Z · [`130610993133`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1306109931331c00c839ae156668c45f754500b4) — test: assert latest admin mobile-nav CSS asset version
+
+## PR #109 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/109/files).
+
+- 2026-12-01T01:23:30Z · [`8022fe95d8c7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8022fe95d8c71621857a3dd88968ec42f01edfdf) — ui: auto-dismiss custom settings dropdowns and theme picker after cursor exits
+- 2026-12-01T01:23:40Z · [`f7557233c448`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f7557233c448eb1cb8b1e25d25481489cea2e969) — ui: close client account settings popover when pointer leaves trigger and floating menu
+- 2026-12-01T01:24:01Z · [`67df38b78eb5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/67df38b78eb5af44e901d6cd415fa45eb0694f09) — test: auto-close settings popovers with cursor grace while preserving touch and disclosure accordions
+
+## PR #110 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/110/files).
+
+- 2026-12-01T01:29:43Z · [`2885cf10e8e4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2885cf10e8e43d4ff4d1b96330803e1b18517d3f) — docs: update full BPV history through PR 109 with production snapshot, unresolved issues, and ChatGPT takeover instructions
+- 2026-12-01T01:30:21Z · [`ab7e767c0471`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab7e767c047167156f5c8fa8ddf1fead69021e1e) — docs: add fresh-ChatGPT onboarding prompt, source map and verification procedure
+- 2026-12-01T01:30:33Z · [`c886ac9d1376`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c886ac9d1376b7976c09b58998e20903c9a0ab8f) — docs: link new ChatGPT takeover guide and complete updated handover from README
