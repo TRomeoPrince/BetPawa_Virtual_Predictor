@@ -861,3 +861,102 @@
 - 2026-11-29T20:00:14Z · [`f9c39b7c2562`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f9c39b7c2562cbbd7b9122f8df96b288340f21b1) — Add accessible attachment-selection feedback: frontend/bpv-themes.css
 - 2026-11-29T20:00:17Z · [`8bf16bfd6fd2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8bf16bfd6fd2bf194e58329cdec723e10b8ea492) — Add accessible attachment-selection feedback: tests/test_frontend_js.py
 - 2026-11-29T20:03:20Z · [`db781927d8c7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/db781927d8c7905a5e5e39df0f63c3fb541a20a6) — docs: update Claude handover for BPV interactions and PR 63 deployment safeguards
+
+## PR #64 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/64/files).
+
+- 2026-11-29T20:11:22Z · [`bc13434e2cba`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bc13434e2cbae8a02b1cdb8cc3d6311d2b57e65c) — style: unify Inter and Geist Mono typography across BPV themes
+- 2026-11-29T20:11:33Z · [`70a3e7b7c291`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/70a3e7b7c291b3ee51dfb1e6591360967256d8ea) — test: cover cross-theme BPV typography loading
+- 2026-11-29T20:11:36Z · [`47cbac58abfe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/47cbac58abfedf96ac0643d5344b3d24ffe7af68) — docs: add typography release details to Claude project handover
+
+## PR #65 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/65/files).
+
+- 2026-11-29T20:15:23Z · [`a0e6f5beae0b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a0e6f5beae0bdf46843c83c9fb876140bb221575) — feat: interactive public market tour, readable plan cards, honest gallery empty state
+- 2026-11-29T20:15:38Z · [`6c7b9fc1afd7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6c7b9fc1afd7a3ceeceeaa9d3f474de98bcc704d) — test: preserve interactive homepage market tour and honest empty-state experience
+- 2026-11-29T20:15:41Z · [`30ffd37e38e2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/30ffd37e38e2d99af1c23a7662b130e90183cf58) — docs: handover homepage engagement upgrades and audit cautions
+
+## PR #66 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/66/files).
+
+- 2026-11-29T20:24:32Z · [`0cefcb48fe53`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0cefcb48fe531e70a4be087db92fd8c869792c41) — feat: move client sign-out inside accessible My Account menu
+- 2026-11-29T20:24:41Z · [`9007c87c5a92`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9007c87c5a924f5f4ddb886c19367c01be462229) — feat: move subscription management near dashboard status and remove duplicate sign-out
+- 2026-11-29T20:24:57Z · [`33f6cad87000`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/33f6cad87000eae87c564df1a25bbd05de4f77f3) — style: theme-aware responsive My Account menu and membership shortcut
+- 2026-11-29T20:25:07Z · [`87c1db0a8d08`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/87c1db0a8d0868c7b8ee29053c7c96f2e7f6a675) — fix: account menu supports collapsed sidebar, mobile and deep links
+- 2026-11-29T20:25:12Z · [`dd25dad48f3e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dd25dad48f3eccd09c34c1047d5a44818d7aec0a) — chore: refresh shared sidebar and theme assets for account menu
+- 2026-11-29T20:25:15Z · [`4e97fc798d07`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4e97fc798d074df722f2ddbaa01c6d888b53b8d6) — chore: refresh shared sidebar and theme assets for account menu
+- 2026-11-29T20:25:17Z · [`4c1ea5431807`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4c1ea543180708a3f0c646f2addf56978cb2b2e0) — chore: refresh shared sidebar and theme assets for account menu
+- 2026-11-29T20:25:25Z · [`5527641b0b47`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5527641b0b470222bbd8b00e382f35cd22032016) — test: account navigation, subscription shortcuts and guarded logout
+- 2026-11-29T20:25:36Z · [`cc338ea1add5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cc338ea1add5d1efa60002d1a77293cfd8fab94f) — docs: hand over Fahad-inspired My Account and membership navigation updates
+- 2026-11-29T20:26:52Z · [`9fa54884e628`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9fa54884e62886b7d3c3457636860bce9a6190d8) — test: recognize versioned shared theme stylesheet on client pages
+- 2026-11-29T20:26:55Z · [`e71e5b0397e0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e71e5b0397e0eb7099f34689edc5a9a2dab99244) — test: update shared client sidebar expectations for My Account menu
+
+## PR #67 — MERGED
+
+**Original commits:** 10 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/67/files).
+
+- 2026-11-29T20:41:57Z · [`fc6a7bd3c08f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fc6a7bd3c08fc8cb371d1e3c77d4c038e08e7e91) — fix: put membership first and personalize dashboard results heading
+- 2026-11-29T20:42:06Z · [`6bb19e84b31d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6bb19e84b31d52b48f58b089fe852362b235e4df) — fix: use user-facing My Workspace heading and refresh dashboard script
+- 2026-11-29T20:42:09Z · [`ce63c3859be8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ce63c3859be8c9c6a669c81d8714bf8757508e87) — test: dashboard identity and membership precede personal results
+- 2026-11-29T20:42:11Z · [`f055b4dcac46`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f055b4dcac464c0d71eb7fb95d3cfb82d126611b) — test: track dashboard-specific cache version
+- 2026-11-29T20:42:14Z · [`2cae95d12864`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2cae95d128649322bc4bc666aba16912f4aed7c6) — test: align account menu checks with dashboard cache version
+- 2026-11-29T20:42:23Z · [`fa9b1a70c23e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fa9b1a70c23e538c463d256ee780d3704faa9f92) — chore: cache-bust shared client layout for all market views
+- 2026-11-29T20:42:26Z · [`35327c2bd53c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/35327c2bd53cf3737f5d4faf811f2a3751af327d) — chore: cache-bust shared client layout for all market views
+- 2026-11-29T20:42:29Z · [`015994278355`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/015994278355ab4a737e390eaa3f0142b8db80c1) — test: verify shared dashboard script asset is refreshed
+- 2026-11-29T20:42:32Z · [`9c1c3f112668`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9c1c3f1126687b7a77df52d66c7287a5c6c0299f) — test: verify shared dashboard script asset is refreshed
+- 2026-11-29T20:42:41Z · [`c356d3b778b0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c356d3b778b00cbe5fb6d9ef1901ab74ff67261a) — docs: explain mobile dashboard ordering bug and customer-facing label corrections
+
+## PR #68 — MERGED
+
+**Original commits:** 8 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/68/files).
+
+- 2026-11-29T21:26:24Z · [`68fd2166df95`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/68fd2166df956bd9474d8b4aafcc7e1f5f7b162d) — feat: anchored account popover with avatar and responsive portal
+- 2026-11-29T21:26:38Z · [`9cab08cd29e0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9cab08cd29e0e724ab19ef5eb97995d6590e8e8b) — style: themed floating account card, pointer, avatar and motion
+- 2026-11-29T21:26:46Z · [`36f8c4e0d234`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/36f8c4e0d234957d0c97719e623bf93e521812b2) — chore: refresh account menu assets on client pages
+- 2026-11-29T21:26:48Z · [`d0cb5e598005`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d0cb5e598005810dc9390e4fa686fb9e3197d84b) — chore: refresh account menu assets on client pages
+- 2026-11-29T21:26:51Z · [`beade17a20bf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/beade17a20bff283f3d37c4a9c36b02912e9481b) — chore: refresh account menu assets on client pages
+- 2026-11-29T21:27:05Z · [`ae48df701ca4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae48df701ca4428e79e8eb1f757b1221056be195) — test: verify floating account anchoring and updated assets
+- 2026-11-29T21:27:07Z · [`dcba213dfab8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dcba213dfab8224800976287eff07daaac0f137e) — test: verify floating account anchoring and updated assets
+- 2026-11-29T21:27:19Z · [`554e8cda5432`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/554e8cda54328b44b17ddc18f52d1088a8a05937) — docs: document floating account menu architecture and QA
+
+## PR #69 — MERGED
+
+**Original commits:** 9 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/69/files).
+
+- 2026-11-30T03:57:47Z · [`dbb0cc4591b2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dbb0cc4591b27d21cacd11cb05b06f5a6fa78d9b) — feat: learn seasonal odds range from observed Pattern Test quotes
+- 2026-11-30T03:57:55Z · [`805b9bf5246c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/805b9bf5246c52a5934305b4f1f38c45ecac8240) — feat: annotate current-season Pattern Test odds on hunt and refresh
+- 2026-11-30T03:58:05Z · [`5fa8c51b8bf3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5fa8c51b8bf3293619feff073afb976406effd8e) — ui: show non-blocking Red Folder odds warnings in Pattern Test
+- 2026-11-30T03:58:16Z · [`93efccac20a4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/93efccac20a461e6177a6f79cfe84f602c3dee01) — test: season-only odds learning, both directions and quote validation
+- 2026-11-30T03:58:39Z · [`e3c3e19a449e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e3c3e19a449e06d7b4caca54777f56356dd8d619) — docs: record season odds monitoring decisions, Railway/Neon audit and safeguards
+- 2026-11-30T03:59:41Z · [`25abda3b2775`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/25abda3b2775004cde1a7bf02828c457cf000160) — refine: Red Folder detects exceptional upward odds changes over current-season history
+- 2026-11-30T03:59:48Z · [`f4a16b75befe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f4a16b75befeb0fe6e20e91a4cb126d28a36b447) — test: exceptional odds declines remain visible but are not Red Folder alerts
+- 2026-11-30T03:59:50Z · [`067cc24cd8b5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/067cc24cd8b547f541b60363805988b388b9342f) — ui: label Red Folder specifically as upward current-season odds anomaly
+- 2026-11-30T04:00:00Z · [`9e8678b29bf1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9e8678b29bf1a46174a134466ede45cc2bdf955e) — docs: clarify full-season baseline and increase-only Red Folder policy
+
+## PR #70 — MERGED
+
+**Original commits:** 20 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/70/files).
+
+- 2026-11-30T04:24:01Z · [`deeba27c38ee`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/deeba27c38ee5551d98490d68411638e698c9e2a) — feat: prepare shared matchday predictions asynchronously with bounded polling
+- 2026-11-30T04:24:14Z · [`b0f67a9545e7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b0f67a9545e7745789c9305f41e47f762feff037) — feat: authenticated checks read shared prepared market snapshot instead of fetching provider
+- 2026-11-30T04:24:26Z · [`4ff136e1fd4f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4ff136e1fd4f1004f848bfd52555696cbb4e79f5) — ui: retain Check interactions and display actual prepared snapshot timestamp
+- 2026-11-30T04:24:29Z · [`a66f1f1a01c5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a66f1f1a01c51e7a3c3b68b0708799828ee6fb9f) — ui: clarify automatically prepared VIP screened recommendations
+- 2026-11-30T04:24:43Z · [`8140eb9ff384`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8140eb9ff384c22cff04993d4daf25d467bc17a9) — fix: preserve free-access exclusion of experimental Double Chance market
+- 2026-11-30T04:24:45Z · [`7faa774058df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7faa774058df1e25f0a2088eeaa732fbccb7d7c1) — fix: preserve current-round VIP Double Chance research in shared snapshot
+- 2026-11-30T04:24:55Z · [`bee8e680f0e7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bee8e680f0e7a2dc415164684ddb06f17f56edee) — test: shared prepared snapshots, expiry and bounded persistence
+- 2026-11-30T04:25:12Z · [`b87187f48f42`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b87187f48f422a2163ff2122ea5ea32f0f880b47) — docs: handoff shared background predictions and automatic VIP shortlist architecture
+- 2026-11-30T04:25:33Z · [`46fdcbd9bf9d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/46fdcbd9bf9da0a9636a70197e167277d1ff6d5d) — security: keep VIP experimental 1X2 selections outside shared public recommendations
+- 2026-11-30T04:25:36Z · [`96d9ace8463e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/96d9ace8463ef972700f3ed7ee1f43c6f3e8031c) — security: only VIP 1X2 Check receives separate experimental picks
+- 2026-11-30T04:25:43Z · [`7df286d705c6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7df286d705c647b462cac7a572d2f75b422fc17d) — test: experimental 1X2 remains separate from normal preview and recommendation snapshot
+- 2026-11-30T04:25:46Z · [`185bccaa76ff`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/185bccaa76ff49c599110f9e6b5902cf1e32723c) — docs: document separation of private experimental picks in prepared cache
+- 2026-11-30T04:26:09Z · [`0c2f5f72867e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0c2f5f72867eb170a8da0f3132e413eb59ff3b26) — ui: rank automatic VIP shortlist by screened validation win rate then sample size
+- 2026-11-30T04:26:39Z · [`71719f74838b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/71719f74838b1b4b6dcb62287a0ac447bb16045f) — docs: specify highest screened VIP hit-rate ranking and automatic presentation
+- 2026-11-30T04:27:30Z · [`93151d3dc133`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/93151d3dc133efbbac3210359f93a9beae5bf6a5) — test: validate private-strategy filtering from prepared market snapshot
+- 2026-11-30T04:27:32Z · [`508ab6448a80`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/508ab6448a8098027a3a337c55812b1591c22203) — test: recommended API preserves separate private DC research from shared snapshot
+- 2026-11-30T04:27:35Z · [`31c123a6b609`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/31c123a6b6098b731205cc33e155fbb9ff43680b) — test: enforce Free Access when predictions come from shared cache
+- 2026-11-30T04:27:41Z · [`76362fee7213`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/76362fee721343978901e10d0394e0436b4230d8) — test: saved VIP 1X2 picks come from separate prepared experimental selections
+- 2026-11-30T04:27:43Z · [`99cdec2ad274`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99cdec2ad274568d1c8747341af62cdcdcabbcf7) — test: top VIP picks remain validated and current under prepared snapshots
+- 2026-11-30T04:27:53Z · [`7fb81123b66a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7fb81123b66ad424fd48feeea9ef8f92d97e1e65) — docs: record integration-test migration to prepared snapshots
