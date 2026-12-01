@@ -1146,3 +1146,62 @@
 - 2026-11-30T12:36:10Z · [`98c6cd9307d0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/98c6cd9307d0a95d911e2d8d09798a2047330ab4) — test: align legacy Win Proof expectations with honest new gallery and attribution behavior
 - 2026-11-30T12:36:14Z · [`dce44bcbde8e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dce44bcbde8eb8b77e6fe01e4e1c2243a7a9c9d1) — test: align legacy Win Proof expectations with honest new gallery and attribution behavior
 - 2026-11-30T12:37:31Z · [`7341cfaac8e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7341cfaac8e3a20be767fb0c2cbba47a4ef22820) — test: gallery visibility is now controlled by shared windowEl after real API response
+
+## PR #85 — CLOSED / NOT MERGED
+
+**Original commits:** 2 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/85/files).
+
+- 2026-11-30T12:39:05Z · [`35c19a7a33a6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/35c19a7a33a64c7f038af2de8b9b4d0558e46a5f) — fix(win-proof): align public and admin attribution with approved owner source
+- 2026-11-30T12:39:08Z · [`ea8b37269af3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ea8b37269af3ecbedf5e474a4d7e36e26b680acc) — fix(win-proof): align public and admin attribution with approved owner source
+
+## PR #86 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/86/files).
+
+- 2026-11-30T13:20:16Z · [`3bfdd6a4131f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3bfdd6a4131fba594fbfb126bf8f01071a35fa1b) — ui(win-proof): hide owner card labels, retain genuine contributor captions
+
+## PR #87 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/87/files).
+
+- 2026-11-30T13:22:52Z · [`99c5f7a03681`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99c5f7a03681779fceb970467caacaf534ec5ce9) — feat(ui): observe performance cards and pulse only real statistic changes
+- 2026-11-30T13:22:54Z · [`61100c587457`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/61100c5874575be1154c2a5ac1822ca58c1dbf9b) — feat(ui): themed flowing accent and orbit borders on performance cards
+- 2026-11-30T13:23:03Z · [`8c41f0ba80e4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8c41f0ba80e471212481f1f0f45cc5ed881db146) — test(ui): verify four animated stats honor themes and real data updates
+
+## PR #88 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/88/files).
+
+- 2026-11-30T14:07:55Z · [`fe4e3ef23e64`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fe4e3ef23e64aca457f1863c0120125fa582583d) — security: publish scoped independent BPV ownership challenge for Claude verification
+- 2026-11-30T14:08:04Z · [`e461304d367d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e461304d367d1bc9d50ba06b384750ebfbb27bcd) — security: serve public site-control proof at well-known URL without exposing credentials
+- 2026-11-30T14:08:12Z · [`7304cb95c892`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7304cb95c8928e70c2d94c29d5d84fbe38f21e84) — test: public ownership verification file and non-destructive scope notice
+- 2026-11-30T14:08:23Z · [`9ab52d7abcb4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9ab52d7abcb4be4afd2375e5f5a94bb3c7f8ec0c) — docs: site-control challenge and safe scope for external security assessment
+
+## PR #89 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/89/files).
+
+- 2026-11-30T14:29:59Z · [`8a0ea18f9893`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8a0ea18f989322ae255c99e5d1ccae062abd271c) — security: enforce anti-framing headers, staged CSP and centralized write origin protection
+- 2026-11-30T14:30:28Z · [`2ff4f3e87d12`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2ff4f3e87d12b8770aea4510668ecc7664c84a74) — security: refuse malformed and active-action PDFs while preserving private proof download
+- 2026-11-30T14:30:49Z · [`d7ae591e21bd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d7ae591e21bd8abfe535bcbc97c20b48a57e5346) — fix: properly match PDF version decimal point
+- 2026-11-30T14:31:03Z · [`6c17287b5e32`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6c17287b5e32b3bd1fb09c529e1599dca97372a8) — test: CSP, browser-origin validation, safe HSTS and active-PDF receipt rejection
+- 2026-11-30T14:31:34Z · [`ad5c57044109`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ad5c57044109fc90d1ea4afac28742f9a1533180) — docs: security audit, origin exposure, safe CSP rollout, upload protections and Railway change plan
+
+## PR #90 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/90/files).
+
+- 2026-11-30T14:51:12Z · [`1b59df484a06`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1b59df484a06689eedeaafcdd3c80cb34163d20d) — feat: select four newest approved community proofs, prioritize distinct contributors and exclude owner proofs
+- 2026-11-30T14:51:22Z · [`6c0a588daa7a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6c0a588daa7a6d2493024d389f1554d46eaf9ff2) — api: include rotating latest approved community highlights alongside scrolling win proof gallery
+- 2026-11-30T14:51:46Z · [`6de9e8f5838e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6de9e8f5838ee18e77e1e8e72c2023187f7e6b5d) — ui: prominent four-card genuine community highlights beneath moving gallery, theme-aware and auto-refreshing
+- 2026-11-30T14:52:00Z · [`3789c9526ad1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3789c9526ad10f69f897473b8be062f1b81a92f1) — test: community features only approved non-owner submissions, recent approvals replace older and rejection removes
+- 2026-11-30T14:52:16Z · [`6e91300fc739`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6e91300fc739e9da6b343be103395a754da2727f) — test: responsive community-only homepage proof grid and automatic approved-item refresh
+- 2026-11-30T14:52:30Z · [`0b5ba30d23bb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0b5ba30d23bb71e8537215d9a00de07693b3d8b0) — docs: homepage community screenshot highlights, approved-only replacement and owner attribution policy
+
+## PR #91 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/91/files).
+
+- 2026-11-30T16:35:14Z · [`c273947ae694`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c273947ae6949a1e497f224d310b0c5832697c51) — fix: readable per-market High Alert disclosure outside admin selection grid/checkbox, with actual odds facts
+- 2026-11-30T16:35:23Z · [`320ddba31e63`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/320ddba31e6379aee5c156e81e3a85feb0cb128d) — test: admin warning independently expandable, correct wording, evidence and no checkbox interference
+- 2026-11-30T16:35:35Z · [`ae8c8a335870`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae8c8a3358704b325a1d2cc3940896c71e64f43c) — docs: record admin High Alert copy, grid-wrapping root cause and noninteractive checkbox fix
