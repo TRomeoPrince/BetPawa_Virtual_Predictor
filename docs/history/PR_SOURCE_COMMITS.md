@@ -766,3 +766,98 @@
 - 2026-11-29T15:28:08Z · [`ff0d8e5013c4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ff0d8e5013c4322083001a020962f40e39054869) — docs: add current personal My Combo pattern selections and official outcome tracking to Claude handover
 - 2026-11-29T15:28:35Z · [`1c4dbecebbbb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1c4dbecebbbb97df5bef6a448e45ad5e3482baeb) — Tag Pattern Test combo entries for targeted multi-league settlement without affecting legacy picks
 - 2026-11-29T15:28:44Z · [`8f576b63b622`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f576b63b6222dc74df583582055f2d79756abe1) — Preserve existing picks refresh behavior and additionally grade Pattern Test combos from exact settled rounds
+
+## PR #57 — MERGED
+
+**Original commits:** 16 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/57/files).
+
+- 2026-11-29T16:42:02Z · [`3bb73eb4fc83`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3bb73eb4fc83d32d71486b3d6d0c93dd415288ea) — Persist verified league per Premium pick and preserve legacy records, newest first
+- 2026-11-29T16:42:26Z · [`fb25d7101c1f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fb25d7101c1fe4efa6c25a9727670bfe6e9c5ecd) — Retain source fixture position for robust cross-league Premium results matching
+- 2026-11-29T16:42:49Z · [`1e35435fd69d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1e35435fd69d4ffdd81b2094bb19ad0849051ed8) — Persist Premium settlement grades, match source league/position, and retain recent history
+- 2026-11-29T16:43:11Z · [`b143176768ed`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b143176768ede4ea22cc320cbd08b3098d715388) — Replace stale November 13 banner with actual Premium pick dates and leagues; show recent history
+- 2026-11-29T16:43:34Z · [`e5ff9c0cd876`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e5ff9c0cd8761e74e93475fc9c1110f730e1372c) — Test cross-league Premium settlement and durable grades across restarts
+- 2026-11-29T16:44:29Z · [`f8f39531c539`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f8f39531c539f6e0f203fefd17ff6657cf5c84ae) — docs: record Premium Picks stale date and cross-league settlement root causes and fix
+- 2026-11-29T16:44:58Z · [`9663949c8b7d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9663949c8b7dcb3625160d531f05717317edd7f6) — Preserve snapshot iteration ordering and original EAT status contract
+- 2026-11-29T16:45:02Z · [`15b80236f41c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/15b80236f41c49468207ca164857d3dc810d1d9f) — Assert cross-league round requested alongside preserved historical picks
+- 2026-11-29T16:45:05Z · [`ffdacd3f6ce1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ffdacd3f6ce133292aec38800b423f2e645acdb8) — Sort Premium pick rows newest-first in UI without changing snapshot API
+- 2026-11-29T16:46:04Z · [`8de538a6c37d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8de538a6c37d27768948d946c75dd7e49ce6cf09) — Expose league in manual Premium Picks publisher for accurate cross-league settlement
+- 2026-11-29T16:46:07Z · [`a819f7a04281`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a819f7a0428171129d45a9f6893e0547ac287047) — Accept optional league in Premium Picks admin publish/edit API
+- 2026-11-29T16:46:36Z · [`711cffba31d7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/711cffba31d7a221fe25270d971fb3ec4f25c708) — Update Premium tests for 30-day audited history and nullable stored FT score
+- 2026-11-29T16:46:49Z · [`4d6c7aa3ccd2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4d6c7aa3ccd20ad6eb0bcd3fc56b8b8f88a42aa7) — Invalidate stored Premium grade when admin edits fixture identity or selection
+- 2026-11-29T16:48:03Z · [`6e4a479e7038`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6e4a479e7038f24a144f5c05250ea4a7e8634643) — Keep older Premium picks in optional history while showing today's picks by default
+- 2026-11-29T16:48:28Z · [`964bfff80ac0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/964bfff80ac06766c1d5c39a56e0b90eb4ec3a9f) — Prioritize current settlement and stop unnecessary week-old source polling
+- 2026-11-29T16:48:49Z · [`1ee68e698109`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1ee68e698109e00769942b575152c9a2804d7ea7) — docs: describe Premium current/history split, manual league selection and durable outcomes
+
+## PR #58 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/58/files).
+
+- 2026-11-29T17:25:45Z · [`a8e8941649bd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a8e8941649bd50e3477dcf540ee75487b323b870) — Add dedicated Latest Picks and Past Results tabs; show only most recent round with settled FT results
+- 2026-11-29T17:26:00Z · [`7bcede208b96`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7bcede208b9648cfa204e1bd50ae8ea69015a196) — Test VIP tab structure and exact newest matchday selection
+- 2026-11-29T17:26:14Z · [`c6df49572889`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c6df495728893cee795f801ffef0bc7131162936) — docs: record VIP latest-round tab, separate Past Results and post-settlement visibility
+
+## PR #59 — MERGED
+
+**Original commits:** 7 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/59/files).
+
+- 2026-11-29T17:41:28Z · [`5122008f5355`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5122008f53558a6a8e0d4d6aef0e5a78c5843009) — Keep public 50k fixture cap while supporting bounded server-owned historical batches
+- 2026-11-29T17:41:50Z · [`6b8970c97d03`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6b8970c97d035a76b0724c366a0960d39111c8e6) — Normalize bounded trusted settled archive beyond 50k; restrict to source seasons and chosen leagues
+- 2026-11-29T17:42:23Z · [`911af83afe58`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/911af83afe58f6018d9f6440c8e366c083eb64cd) — Unify client dashboard sidebar, stats and recommendation layout across every theme; retain palette variations
+- 2026-11-29T17:42:47Z · [`44d535228096`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/44d5352280960e12935828663e3070731aa4422c) — Document unified dashboard structure independent of selected color theme
+- 2026-11-29T17:42:59Z · [`4eac549bec8b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4eac549bec8b735b2c381ca8c38448ef5c1a477f) — Cover 50k public analysis limit, trusted cache capacity and selected league filtering
+- 2026-11-29T17:43:10Z · [`cf9fb256effd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cf9fb256effdc9d6162060bfe2b919402258451c) — Protect unified BPV feature layout for every color theme
+- 2026-11-29T17:43:27Z · [`815359c5c2ed`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/815359c5c2ed522224c44bb7460266f614ee908d) — docs: explain 50k historical cache failure and cross-theme workspace parity
+
+## PR #60 — MERGED
+
+**Original commits:** 10 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/60/files).
+
+- 2026-11-29T17:58:40Z · [`c636316de12f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c636316de12f54ff5dae902669cf2e8d6ab59826) — Add persistent desktop sidebar minimize and expand controls across BPV themes
+- 2026-11-29T17:58:56Z · [`b7111273fa07`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b7111273fa0741970bb71283ff450a63f761d04b) — Add theme-aware hover, press, refresh spinner and compact sidebar styling
+- 2026-11-29T17:59:10Z · [`879be67c2144`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/879be67c214407e18b892a5dc330f775ca08baa4) — Provide shared accurate async refresh animation and immediate click feedback for every BPV theme
+- 2026-11-29T17:59:46Z · [`c90372eaa207`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c90372eaa20768614189f77f40a7c3ebbe42e475) — Show league for every VIP pick in latest and past results; animate dashboard refreshes
+- 2026-11-29T17:59:59Z · [`d7145dec0f61`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d7145dec0f616f5149d11eb56dda543b3945c2fb) — Animate genuine async refresh actions without changing business logic
+- 2026-11-29T18:00:02Z · [`d91d0df23a61`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d91d0df23a61145e38bfaf58f2a13120c5df4b52) — Animate genuine async refresh actions without changing business logic
+- 2026-11-29T18:00:05Z · [`3743584a9abe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3743584a9abeea6ca1af1aeab4b5b032035a01b0) — Animate genuine async refresh actions without changing business logic
+- 2026-11-29T18:00:17Z · [`3f329f32fa34`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f329f32fa341d96125d00366fad426a69e79937) — Test consistent UI feedback, collapsible sidebar, VIP league labeling, and refresh states
+- 2026-11-29T18:00:34Z · [`ec9679c376d6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ec9679c376d662895a4d727a8ba22ea8084d3c24) — docs: hand over interaction design, collapsible sidebar and per-pick league labeling
+- 2026-11-29T18:01:26Z · [`c98a48790014`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c98a48790014e6f314109760bc2109e5f8528b97) — Update navigation regression to verify accessible collapsible sidebar labels
+
+## PR #61 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/61/files).
+
+- 2026-11-29T18:24:03Z · [`229852d18b8d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/229852d18b8d2b594ac762469b3af71d893cddd2) — Introduce accessible theme-aware dialog, input and notice UI for BPV confirmations
+- 2026-11-29T18:24:17Z · [`a1eb3479f67f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a1eb3479f67fab995965e5d8efd2bdfcff794019) — Style responsive, theme-aware approval, warning, and input dialogs with accessible focus
+- 2026-11-29T18:25:16Z · [`6ff68b02ab9f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6ff68b02ab9f9b799a881d599e765968872c96bc) — Remove Premium publish popup; upgrade all admin browser confirmations and inputs to theme-aware dialogs
+- 2026-11-29T18:25:28Z · [`21ef09461384`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/21ef09461384ad8ee1165395b739f4ce2c99e2fc) — Use unified theme-aware dialogs in client and picks interactions
+- 2026-11-29T18:25:30Z · [`b09a82368d9f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b09a82368d9f2ffd5163a949c5b206630075746d) — Use unified theme-aware dialogs in client and picks interactions
+- 2026-11-29T18:25:33Z · [`0959822f3065`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0959822f306539028110dcae20e0cef36032be73) — Use unified theme-aware dialogs in client and picks interactions
+- 2026-11-29T18:25:54Z · [`22528ad794ab`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/22528ad794abcfcb22ead5064eae783a3d48a7bd) — Assert direct Premium publication and themed dialogs replace blocking browser prompts
+- 2026-11-29T18:26:08Z · [`c66e77b9178d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c66e77b9178d3d9c6fcdbd8ca7dacdb3b6112741) — docs: record direct Premium publishing and themed confirmation dialog changes
+- 2026-11-29T18:26:47Z · [`3e50020e53df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3e50020e53df7efe28ef3c7dfdaf80b6e16d5ff5) — Use theme-aware confirmation before referral-wallet VIP purchase
+- 2026-11-29T18:26:57Z · [`40e01549efc3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/40e01549efc31b2826a533eae5cd29efb80da020) — Detect native browser prompts in all key frontend pages, including VIP wallet checkout
+- 2026-11-29T18:28:05Z · [`3f7d18d82e31`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f7d18d82e31badb75d6fb15e5a51bf2b0148ae0) — Add busy animation during direct premium publication and correct singular market label
+
+## PR #62 — MERGED
+
+**Original commits:** 9 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/62/files).
+
+- 2026-11-29T19:30:09Z · [`a449bab21272`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a449bab212723a723e273eb5aab5e8fba601b5a1) — Introduce shared live toast, navigation progress, connectivity feedback, button ripples, field validation and back-to-top
+- 2026-11-29T19:30:27Z · [`5a2bcce14dd8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5a2bcce14dd842711c3e5fd15186271d8c5ab72d) — Style sitewide live UI toasts, progress, ripple feedback, forms, cards, tables and accessible motion preferences
+- 2026-11-29T19:30:46Z · [`be4bac97854b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/be4bac97854bd33cc4b5bff457ab5c3ebb27268d) — Surface immediate, accessible action feedback without replacing existing inline status messages
+- 2026-11-29T19:30:48Z · [`f1e8d86319bf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f1e8d86319bf9662e5885de49dcde6fd0ab17ff8) — Surface immediate, accessible action feedback without replacing existing inline status messages
+- 2026-11-29T19:30:51Z · [`5b94cf565aa6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5b94cf565aa6a4c762eb7cabbb0516d4daba891e) — Surface immediate, accessible action feedback without replacing existing inline status messages
+- 2026-11-29T19:30:54Z · [`e97de4a2f07d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e97de4a2f07d336d6c40908201b7e08285bc8d2b) — Surface immediate, accessible action feedback without replacing existing inline status messages
+- 2026-11-29T19:31:11Z · [`23380c03567d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/23380c03567d1bc4e6bf13ab6fa068c2fc18cb1b) — Show explicit live feedback for wallet VIP purchases and payment verification requests
+- 2026-11-29T19:31:28Z · [`87723fcdb5c4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/87723fcdb5c4ac32ff95140ed856df14fe7d6f56) — Add regressions for global interaction feedback, safe status toasts, reduced motion, and JavaScript syntax
+- 2026-11-29T19:31:44Z · [`07cb986fc4d8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/07cb986fc4d88ee5d682ff02bb2e680c8eca4b0b) — docs: describe all-page interaction improvements, user action feedback, accessibility, and acceptance checks
+
+## PR #63 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/63/files).
+
+- 2026-11-29T20:00:11Z · [`fe4135f3f662`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fe4135f3f6624aab969f000c2509967f19e200a5) — Add accessible attachment-selection feedback: frontend/bpv-themes.js
+- 2026-11-29T20:00:14Z · [`f9c39b7c2562`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f9c39b7c2562cbbd7b9122f8df96b288340f21b1) — Add accessible attachment-selection feedback: frontend/bpv-themes.css
+- 2026-11-29T20:00:17Z · [`8bf16bfd6fd2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8bf16bfd6fd2bf194e58329cdec723e10b8ea492) — Add accessible attachment-selection feedback: tests/test_frontend_js.py
+- 2026-11-29T20:03:20Z · [`db781927d8c7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/db781927d8c7905a5e5e39df0f63c3fb541a20a6) — docs: update Claude handover for BPV interactions and PR 63 deployment safeguards
