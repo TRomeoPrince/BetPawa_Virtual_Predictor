@@ -351,6 +351,7 @@ This section groups the evolution. **For every recorded commit and every PR body
 |---|---|---|
 | GitHub main-reachable commits | 278 | Exact accessible default-branch ancestry as of PR #110; not every abandoned branch-only commit |
 | GitHub PRs | 110 | #1–#110 captured with titles, descriptions and states |
+| Original PR branch/source commits | 883 occurrences, 821 unique SHAs | Every PR #1–#110's original commit list; captures intermediate/unmerged work absent from main |
 | Merged PRs | 107 | Includes revisions and temporary changes, some later reversed |
 | Closed without merge | 2 | PR #85 and PR #104; not production releases |
 | Open at cutoff | 1 | PR #2 automatic payments proposal; do not interpret as deployed |
@@ -450,6 +451,7 @@ The owner asked on **1 December 2026** for a permanent, AI-agnostic documentatio
 - **docs/reports/2026-12-01/report.md:** **This** independent full progress report, grounded in recovered repository sources and operational evidence.
 - **docs/history/COMMITS.md:** 278 main-reachable commits, dates, SHAs, message subjects/full recorded notes and exact GitHub code-diff links.
 - **docs/history/PULL_REQUESTS.md:** All PRs #1–#110 with original descriptions, merged/closed/open status, timestamps and source-level change links.
+- **docs/history/PR_SOURCE_COMMITS.md:** Original per-PR source commit histories from all 110 pull requests (883 entries, 821 distinct SHA values); includes source commits from open PR #2 and superseded #85/#104 without representing them as shipped.
 - **docs/README.md** and **docs/report.md:** Discoverable documentation index and latest dated report pointer.
 - **docs/START_HERE.md:** Reusable, vendor-neutral prompt and takeover procedure for a new AI/chat.
 - Original root documentation links remain as compatibility entrypoints; later reports are stored under docs/reports/YYYY-MM-DD/report.md.
