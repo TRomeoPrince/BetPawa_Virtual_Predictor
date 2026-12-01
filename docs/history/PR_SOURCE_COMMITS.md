@@ -253,3 +253,74 @@
 
 - 2026-11-11T11:52:12Z · [`5d995c00ed4a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5d995c00ed4ad258b00c1f725351b1695665173a) — Repair subscription review and activation-URL checks for existing account upgrades
 - 2026-11-11T11:53:28Z · [`941ec38f4a66`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/941ec38f4a6601536bea5d2b22601870d652f650) — Test legacy review confirmation and no-URL existing VIP payment approvals
+
+## PR #15 — MERGED
+
+**Original commits:** 1 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/15/files).
+
+- 2026-11-11T13:01:01Z · [`8789c74fe358`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8789c74fe358fb8fe127c1e3edb621129c5d6990) — Protect Railway startup with volume preflight and closed-by-default public write access
+
+## PR #16 — MERGED
+
+**Original commits:** 7 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/16/files).
+
+- 2026-11-12T00:09:54Z · [`0f94afef6cd3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0f94afef6cd3d970434602735c6caee51d44984f) — Implement auditable 20/15% verified-payment referral ledger and manual payout wallet
+- 2026-11-12T00:10:58Z · [`d2152c52c598`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d2152c52c598b13085d20de1a08c0fe47d13c7a3) — Credit referral commissions atomically on approved VIP purchases and secure wallet endpoints
+- 2026-11-12T00:13:01Z · [`d7568630ece3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d7568630ece3fa79ba2315c8388c387948472ff3) — Add member referral wallet and admin-reviewed payout interface; remove public build label
+- 2026-11-12T00:14:09Z · [`14abf76f812e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/14abf76f812ef8c279f4c8ec184660c200fd3f16) — Initialize referral tables before account-delete transaction and enable commission status
+- 2026-11-12T00:17:47Z · [`9e9d02b34677`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9e9d02b346779cc5187e68b5a9cde5310566a952) — Add tests for 30-day referral rate, paid renewals, wallet payouts and chargebacks
+- 2026-11-12T00:18:58Z · [`eb19253ba76e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/eb19253ba76ee7578afeba538385d29d2256fec0) — Document private commission policy and correct historical boundary test setup
+- 2026-11-12T00:21:16Z · [`0f4e99dddf72`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0f4e99dddf72430e682e226409fddeca2d4bbf52) — Make first VIP referral conversion and commission credit one atomic approval
+
+## PR #17 — MERGED
+
+**Original commits:** 9 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/17/files).
+
+- 2026-11-12T00:36:09Z · [`b2930c87e723`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b2930c87e723a9704639229da39f6d4a93981f1c) — Set UGX 1000 withdrawal minimum and add audited VIP wallet-spend receipts
+- 2026-11-12T00:36:59Z · [`396d452ead70`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/396d452ead706d50576856292050da82d34b1d65) — Add atomic, idempotent wallet-funded VIP activation with reservation safeguards
+- 2026-11-12T00:37:36Z · [`ca285e2afc37`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ca285e2afc3700fffa1b0744e12993bdc444f388) — Expose authenticated wallet VIP purchase endpoint with same-origin protection
+- 2026-11-12T00:38:33Z · [`abf85f11e9c0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/abf85f11e9c0fdeae2d4312957fc652f88719f91) — Require explicit customer acceptance of the quoted wallet VIP price
+- 2026-11-12T00:40:40Z · [`683835cb87a6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/683835cb87a6f1ec224bd72e8a903562960038e0) — Offer secure wallet-funded VIP checkout beside external payment instructions
+- 2026-11-12T00:41:13Z · [`25aa41a975e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/25aa41a975e3bb67f38102d539b798d61387c982) — Show UGX 1000 withdrawal threshold, VIP spending history and wallet checkout link
+- 2026-11-12T00:42:55Z · [`7808edd8c763`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7808edd8c763334dc8c11e9e043006fe93d5ba8c) — Test UGX 1000 withdrawal floor and idempotent wallet VIP purchases, prices and reservations
+- 2026-11-12T00:43:57Z · [`294fa613aaf5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/294fa613aaf55556e52bd3c924f55d6ae72e9c00) — Document UGX 1000 withdrawal rule and full-balance VIP wallet redemption
+- 2026-11-12T00:45:14Z · [`e1fda97b95ba`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e1fda97b95ba1860ecba5e04972929a5b810ffc8) — Clarify wallet available balance can be used for VIP or withdrawal
+
+## PR #18 — MERGED
+
+**Original commits:** 2 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/18/files).
+
+- 2026-11-12T00:58:02Z · [`91ae7420cb2c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/91ae7420cb2cf156e5692de7b27639e677d46e5a) — Simplify homepage login button to Sign in
+- 2026-11-12T00:59:59Z · [`9e1a942599e6`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9e1a942599e6c0a16df681120efe8815257fb827) — Update landing page test for new Sign in label
+
+## PR #19 — MERGED
+
+**Original commits:** 9 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/19/files).
+
+- 2026-11-12T06:26:38Z · [`ff420ea72021`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ff420ea720216f12d6f87ab1bb723dca8488d2a4) — Add private database-backed member analytics and activity trend aggregation
+- 2026-11-12T06:28:32Z · [`6f57684014cf`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6f57684014cf8c01c2a604ebcc2e6becd0c88aed) — Track authenticated users and provide one-shot private admin account recovery
+- 2026-11-12T06:29:26Z · [`5f6a789a86fd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5f6a789a86fd6febe77ea8990bc81685a2499954) — Secure private admin analytics and member activity heartbeat endpoints with recovery hook
+- 2026-11-12T06:30:53Z · [`bf93277aa2d3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bf93277aa2d387d4fa9920a4ca475853c858ad87) — Add private admin analytics cards, signups/active trends and live refresh
+- 2026-11-12T06:32:10Z · [`f1399a137d4e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f1399a137d4e4d8250348286201819331fb9421c) — Enable live authenticated presence heartbeat and open analytics by default for admin
+- 2026-11-12T06:34:01Z · [`893ad1132a30`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/893ad1132a30b3f7e78671bc1d40636bfe31aa51) — Test private live analytics, gross revenue separation, admin recovery and activity retention
+- 2026-11-12T06:35:42Z · [`81e51d138ff2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/81e51d138ff2abcbf51c76343d18b35b87cd8a18) — Record first authenticated activity when signup or activation creates a session
+- 2026-11-12T06:37:10Z · [`cb2cd0e95a1f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cb2cd0e95a1fed9c90e836dfcdf3aa436c7bec16) — Exclude admin sessions from daily active member chart
+- 2026-11-12T06:38:53Z · [`ffd05f68e7a3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ffd05f68e7a38b9b24ef7b57ae9c28316fff85ed) — Correct VIP fixture update and erase activity history when deleting a member
+
+## PR #20 — MERGED
+
+**Original commits:** 2 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/20/files).
+
+- 2026-11-12T07:01:49Z · [`40caf0f54a37`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/40caf0f54a376478d7db0b8458b8248388f23996) — Add exact Uganda responsible betting warning and 25+ notice to customer-facing footers
+- 2026-11-12T07:02:40Z · [`0bf70bce71c8`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0bf70bce71c85d4146412beacc17ed7fa595ff4c) — Test statutory responsible betting notice on all customer-facing footers
+
+## PR #21 — MERGED
+
+**Original commits:** 6 · [PR changed files](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/21/files).
+
+- 2026-11-12T07:19:45Z · [`970d5204407c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/970d5204407c23f65047132362c942f0e0993ef9) — Support editable Free access start/end windows and explicitly selected prediction markets
+- 2026-11-12T07:20:50Z · [`28585d2cc7e4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/28585d2cc7e48291dc409f56dc7f2cd43391f48a) — Authorize admin Free release editing and strictly enforce selected free markets
+- 2026-11-12T07:22:41Z · [`d8804078f7fb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d8804078f7fb34855d9a59310496a1b3553c53f5) — Add Free release date range and market checkboxes with editable previous releases
+- 2026-11-12T07:24:04Z · [`6b94fb18b8fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6b94fb18b8fef02db3c5d7c285736423c622bb79) — Show only enabled free prediction markets to members during release
+- 2026-11-12T07:25:30Z · [`40584c9052eb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/40584c9052ebb371829251a64f0c280c18474dc2) — Polish accessible Free-market checkboxes and expired-release editing guidance
+- 2026-11-12T07:26:26Z · [`83f6a6e3c9f0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/83f6a6e3c9f0afd4ebdf3c2449a1cbbd28dcac6f) — Test free-window end times, market restrictions, expired release editing and safe legacy migration
