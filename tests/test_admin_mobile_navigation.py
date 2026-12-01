@@ -36,6 +36,16 @@ class AdminMobileNavigationTests(unittest.TestCase):
         self.assertIn("other.open=false",ADMIN)
         self.assertIn("if(group&&!window.matchMedia('(max-width:760px)').matches)",ADMIN_HOME)
 
+    def test_desktop_menu_collapses_when_cursor_leaves(self):
+        # Mouse/pen users can leave the dropdown without having to click again.
+        self.assertIn("bpvAdminNav.addEventListener('pointerleave',event=>",ADMIN)
+        self.assertIn("bpvAdminNav.addEventListener('pointerenter',()=>",ADMIN)
+        self.assertIn("if(bpvAdminMobile()||!['mouse','pen'].includes(event.pointerType))return;",ADMIN)
+        self.assertIn("if(!bpvAdminNav.matches(':hover'))",ADMIN)
+        self.assertIn("for(const group of bpvAdminMenuGroups)group.open=false;",ADMIN)
+        self.assertIn("clearTimeout(bpvAdminNavLeaveTimer)",ADMIN)
+        self.assertIn("for(const other of bpvAdminMenuGroups)if(other!==group)other.open=false;",ADMIN)
+
     def test_mobile_bar_small_and_submenus_scroll_with_open_panel(self):
         rules=CSS.split("/* Admin mobile navigation: a 52px bar",1)[1]
         self.assertIn("min-height:56px",rules)
