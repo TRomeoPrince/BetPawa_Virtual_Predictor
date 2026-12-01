@@ -669,3 +669,100 @@
 - 2026-11-29T06:03:26Z · [`2fc71bcd43cd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2fc71bcd43cdfdc7976b615fa78c5e3d5a4c3fd2) — On admin hunt request fetch a bounded set of missing finished rounds
 - 2026-11-29T06:03:33Z · [`c1b289382786`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c1b289382786af3c748b90f3fe7cd285913478d1) — Refresh bounded completed source rounds before admin Pattern Test analysis
 - 2026-11-29T06:03:47Z · [`ba2656421dfe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ba2656421dfe1924069febe8e92694f3f062b24c) — Show source refresh coverage in Pattern Test results
+
+## PR #50 — MERGED
+
+**Original commits:** 12 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/50/files).
+
+- 2026-11-29T06:29:55Z · [`d819821711ca`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d819821711ca9ae8b839642f9ef3bc03731a656b) — Implement season-by-season source history research with progress and verified next-round watchlist
+- 2026-11-29T06:30:04Z · [`b3e8f5e05cc5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b3e8f5e05cc5d480940a8307d921ec03670d147a) — Add secured start and progress APIs for season-by-season pattern research
+- 2026-11-29T06:30:25Z · [`38feaa33a9e5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/38feaa33a9e50ae856856c848cce0fd1a0ccc724) — Show past-season hit rates, current streak and verified next-round selections with collection progress
+- 2026-11-29T06:30:42Z · [`7b8516edfe7e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7b8516edfe7e7607b0c48661f491063e1d02d84a) — Test per-season rule selection and real next-round fixture targeting
+- 2026-11-29T06:30:53Z · [`3d6db5a02311`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3d6db5a0231115dc34fa904f19b73aff51ec6e05) — Prevent next-round selection from stale cached matchdays
+- 2026-11-29T06:31:01Z · [`a9bb574a0ed7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a9bb574a0ed7cf14abc655d29f1c9441759f838e) — Show actual provider matchday and separately verified score coverage
+- 2026-11-29T06:31:43Z · [`e9c82af4809d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e9c82af4809d1eea8d7bda7031a23a08b690ceb0) — Count only fully covered historical seasons toward season-consistency figures
+- 2026-11-29T06:31:52Z · [`f38c0005e253`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f38c0005e2537da298d2cc36226daf11c0f8e938) — Guard against incomplete past seasons and stale-source next-round selections
+- 2026-11-29T06:31:59Z · [`570a29e8bdee`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/570a29e8bdeeb374aa1a43a56865a08f4612bf20) — Make historical coverage and excluded incomplete seasons explicit in admin cards
+- 2026-11-29T06:32:36Z · [`19afef776fa2`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/19afef776fa2548a0fd52f89121a287976d120b9) — Expose audited source and next-matchday results for each recent current-season pattern event
+- 2026-11-29T06:32:43Z · [`81d4c96bcd55`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/81d4c96bcd55c4447fec16bbcb80df80fca5372e) — Let admins inspect each current-season source matchday and its next-round hit or miss
+- 2026-11-29T06:33:07Z · [`51e2f0b48c57`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/51e2f0b48c57d45a16f17026a9956d84137ec20d) — Require complete latest betPawa source fixture scores before issuing next-round research picks
+
+## PR #51 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/51/files).
+
+- 2026-11-29T06:37:39Z · [`acc4426c3bfe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/acc4426c3bfee3a8340980fe6e43c3a4e0c077b2) — Run a one-time live season study on BPV production and persist audited result
+- 2026-11-29T06:38:12Z · [`56611740ce39`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/56611740ce3989505e24bdff7d0ae0cbca41e22d) — Use dynamic historical season counts and require 3+ distinct current matchdays before a watchlist
+- 2026-11-29T06:38:20Z · [`9c3ca5ee4a52`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9c3ca5ee4a52fddf402a331cc8d98e3edeee529b) — Show 3/5/10/23 current-season matchday windows and 3-matchday evidence gate
+- 2026-11-29T06:38:29Z · [`d47cc2d87a2d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d47cc2d87a2dce2d7de2dbe28965a7284f8be334) — Trigger one-time source history study automatically after production startup
+- 2026-11-29T06:38:40Z · [`23befc2b1500`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/23befc2b15006c7eb92592be573b16bd250cb5a7) — Test variable historical season counts and three distinct current-season matchdays
+
+## PR #52 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/52/files).
+
+- 2026-11-29T06:50:03Z · [`f12309efd1ce`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f12309efd1ce6b969390b024647d0cb5e88ebf30) — Condense Pattern Test cards with key metrics and expandable evidence
+
+## PR #53 — MERGED
+
+**Original commits:** 7 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/53/files).
+
+- 2026-11-29T07:01:11Z · [`3f9867e6c027`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3f9867e6c027eec6a4327e86668c4712b7d63b6f) — Extract exact upcoming betPawa total-goals and BTTS quotes without guessing odds
+- 2026-11-29T07:01:26Z · [`3dfe44d20916`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3dfe44d20916c40524e7ab37833848786f2c36cc) — Evaluate multiple markets per upcoming match with real bookmaker odds and separate historical rates
+- 2026-11-29T07:01:40Z · [`b7214eb2e55e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b7214eb2e55e118706ad4fe264dfea0f0551573c) — Display alternative Over/Under and BTTS markets with actual odds and tested percentages
+- 2026-11-29T07:01:55Z · [`80680dc688e5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/80680dc688e5bf189f8d313a28655f3bf5b4558b) — Test betPawa quote extraction, suspended odds and multi-market next-round comparisons
+- 2026-11-29T07:02:25Z · [`8cbdc164aad0`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8cbdc164aad0bf15f6d862b801478d7bce41b070) — Match Pattern Test league ordering to betPawa competition display
+- 2026-11-29T07:02:28Z · [`04beb0e654d5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/04beb0e654d5a0447a0872ebd88409ced1e13d46) — Match Pattern Test league ordering to betPawa competition display
+- 2026-11-29T07:02:39Z · [`6dc9ee174ac3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6dc9ee174ac3adea8af6874d96f761a86278d9bc) — Prevent Pattern Test league order from drifting from betPawa
+
+## PR #54 — MERGED
+
+**Original commits:** 6 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/54/files).
+
+- 2026-11-29T07:06:57Z · [`a1a2c7046736`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a1a2c70467365acec12d5d5d5229cbf18f28e07f) — Hide sub-50% historical and current markets; only show qualifying alternatives
+- 2026-11-29T07:07:21Z · [`f4a9aeef9e05`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f4a9aeef9e0570752dbe63880ea0002dd354547e) — Recognize more real betPawa full-time goal market labels without guessing quotes
+- 2026-11-29T07:07:42Z · [`e4a26a9f669a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e4a26a9f669a43b04fb38c6c8cee209d0a470ef8) — Test strict sub-50% market filtering and expanded betPawa goal-market labels
+- 2026-11-29T07:08:05Z · [`dee6394dc535`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dee6394dc5356d1b0bffc5ecfe913d0ac3db6162) — Require at least 60% in past or current history for a listed market
+- 2026-11-29T07:09:04Z · [`fedb76eb6062`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/fedb76eb6062abf436d3f49a7ad623a8494dff67) — Correct expected Over 3.5 outcome in five-goal test fixture
+- 2026-11-29T07:09:21Z · [`4aff62fe8744`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4aff62fe87448489d439c1ae21a6210dfab449f2) — Limit primary view to 3 strong markets and clearly label missing live prices
+
+## PR #55 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/55/files).
+
+- 2026-11-29T13:00:12Z · [`8e0c79c2fa7f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8e0c79c2fa7f6888b3c5b57a69b0ac748bae38e1) — Add atomic admin-selected multi-pick publishing through existing Premium Picks database
+- 2026-11-29T13:00:20Z · [`4d2f805e80fb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4d2f805e80fb277a0d8623bb34c48a66b2aa0c7c) — Include provider-verified next-round trading window and round identity in Pattern Test report
+- 2026-11-29T13:00:28Z · [`12a8f037f148`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/12a8f037f1486dcbac934e76291b5a5a7a4c9d92) — Provide authenticated same-origin bulk Pattern Test to Premium Picks publishing API
+- 2026-11-29T13:01:02Z · [`6a24565caaf9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6a24565caaf9e72170c7ea9890bd5aff501ca865) — Add manual multi-select next-round markets and confirm-to-publish toolbar to Pattern Test
+- 2026-11-29T13:01:36Z · [`05b81a6e6503`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/05b81a6e6503942e128b8cefbf8765134d36b23f) — Support real-time goal lines in bookmaker specifier fields and expose safe market-label diagnostics
+- 2026-11-29T13:01:54Z · [`8350dde6a07e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8350dde6a07e2da4e128ab3e4e16da0ea161b1c5) — Allow on-demand fresh exact-round odds retrieval without rerunning season research
+- 2026-11-29T13:02:01Z · [`82fea3559117`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/82fea35591178481133d47d675fef5926fbdb659) — Add admin-only fresh odds refresh API for current virtual matchday
+- 2026-11-29T13:02:23Z · [`991f4334a69e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/991f4334a69e1c0c85b07bb296ea01309eb27ce8) — Add on-demand live bookmaker odds refresh and private market diagnostics
+- 2026-11-29T13:02:50Z · [`1dc5830d0ebe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1dc5830d0ebeb1f9161ba589f2dd28d5feec8fba) — Test admin-only bulk publish, exact market selection, atomic rollback and stale-round safeguards
+- 2026-11-29T13:02:58Z · [`8e04bf1a0ace`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8e04bf1a0ace205db2db9f721b4c14fc1da24db7) — Cover full-time goal lines carried in actual price specifiers and safe market debugging
+- 2026-11-29T13:03:56Z · [`588a2975ee1a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/588a2975ee1a0336ce1842f4d294367e6a1dd80e) — Correct stale-window test to use expired same-day EAT source round
+
+## PR #56 — MERGED
+
+**Original commits:** 20 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/56/files).
+
+- 2026-11-29T15:21:34Z · [`388a7c7bb5df`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/388a7c7bb5df9ab213d435ab0fa2a3fb7d5f339f) — Support validated multi-league Pattern Test selections with canonical display order
+- 2026-11-29T15:22:02Z · [`57178b6ff946`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/57178b6ff946b97a6d45822310d3d215d54ffb51) — Add mobile-friendly checkbox multi-select for Pattern Test leagues
+- 2026-11-29T15:22:11Z · [`6d2cef8bb384`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6d2cef8bb384b1195a98f24dc57beed90fc81285) — Test multi-league report filtering, deduplication and invalid selections
+- 2026-11-29T15:22:36Z · [`773f41335041`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/773f4133504199c3d87585ccae3efedd54869e1a) — docs: record combined-league Pattern Test behavior and acceptance checklist in Claude handover
+- 2026-11-29T15:22:50Z · [`ac375f31f678`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ac375f31f6788969edacc96faeed80678e84344d) — Add admin UI regression for independent multi-league selector
+- 2026-11-29T15:23:59Z · [`a1d0826742af`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a1d0826742afdb11256328e524be49790d7582a7) — Migrate premium entries transactionally to one row per fixture and market; allow multi-market batches
+- 2026-11-29T15:24:12Z · [`e898e1ac8ec5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e898e1ac8ec5cda331d3e5afd98e44fbba312746) — Allow multiple checkbox markets per fixture and publish all selected choices in a batch
+- 2026-11-29T15:24:23Z · [`513c50c8b04d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/513c50c8b04db8a492c47080e382abab1cdb4be8) — Test different markets on one fixture, duplicate market denial and atomic publication
+- 2026-11-29T15:24:36Z · [`0f2cccef352e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0f2cccef352edfa7e6dcb362a46cbb7c3f0b13fb) — Regression test transactional premium uniqueness upgrade preserving legacy IDs and audit fields
+- 2026-11-29T15:25:10Z · [`f44a1ba19699`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f44a1ba1969952f3056d06f7301f703523de25a4) — docs: document multi-market same-fixture premium publishing and safe schema migration
+- 2026-11-29T15:26:05Z · [`64d421523956`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/64d421523956c1312debfc25c08757aa49971444) — Persist checked Pattern Test market entries to existing per-account My Combo results ledger
+- 2026-11-29T15:26:31Z · [`74c8b0331159`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/74c8b033115905a5bc37a9e7ec503bf4d477ce53) — Allow official settled score retrieval for My Combo across all seven leagues
+- 2026-11-29T15:26:42Z · [`a9648f63b99a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a9648f63b99a27b9e1ad28c9025c024337748341) — Add verified Pattern Test to personal My Combo API and exact-round official result refresh
+- 2026-11-29T15:26:54Z · [`b60b21f6d01a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b60b21f6d01a12573875eeb66840122c46880ce2) — Add My Combo action beside bulk Premium Picks publisher for selected markets
+- 2026-11-29T15:27:08Z · [`5b9dc50c0ad4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5b9dc50c0ad4dc3c4007f9f19b08321217157074) — Test per-account Pattern Test My Combo selections, duplicate handling, and official grading
+- 2026-11-29T15:27:29Z · [`15a3b4dc94a7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/15a3b4dc94a706f53a270022c8edb7d1d45a01a7) — Keep existing duplicate-error contract after multi-market premium migration
+- 2026-11-29T15:27:47Z · [`f21ce3323466`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f21ce33234666834b2752d696ea993ca9b5cd081) — Automatically check official My Combo outcomes after known round close while picks hub is open
+- 2026-11-29T15:28:08Z · [`ff0d8e5013c4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ff0d8e5013c4322083001a020962f40e39054869) — docs: add current personal My Combo pattern selections and official outcome tracking to Claude handover
+- 2026-11-29T15:28:35Z · [`1c4dbecebbbb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1c4dbecebbbb97df5bef6a448e45ad5e3482baeb) — Tag Pattern Test combo entries for targeted multi-league settlement without affecting legacy picks
+- 2026-11-29T15:28:44Z · [`8f576b63b622`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f576b63b6222dc74df583582055f2d79756abe1) — Preserve existing picks refresh behavior and additionally grade Pattern Test combos from exact settled rounds
