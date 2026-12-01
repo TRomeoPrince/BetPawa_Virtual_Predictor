@@ -1,6 +1,6 @@
 # Customer purchase requests — manual verification
 
-This implementation is intentionally **not a payment gateway**. A receipt or transfer hash is only an untrusted payment claim. A client account is created only when an administrator checks the actual received funds and explicitly approves.
+This guide describes the manual purchase verification workflow. A receipt or transfer hash supports a payment claim. An administrator must confirm receipt of funds and approve the request before granting access.
 
 ## Before accepting purchases
 

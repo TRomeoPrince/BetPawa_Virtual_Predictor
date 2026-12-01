@@ -1,7 +1,7 @@
 # Private admin analytics and administrator recovery
 
 ## Analytics definitions
-- **Online now:** distinct authenticated active client accounts that made a request or sent a visible-tab heartbeat in the last 5 minutes. This is NOT an anonymous-site-visitor counter or a count of open TCP connections.
+- **Online now:** distinct authenticated active client accounts that made a request or sent a visible-tab heartbeat in the last 5 minutes. Anonymous visitors and open TCP connections are excluded.
 - **Active 24h / 7d:** distinct authenticated active client accounts with a recent last-seen record.
 - **Signups:** registered client accounts by created timestamp, with today and this-month windows using EAT (UTC+3), and a rolling 7-day window.
 - **VIP:** active client subscriptions with a future expiry, or active Lifetime memberships. Free members excludes inactive accounts and current VIP.

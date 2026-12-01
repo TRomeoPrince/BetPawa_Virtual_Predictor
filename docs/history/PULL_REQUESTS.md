@@ -2,10 +2,10 @@
 
 **Snapshot:** 1 December 2026 (Africa/Kampala) · **Repository:** https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor · **Captured PR range:** #1–#110 · **Count:** 110.
 
-Each entry records its original public request text, creation/merge/close dates, status, and link to its GitHub **Files changed** and discussions. This provides intent, decisions, abandoned work, fixes and reversals; it supplements, rather than duplicates, the exact per-commit SHA index in [COMMITS.md](COMMITS.md). **Only merged changes reached `main`; closed/unmerged proposals are historical, not active implementation.** Historical original PR narrative is preserved except sensitive payment recipient identifiers redacted from this public-facing documentation; follow the linked source and verify current live payment setup with authorized owner, not this archive. Original PR descriptions may reflect proposals that were later corrected; the current source and recent owner instructions take priority.
+Each entry preserves the recorded PR description, dates, merge status, and changed-files link. Check the status before treating a proposal as shipped. Payment contact identifiers are redacted.
 
 
-**Safety of public archive:** Historic payment contact identifiers are redacted rather than republished, although their original PR links remain available. Always confirm current payment instructions through authorized account settings. No admin credentials, customer records or uploaded evidence should appear here.
+Confirm current payment details through authorized account settings.
 
 ---
 

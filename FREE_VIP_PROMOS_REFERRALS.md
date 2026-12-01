@@ -1,4 +1,6 @@
-# Free + VIP, promotions and referrals
+# Free and VIP memberships, promotions, and referrals
+
+This document records an earlier membership configuration. Verify live pricing and availability in BPV before quoting plans.
 
 - **Public signup**: /signup; each adult 25+ selects a permanent password and receives a Free membership. Set PREDICTOR_SIGNUP_ENABLED=false to suspend new registrations.
 - **Free access**: administrators choose each one-time release from Admin > Free Access, using **Open now** or scheduling any chosen future start (no daily recurring time). Each release is limited server-side to five consecutive estimated five-minute matchdays from EPL/English and Dutch virtual leagues, using the same engine as VIP. Free members cannot fetch VIP history or save My Combo picks. No releases are configured by default, so free access starts closed.

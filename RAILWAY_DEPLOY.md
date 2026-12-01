@@ -2,7 +2,7 @@
 
 The Docker container runs FastAPI, Python, Chromium and Selenium. Existing accounts, subscriptions, promotional prices, and payment evidence are in a SQLite database and require persistent storage.
 
-1. Railway service source: private GitHub repository TRomeoPrince/BetPawa_Virtual_Predictor, branch main after production merge. Dockerfile builder.
+1. Configure the Railway service to build the `main` branch of `TRomeoPrince/BetPawa_Virtual_Predictor` using the Dockerfile.
 2. Create and attach a Railway Volume to this service, mounted at /var/data. Do not manually define Railway system variable RAILWAY_VOLUME_MOUNT_PATH; Railway supplies it after a real volume is attached.
 3. In Railway Variables add PREDICTOR_ADMIN_PASSWORD with a new strong secret, 12+ characters. Dockerfile already sets PREDICTOR_DB_PATH=/var/data/predictor.db and PREDICTOR_HEADLESS_ONLY=1.
 4. Start service, then generate a Railway public HTTPS domain and open /api/status. Set PREDICTOR_PUBLIC_BASE_URL to that actual HTTPS base URL.

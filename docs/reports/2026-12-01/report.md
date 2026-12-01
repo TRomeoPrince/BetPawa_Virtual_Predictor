@@ -11,7 +11,7 @@
 **Every recorded pull request:** [../../history/PULL_REQUESTS.md](../../history/PULL_REQUESTS.md)
 **Original source-branch commits:** [../../history/PR_SOURCE_COMMITS.md](../../history/PR_SOURCE_COMMITS.md) — 883 entries (821 unique SHAs) across all 110 PRs.
 
-> **Reading note.** This report is an independent, dated picture of the **whole BPV project**, not merely the latest visual changes. It describes the project's purposes, origin evidence, evolution, technical and commercial architecture, implemented features, lessons from failures, known uncertainties, verified progress and next work. All 278 documented main-branch commits and all 110 then-existing PRs have their own indexed historical records. This report does not pretend to reconstruct unpublished pre-Git conversations or deleted commits. Historical intentions, test results and live observations are identified separately.
+This report records BPV’s development and operating state as of 1 December 2026. Its sources include the repository, deployment and test records, and documented product decisions. The Git indexes cover 278 main-branch commits and PRs #1–#110.
 
 ---
 
@@ -458,7 +458,7 @@ On 1 December 2026, the owner requested a full account of BPV’s development, i
 
 **Implementation source:** [PR #111 — BPV documentation and Git history](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/111) contains this documentation migration itself. The report records the owner's request and project-management decision; check that PR's final merged SHA and CI for its actual outcome. No code or production-data migration is intended.
 
-**Cutoff rule:** The two history indexes describe the verified repository up to main **18275bb2** (PR #110). A new documentation branch necessarily produces additional Git commits after the list was generated; the live GitHub PR for this migration is the authoritative record of those edits and will be linked from the canonical HANDOVER and/or index once its number is allocated. The next documentation refresh must include the resulting new main commit. No assistant can truthfully record its own final future merge SHA before GitHub creates it.
+The Git indexes use the PR #110 baseline at `18275bb2`. GitHub later merged the documentation reorganization in PR #111 at `fc65ec7` and the handover wording update in PR #112 at `4017592`.
 
 **No runtime features were changed to produce this report.** Reorganizing documentation is not a betting-system release; any Railway redeploy caused by GitHub main updates is a deployment side-effect, not a claim that strategy, account or user balances changed.
 
@@ -478,5 +478,3 @@ On 1 December 2026, the owner requested a full account of BPV’s development, i
 - [Free/VIP/promotions](../../../FREE_VIP_PROMOS_REFERRALS.md) — historical access and plan policy.
 - [Admin analytics definitions](../../../ADMIN_ANALYTICS_RECOVERY.md) — counts and private recovery.
 - [GitHub CI workflow](../../../.github/workflows/tests.yml).
-
-**Final statement:** This document can orient a new developer or AI without needing the old chat transcript to reconstruct BPV's major goals, architecture and documented decisions. The longer handover and complete linked Git history preserve the chronology and exact source changes. Future work still requires reading the actual repository, connecting authorized tools and verifying current production behavior.

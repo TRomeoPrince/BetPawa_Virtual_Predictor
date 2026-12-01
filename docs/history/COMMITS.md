@@ -6,9 +6,9 @@
 **Coverage:** 278 commits in the default branch's reachable history, earliest 2026-10-01 to latest 2026-12-01.  
 **Time display:** UTC. Each entry links to GitHub's **exact code diff**, including every changed path, addition and deletion. Original public commit-message details are also retained below their entries.
 
-> **Scope note:** This is an exhaustive index of commits reachable from the documented `main` baseline, *not* a claim to include every unmerged, deleted, private or branch-only commit. Squash merges produce a new `main` commit while the original feature-branch commits may not be `main` ancestors. The [all-PR chronology](PULL_REQUESTS.md) captures reviews, closed work and branch changes separately. Historical pre-repository work cannot be reconstructed from Git metadata. This documentation branch itself is not included in its pre-merge snapshot; future documentation changes should regenerate the index or link their PR. Never infer operational success solely from a commit message.
+The index covers commits reachable from the recorded `main` SHA. See the [pull request index](PULL_REQUESTS.md) for unmerged proposals and the [source commit index](PR_SOURCE_COMMITS.md) for intermediate commits from squash-merged branches.
 
-**How to use this record:** Find a feature/date below, open the SHA link to review its exact patch, cross-check the PR's intent and acceptance in [PULL_REQUESTS.md](PULL_REQUESTS.md), and read the owner decisions and current state in [../HANDOVER.md](../HANDOVER.md). Branch and file history in GitHub remain the final source of exact edits.
+Open a commit SHA to inspect its patch. See the [handover](../HANDOVER.md) for the product decisions and release context.
 
 ---
 

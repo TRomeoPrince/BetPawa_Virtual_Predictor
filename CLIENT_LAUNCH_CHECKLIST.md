@@ -1,6 +1,6 @@
 # Client Website Launch Checklist
 
-This branch prepares a client-facing **invitation-only** BetPawa Predictor site. It is **not deployed** merely by merging the code.
+This checklist records the initial invitation-only client launch. Verify the active deployment separately from the merge.
 
 ## What works
 
