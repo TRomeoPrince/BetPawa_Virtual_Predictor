@@ -134,7 +134,7 @@
 .winProofImportBody{margin-top:10px!important}
 @media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
 
-</style><link rel="stylesheet" href="/bpv-themes.css?v=admin-mobile-menu-20261201">
+</style><link rel="stylesheet" href="/bpv-themes.css?v=mobile-auto-hide-20261201">
 <script defer src="/bpv-admin-home.js?v=compact-live-20261130b"></script>
 </head><body>
 <main class="wrap">
@@ -801,9 +801,46 @@ bpvAdminNav.addEventListener('pointerleave',event=>{
   }
  },160);
 });
+// Let mobile members read long forms without a permanent floating nav bar.
+// Scroll down hides the compact bar; scroll up or reaching the top restores it.
+// A directional threshold prevents flicker from tiny touch movements.
+let bpvAdminLastScrollY=Math.max(0,window.scrollY);
+let bpvAdminScrollDistance=0;
 window.addEventListener('scroll',()=>{
+ const scrollY=Math.max(0,window.scrollY);
+ const movement=scrollY-bpvAdminLastScrollY;
+ bpvAdminLastScrollY=scrollY;
+ if(!bpvAdminMobile()){
+  bpvAdminNav.classList.remove('bpv-nav-hidden');
+  bpvAdminScrollDistance=0;
+  return;
+ }
  if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open'))closeAdminMobileMenu();
+ if(scrollY<120){
+  bpvAdminNav.classList.remove('bpv-nav-hidden');
+  bpvAdminScrollDistance=0;
+  return;
+ }
+ if(Math.abs(movement)<1)return;
+ bpvAdminScrollDistance=Math.sign(movement)===Math.sign(bpvAdminScrollDistance)
+  ?bpvAdminScrollDistance+movement:movement;
+ if(bpvAdminScrollDistance>20){
+  bpvAdminNav.classList.add('bpv-nav-hidden');
+  bpvAdminScrollDistance=0;
+ }else if(bpvAdminScrollDistance< -14){
+  bpvAdminNav.classList.remove('bpv-nav-hidden');
+  bpvAdminScrollDistance=0;
+ }
 },{passive:true});
+window.addEventListener('resize',()=>{
+ bpvAdminLastScrollY=Math.max(0,window.scrollY);
+ bpvAdminScrollDistance=0;
+ if(!bpvAdminMobile())bpvAdminNav.classList.remove('bpv-nav-hidden');
+});
+// Restore the bar for keyboard navigation even after a downward scroll.
+bpvAdminNav.addEventListener('focusin',()=>{
+ bpvAdminNav.classList.remove('bpv-nav-hidden');
+});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')closeAdminMobileMenu();
 });
