@@ -16,9 +16,19 @@ class SocialPreviewTests(unittest.TestCase):
         self.assertIn('property="og:description"', html)
         self.assertIn('property="og:image"', html)
         self.assertIn('name="twitter:card" content="summary_large_image"', html)
-        self.assertIn('content="https://bpvirtual.cc.cd/social-preview.jpg?v=20261201"', html)
+        self.assertIn('content="https://bpvirtual.cc.cd/social-preview.jpg?v=20261201b"', html)
         self.assertIn('property="og:image:width" content="1200"', html)
         self.assertIn('property="og:image:height" content="630"', html)
+
+    def test_public_home_head_is_accepted_by_preview_crawlers(self):
+        with TestClient(main.app) as client:
+            head = client.head("/", headers={"User-Agent": "WhatsApp/2.25"})
+            get = client.get("/", headers={"User-Agent": "WhatsApp/2.25"})
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(get.status_code, 200)
+        self.assertIn("text/html", head.headers.get("content-type", ""))
+        self.assertEqual(head.content, b"")
+        self.assertIn('property="og:image"', get.text)
 
     def test_preview_is_public_jpeg_and_correct_size(self):
         with TestClient(main.app) as client:
