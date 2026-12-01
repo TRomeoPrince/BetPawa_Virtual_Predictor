@@ -396,3 +396,83 @@
 
 - 2026-11-13T18:23:39Z · [`8f37aee986b9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8f37aee986b973e53394bd6cc9218f6d5ff71f75) — Grade premium picks from settled betPawa rounds one minute after matchday
 - 2026-11-13T18:25:12Z · [`8bff199d0869`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8bff199d0869e265bd27bbaabd2aa448997fc7d8) — Isolate premium access-control tests from live score network lookups
+
+## PR #29 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/29/files).
+
+- 2026-11-13T20:05:34Z · [`0927a9fb714e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0927a9fb714e95b50a69e0dc25e72e9cc51f74c9) — Add admin publisher for premium fixtures and change BRE SUN MD1 to BTTS or O2.5
+- 2026-11-13T20:06:23Z · [`ab64b2ede947`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ab64b2ede947cb3b463e3cc6fca36fa98dd80f20) — Fix admin input regex validation and extend English league team aliases
+- 2026-11-13T20:07:32Z · [`9435407a19f1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9435407a19f1f5b81bfee2ab505d9f2183d2eea0) — Preserve original BRE SUN WIN pick and remove proposed late change
+- 2026-11-13T20:08:58Z · [`a946cdc51961`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a946cdc51961344d3fb500bba28215a6eaaa558f) — Handle missing grade kind gracefully in admin validation tests
+
+## PR #30 — MERGED
+
+**Original commits:** 10 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/30/files).
+
+- 2026-11-13T20:39:04Z · [`0ab51568f10c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0ab51568f10cbce2d7bd932364e6a7cb8bb8b2a5) — research: add paired English fixture evidence with home/away score provenance
+- 2026-11-13T20:39:14Z · [`680b99b5e4ff`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/680b99b5e4ff4c11ef98ebef3a299c1366b9d632) — research: add paired English fixture evidence with home/away score provenance
+- 2026-11-13T20:42:07Z · [`968bf8eaaf3b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/968bf8eaaf3ba7cf761956a14988f0c4bc3c6f71) — research: document home and away win evidence separately for all four discussed pairings
+- 2026-11-13T20:42:46Z · [`65019a511beb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/65019a511bebecce416d7df3eddaebd37d92d84a) — research: classify Over 2.5 fixture rules separately by home away direction
+- 2026-11-13T20:43:20Z · [`5ae52d6be22f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5ae52d6be22fe03c4d9cdd2f7bd17691e8364e82) — research: independently document BTTS yes and no outcomes per fixture venue
+- 2026-11-13T20:43:59Z · [`50e4550cc2e3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/50e4550cc2e32616e360c660816984fe022e80c4) — research: verify exact same-match win BTTS and over 2.5 overlaps without conflating markets
+- 2026-11-13T20:44:33Z · [`90d5498f6458`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/90d5498f6458c2ac3ab6f47ca0c3de7b556b7b4c) — research: index separately verified team pair patterns in existing market folders
+- 2026-11-13T20:44:39Z · [`16951742c384`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/16951742c38432bd014c5f44ef655660ac2495a6) — research: index separately verified team pair patterns in existing market folders
+- 2026-11-13T20:44:44Z · [`adca87814ad1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/adca87814ad1f4f3811de7f3902bb5c1aa752426) — research: index separately verified team pair patterns in existing market folders
+- 2026-11-13T20:44:49Z · [`475d5c87dd40`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/475d5c87dd40b363fcbc90fe733dbbc1b276d0b6) — research: index separately verified team pair patterns in existing market folders
+
+## PR #31 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/31/files).
+
+- 2026-11-14T00:28:07Z · [`907d0b2ba7dd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/907d0b2ba7dd7294a41d24535ac86ddc176bdb32) — feat: import admin-curated privacy-reviewed win proof ZIPs with neutral attribution
+- 2026-11-14T00:29:47Z · [`f6e497d72a6e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f6e497d72a6e50b319c12114f3289ffe6c147258) — feat: admin-only endpoint to import reviewed Win Proof ZIP
+- 2026-11-14T00:30:06Z · [`290473be5db7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/290473be5db7c0386c94e732ee9164857301a818) — fix: respect approved caption in Win Proof homepage gallery
+- 2026-11-14T00:30:50Z · [`c5e8f9b0d555`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c5e8f9b0d555fca4e64440c0e79c5aa57375f94a) — feat: admin ZIP importer for anonymized community Win Proofs
+- 2026-11-14T00:31:27Z · [`bcbb0f6eac3a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bcbb0f6eac3ad949c3e74f00631ac57b779366be) — test: admin-only bulk ZIP import, caption privacy and invalid archive rollback
+
+## PR #32 — MERGED
+
+**Original commits:** 1 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/32/files).
+
+- 2026-11-14T05:43:38Z · [`e6a4461792ca`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e6a4461792caabe349b53be75de79dab387216a5) — feat: surface exact-direction paired-fixture markets in live picks and dashboard
+
+## PR #33 — MERGED
+
+**Original commits:** 4 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/33/files).
+
+- 2026-11-16T02:38:05Z · [`afb46ca02b5c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/afb46ca02b5c002883c6ae104725de6239361fcf) — Enable flexible Free Access windows from minutes to 365 days
+- 2026-11-16T02:38:49Z · [`f89781e14026`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f89781e14026b609ebf367e0d727ea7d544cef87) — Add flexible Free Access duration presets and custom-date guidance to admin
+- 2026-11-16T02:39:29Z · [`d6d41a30c41a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d6d41a30c41a39eaa794ef4b98f5c36eef5320e4) — Test seven-day and custom nine-day releases, market gating, and signup independence
+- 2026-11-16T02:42:02Z · [`01d8a6eb8b23`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/01d8a6eb8b232348f9d229c1ed0721ab25ea3ceb) — Fix wall-clock-dependent premium test that expired on Nov 15
+
+## PR #34 — MERGED
+
+**Original commits:** 18 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/34/files).
+
+- 2026-11-17T01:53:26Z · [`5d3b3dcd223a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5d3b3dcd223aeeda502ca47dd093b64e13c04441) — feat: shared accessible theme selector and browser-persisted device-aware themes
+- 2026-11-17T01:54:34Z · [`3876659ac4ec`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3876659ac4ecb98285ea20b898db8b709bc3b172) — feat: add six coordinated BPV theme palettes and cross-page skin styles
+- 2026-11-17T01:54:49Z · [`a2ed2ee1d293`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a2ed2ee1d293d9e45a74940774a0406a15624637) — feat: serve shared theme assets on public versioned routes
+- 2026-11-17T01:55:02Z · [`0a92da797b6f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0a92da797b6fc4148df9c0ae45476180d2fff609) — feat: enable shared appearance picker on index page
+- 2026-11-17T01:55:06Z · [`dbc073b7834c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dbc073b7834ca4036bdaf6c0f1dbb113a1ff39af) — feat: enable shared appearance picker on admin page
+- 2026-11-17T01:55:09Z · [`a954b7dd7675`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a954b7dd767571cae3561d5407bf4af7eb86f569) — feat: enable shared appearance picker on client page
+- 2026-11-17T01:55:13Z · [`5b783df06e56`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5b783df06e56bb4559554662b6ecdc9150d6c065) — feat: enable shared appearance picker on login page
+- 2026-11-17T01:55:16Z · [`970ae5db33d4`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/970ae5db33d4a3b7a9353a6c8833740e03af656b) — feat: enable shared appearance picker on signup page
+- 2026-11-17T01:55:19Z · [`1f431515a5de`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1f431515a5de677d3bf8e0233fed3df2d4354026) — feat: enable shared appearance picker on market page
+- 2026-11-17T01:55:30Z · [`3449d41246ce`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3449d41246ceff468a3aec91f11ce43b7c9b1d44) — feat: enable shared appearance picker on picks page
+- 2026-11-17T01:55:34Z · [`aeef27c7e5ce`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/aeef27c7e5ce848477db785b55140fc3420c9713) — feat: enable shared appearance picker on purchase page
+- 2026-11-17T01:55:37Z · [`d27ef5c8fd18`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/d27ef5c8fd18036086d634ac7c44783e780657fa) — feat: enable shared appearance picker on partners page
+- 2026-11-17T01:55:40Z · [`cee35a92f7fc`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cee35a92f7fc95f9ade7ad3376785db4c8914b59) — feat: enable shared appearance picker on activate page
+- 2026-11-17T01:55:44Z · [`ebb5a6310749`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ebb5a6310749bbe43c01d83c02daba9b6f056fb3) — feat: enable shared appearance picker on access-link page
+- 2026-11-17T01:55:47Z · [`af7579224db3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/af7579224db35a2a2275ae1b4120770e640985b6) — feat: enable shared appearance picker on password-setup page
+- 2026-11-17T01:56:24Z · [`13ca9882ab08`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/13ca9882ab08a03e6bb17710f8db394f290f3fc7) — test: all BPV pages share accessible theme assets and preserve guest access
+- 2026-11-17T01:57:14Z · [`882bbec9c8da`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/882bbec9c8da8e641ea24afd97e5faa446a79547) — refine theme accents and remove unused page selector
+- 2026-11-17T01:57:48Z · [`c8b5bf75c093`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c8b5bf75c093e71cae6e490f1f77c3b4a005f5bc) — Fix explicit light palette metadata and theme regression test
+
+## PR #35 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/35/files).
+
+- 2026-11-17T02:06:48Z · [`f5a676d68f7e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f5a676d68f7e7594158320e58367ea2f528e8397) — feat: add Stadium Neon to saved theme choices and dark browser chrome
+- 2026-11-17T02:07:51Z · [`6d7dbbdc303f`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6d7dbbdc303f83d363b3c7ced1517c0676a3072c) — style: create Stadium Neon football-night theme with emerald glass panels, pitch lights and gold VIP accents
+- 2026-11-17T02:08:08Z · [`c98b645e359d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c98b645e359dd3e872b3f6147d20e001d7cd3586) — test: verify seventh Stadium Neon palette, dark mode and no fake statistics
