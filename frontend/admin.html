@@ -778,10 +778,29 @@ bpvAdminMenuToggle.addEventListener('click',()=>{
 });
 for(const group of bpvAdminMenuGroups){
  group.addEventListener('toggle',()=>{
-  if(!bpvAdminMobile()||!group.open)return;
+  if(!group.open)return;
+  // Opening one group closes every other group on desktop and mobile.
   for(const other of bpvAdminMenuGroups)if(other!==group)other.open=false;
  });
 }
+// Hover-aware desktop menus must collapse after the pointer leaves the
+// navigation, including when moving away from an expanded submenu.
+// A brief grace period bridges the small gap between a trigger and its menu.
+let bpvAdminNavLeaveTimer=null;
+bpvAdminNav.addEventListener('pointerenter',()=>{
+ if(bpvAdminNavLeaveTimer!==null)clearTimeout(bpvAdminNavLeaveTimer);
+ bpvAdminNavLeaveTimer=null;
+});
+bpvAdminNav.addEventListener('pointerleave',event=>{
+ if(bpvAdminMobile()||!['mouse','pen'].includes(event.pointerType))return;
+ if(bpvAdminNavLeaveTimer!==null)clearTimeout(bpvAdminNavLeaveTimer);
+ bpvAdminNavLeaveTimer=setTimeout(()=>{
+  bpvAdminNavLeaveTimer=null;
+  if(!bpvAdminNav.matches(':hover')){
+   for(const group of bpvAdminMenuGroups)group.open=false;
+  }
+ },160);
+});
 window.addEventListener('scroll',()=>{
  if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open'))closeAdminMobileMenu();
 },{passive:true});
@@ -789,8 +808,12 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape')closeAdminMobileMenu();
 });
 document.addEventListener('pointerdown',event=>{
- if(bpvAdminMobile()&&bpvAdminNav.classList.contains('menu-open')&&
-  !bpvAdminNav.contains(event.target))closeAdminMobileMenu();
+ if(bpvAdminNav.contains(event.target))return;
+ if(bpvAdminMobile()){
+  if(bpvAdminNav.classList.contains('menu-open'))closeAdminMobileMenu();
+ }else{
+  for(const group of bpvAdminMenuGroups)group.open=false;
+ }
 });
 function showTab(name){
  const chosen=document.querySelector('[data-tab="'+name+'"]');
