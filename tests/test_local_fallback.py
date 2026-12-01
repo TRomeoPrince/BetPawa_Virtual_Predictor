@@ -43,7 +43,7 @@ class WindowsLocalFallbackTests(unittest.TestCase):
         for token in (".local-bpv/",".venv-bpv-local/"):
             self.assertIn(token,ignores)
         docs=(ROOT/"LOCAL_FALLBACK_README.md").read_text(encoding="utf-8")
-        self.assertIn("NOT a synced replica",docs)
+        self.assertIn("separate local SQLite database",docs)
         self.assertIn("not automatically",docs)
         self.assertIn("BACKUP_BPV_LOCAL.bat",docs)
 

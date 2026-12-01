@@ -313,6 +313,20 @@
 <button class="btn primary" type="button" id="patternTestRun">Retrieve History &amp; Hunt Patterns</button>
 </div>
 <p id="patternTestStatus" class="status" role="status" aria-live="polite">Choose the leagues and tap Hunt Patterns.</p>
+<details class="panel" id="patternWinRateFilter">
+ <summary>Win rate filter</summary>
+ <p class="hint">Compare all four settings for the selected leagues using the latest completed hunt.</p>
+ <form id="patternWinRateForm" class="form">
+  <label>Minimum win rate (%) <input id="patternWinRateMinimum" type="number" min="0" max="100" step="0.1" value="60" required></label>
+  <label>Sample <select id="patternWinRateBasis"><option value="current">Current season</option><option value="historical">Historical seasons</option></select></label>
+  <button class="btn" type="submit" id="patternWinRateRun">Compare settings</button>
+ </form>
+ <p id="patternWinRateStatus" class="status" role="status"></p>
+ <div id="patternWinRateResults" style="overflow:auto" hidden>
+  <table><thead><tr><th scope="col">League</th><th scope="col">Highest goals</th><th scope="col">Equal highest</th><th scope="col">Pattern</th><th scope="col">Win rate</th><th scope="col">Fixtures at hunt time</th></tr></thead>
+  <tbody id="patternWinRateRows"></tbody></table>
+ </div>
+</details>
 <div class="patternPublishToolbar"><span id="patternPublishCount">0 selected</span><button class="btn primary" type="button" id="patternPublishButton" disabled>Publish 0 selected to Premium Picks</button><button class="btn" type="button" id="patternComboButton" disabled>Add 0 markets to My Combo</button><button class="btn" type="button" id="patternRefreshOdds" disabled>Refresh live odds</button><span class="hint">Select any qualifying markets · Publish to Premium or save privately to My Combo</span></div>
 <div id="patternTestResults" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(255px,1fr))"></div>
 <p class="hint">"Both teams" requires the winner and loser to hit the selected market in their next matches. Winner and loser rules are evaluated independently. The system reports "None" when no variation satisfies the historical checks. This is research, not a future guarantee; selections are not published to clients.</p>
@@ -745,6 +759,38 @@ $('patternLeagueClear').addEventListener('click',()=>{
  updatePatternLeagueSummary();
 });
 updatePatternLeagueSummary();
+
+$('patternWinRateForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const selected=patternSelectedLeagues();
+ const status=$('patternWinRateStatus');
+ const results=$('patternWinRateResults');
+ const rows=$('patternWinRateRows');
+ results.hidden=true;
+ rows.replaceChildren();
+ if(!selected.length){status.textContent='Select at least one league.';return}
+ const btn=$('patternWinRateRun');
+ btn.disabled=true;
+ status.textContent='Comparing settings…';
+ const triggerLabels={total:'Total goals in match',winner:'Goals scored by winner'};
+ const tieLabels={all:'Test all tied matches',first:'First fixture position'};
+ try{
+  const params=new URLSearchParams({league:selected.join(','),minimum:$('patternWinRateMinimum').value,basis:$('patternWinRateBasis').value});
+  const data=await api('/api/admin/pattern-test/win-rate?'+params,{cache:'no-store'});
+  for(const item of data.rows){
+   const row=document.createElement('tr');
+   row.append(td(item.league),td(triggerLabels[item.trigger]),td(tieLabels[item.ties]),
+    td(item.role+' → '+item.selection),td(patternPct(item.wins/item.count)+' ('+item.wins+'/'+item.count+')'),
+    td(item.fixtures.join(', ')||'No fixture qualified'));
+   rows.append(row);
+  }
+  results.hidden=!data.rows.length;
+  status.textContent=(data.rows.length?data.rows.length+' matching results':'No patterns met the minimum')
+   +' · Season '+data.season+(data.matchday?' · Hunt target MD '+data.matchday:'')
+   +(data.partial_history?' · Some source data unavailable':'');
+ }catch(error){status.textContent=error.message}
+ finally{btn.disabled=false}
+});
 
 async function runPatternTest(){
  const btn=$('patternTestRun');btn.disabled=true;

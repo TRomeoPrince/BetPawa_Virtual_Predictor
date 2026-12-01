@@ -1017,6 +1017,17 @@ def api_admin_pattern_history_status(request: Request):
     return pattern_season_hunt.job_status()
 
 
+@app.get("/api/admin/pattern-test/win-rate")
+def api_admin_pattern_win_rate(request: Request, response: Response, league: str = "all",
+                               minimum: float = 60, basis: str = "current"):
+    _require_admin(request)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return pattern_season_hunt.compare_win_rates(league, minimum, basis)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/api/admin/pattern-test/hunt")
 def api_admin_pattern_test_hunt(request: Request, league: str = "all",
                                 trigger: str = "total", ties: str = "all"):
