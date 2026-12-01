@@ -1205,3 +1205,81 @@
 - 2026-11-30T16:35:14Z · [`c273947ae694`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c273947ae6949a1e497f224d310b0c5832697c51) — fix: readable per-market High Alert disclosure outside admin selection grid/checkbox, with actual odds facts
 - 2026-11-30T16:35:23Z · [`320ddba31e63`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/320ddba31e6379aee5c156e81e3a85feb0cb128d) — test: admin warning independently expandable, correct wording, evidence and no checkbox interference
 - 2026-11-30T16:35:35Z · [`ae8c8a335870`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ae8c8a3358704b325a1d2cc3940896c71e64f43c) — docs: record admin High Alert copy, grid-wrapping root cause and noninteractive checkbox fix
+
+## PR #92 — MERGED
+
+**Original commits:** 9 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/92/files).
+
+- 2026-11-30T17:22:14Z · [`ffb436eb78f5`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ffb436eb78f57326069f85ea7a044e2d62b18007) — feat: bounded Win Proof admin queue with per-status counts and server-side pagination
+- 2026-11-30T17:22:24Z · [`4a7976a11bd3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4a7976a11bd35e616152ef31e97c7ed65e954afd) — api: page Win Proof moderation results and supply queue counts without exposing private images
+- 2026-11-30T17:22:58Z · [`5a59cae63d30`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5a59cae63d306e0daf9a1a4e89aaafb189625f31) — ui: compact Win Proof moderation with default pending, counts, pagination and collapsible bulk import
+- 2026-11-30T17:23:14Z · [`8029258b56eb`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/8029258b56eb720af18f48667fef7397707a1928) — ui: render twelve compact Win Proof review rows per page, inspect-on-demand and approved archive navigation
+- 2026-11-30T17:23:29Z · [`c9dd7ebcccae`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c9dd7ebcccaebf38e795fb5cff0f8b12af9077b2) — test: bounded 12-item queue, accurate status counts, legacy archive retention and invalid page rejection
+- 2026-11-30T17:23:39Z · [`a3d4b65e8a97`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a3d4b65e8a9762d7609c6a59478352a8439273f0) — test: compact accessible queue, pending default, preview disclosure and archive pagination
+- 2026-11-30T17:23:51Z · [`4c6b64b17483`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/4c6b64b17483a8e2e89cab07b1950032f918851e) — refactor: keep legacy 200-item internal helper unchanged while API uses bounded pages
+- 2026-11-30T17:24:06Z · [`85a6ec92571b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/85a6ec92571bcfa354cc389176f9173d94a40c32) — docs: record compact paginated Win Proof admin moderation workflow and preservation of proof history
+- 2026-11-30T17:25:38Z · [`7ba97b2de353`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/7ba97b2de353a8e8c018f2a10881d90a4fb3cf2d) — test: accept correct unauthenticated 401 for private admin Win Proof queue
+
+## PR #93 — MERGED
+
+**Original commits:** 2 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/93/files).
+
+- 2026-11-30T17:47:09Z · [`51977a22528b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/51977a22528bdf2ba2fabe408910de1d08014047) — ui: summarize past VIP results instead of displaying fixture history
+- 2026-11-30T17:47:18Z · [`9d68b7a1ecda`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9d68b7a1ecda3fe40da45a9f3f08d0763b630996) — test: guard compact VIP Past Results and honest hit-rate denominator
+
+## PR #94 — MERGED
+
+**Original commits:** 3 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/94/files).
+
+- 2026-11-30T17:51:43Z · [`5b4d902b4a2d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/5b4d902b4a2de07bd167d195447e4e737ba9031d) — chore: retire completed one-time BPV ownership verification endpoint
+- 2026-11-30T17:51:49Z · [`ee97bc3b3552`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ee97bc3b35528983e9f9406f3d3f66eaccf3dfa0) — chore: remove no-longer-needed public site-control challenge
+- 2026-11-30T17:51:53Z · [`f3f1e6898e11`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/f3f1e6898e11a2d2af1a167b31fbc9f9f7715e5e) — test: completed BPV ownership challenge is no longer served
+
+## PR #95 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/95/files).
+
+- 2026-11-30T18:16:06Z · [`cbbf24e2373d`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/cbbf24e2373d23b3786d837c738cc16e32898d8d) — ui: remove obsolete illustrative homepage market workspace and its demo script
+- 2026-11-30T18:16:12Z · [`443dd46fa314`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/443dd46fa314f551a960697b8917a313236ea6dc) — security: prevent public direct links serving approved proofs of inactive accounts
+- 2026-11-30T18:16:24Z · [`715027db2bea`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/715027db2bea41c543703242edcd7c4c66fffbc4) — test: retired homepage demo and disabled-owner proof gating
+- 2026-11-30T18:16:43Z · [`2ed5fd47d073`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/2ed5fd47d073764a067290296c35278a7a78ec50) — ui: rebalance homepage hero after removing mock preview column
+- 2026-11-30T18:17:16Z · [`a79540bdb233`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/a79540bdb2335ee30a6cd506ffb970ba972664cf) — test: replace removed demo expectations with real homepage navigation checks
+
+## PR #96 — MERGED
+
+**Original commits:** 8 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/96/files).
+
+- 2026-11-30T18:45:12Z · [`07344b823aa9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/07344b823aa9fd70a33a40fb96880ff5e12fa8ed) — ui: restore interactive market preview; remove only misleading illustrative badge
+- 2026-11-30T18:45:25Z · [`361a280e9a80`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/361a280e9a80b9dbfb87f854ea60c7a97480a17d) — ui: remove entire empty demo badge while retaining interactive gallery preview
+- 2026-11-30T18:45:42Z · [`ee2fe5b3f29c`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/ee2fe5b3f29c8378a3ee74d1a6718d234ee2d069) — security: prevent caching of authenticated private API responses across browsers and proxies
+- 2026-11-30T18:45:51Z · [`c13182f6e272`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/c13182f6e27268841a0b34bc17ec1ff62cf57b16) — test: ensure real interactive homepage preview remains and misleading badge stays removed
+- 2026-11-30T18:45:59Z · [`1c29eb0aba07`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1c29eb0aba07bdfb877dd99d4a9b9b334617d256) — test: verify private API authentication, no-store headers and restored homepage demo
+- 2026-11-30T18:47:21Z · [`41e1e57cd6d1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/41e1e57cd6d1cf60f148dec321e180fb3ad593fc) — test compat: retain established no-store private cache directive ordering
+- 2026-11-30T18:47:27Z · [`b3e45d9caed3`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/b3e45d9caed35e63a92a6f2500642f2047a8b86c) — test: align regression with restored interactive demo and secure cache headers
+- 2026-11-30T18:47:29Z · [`6dde551e73fd`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6dde551e73fdd6c5ce076474d3a05aec2f946843) — test: align regression with restored interactive demo and secure cache headers
+
+## PR #97 — MERGED
+
+**Original commits:** 5 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/97/files).
+
+- 2026-11-30T19:01:45Z · [`523e49e31452`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/523e49e3145254d9ccaecb486ef63e14e5761ac1) — ui: put ROI calculator and My Picks Hub on dashboard and collapse market navigation
+- 2026-11-30T19:01:57Z · [`15f232f72cb7`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/15f232f72cb7dc301188161266a6f5609071ee87) — style: use freed right rail width for responsive dashboard and grouped navigation
+- 2026-11-30T19:02:18Z · [`99cba037455b`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/99cba037455b012cbd0053dbebc95640cbd52e68) — test: preserve market routes while validating grouped nav and dashboard-only ROI calculator
+- 2026-11-30T19:02:26Z · [`80c47fce8265`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/80c47fce8265e1eba91cae95fd339acc04c25731) — test: compact dashboard keeps calculator, picks and all market routes
+- 2026-11-30T19:03:48Z · [`9e8f97c23b8e`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/9e8f97c23b8e52104d03ea90da926ff8a8818be2) — test: verify 1X2 route from expandable Markets navigation
+
+## PR #98 — MERGED
+
+**Original commits:** 11 · [Changes](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/pull/98/files).
+
+- 2026-11-30T20:00:13Z · [`295f0e4c1f79`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/295f0e4c1f797825720b8324dbd45e786b49c4c7) — ui: fixture-first VIP markets, retire dashboard DC research and summarize member win proofs
+- 2026-11-30T20:00:29Z · [`0f83ea8f0524`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/0f83ea8f05249dabe50f54062430a052a400cdcc) — ui: surface existing Predictor Coins Wallet in My Account with real available PC balance
+- 2026-11-30T20:00:47Z · [`37e536a429fe`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/37e536a429fe6c3ef3772fbc26a3f0dfc1b1a7c4) — feat: count all member Win Proof statuses without capped thumbnail listing
+- 2026-11-30T20:00:54Z · [`865d9cdfd8ce`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/865d9cdfd8cea3e7fed03c0a2e6c362ee2a6fde1) — api: return exact owner-scoped Win Proof counts alongside existing records
+- 2026-11-30T20:01:01Z · [`6d2592d405e1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/6d2592d405e1c599789199e1b970c404da63c7ec) — ui: use accurate server-side Win Proof submission totals
+- 2026-11-30T20:01:13Z · [`dbefdcc74530`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/dbefdcc7453077409fa4eeb28e3fec1a9200cec4) — test: fixture disclosure, owner proof totals and wallet account navigation
+- 2026-11-30T20:01:27Z · [`1108e130400a`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/1108e130400ac7b6fe1b4240b2e535bfcd01ba26) — ui: refresh shared dashboard assets after layout consolidation
+- 2026-11-30T20:01:30Z · [`622ed0a1c231`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/622ed0a1c231d8f9bb7fddd62f611dce3dc6e831) — ui: refresh shared dashboard assets after layout consolidation
+- 2026-11-30T20:01:34Z · [`e43228b766f1`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/e43228b766f1720a47c7fab279cd7b2d223498f4) — ui: refresh shared dashboard assets after layout consolidation
+- 2026-11-30T20:02:51Z · [`3b30b960b100`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/3b30b960b10017952a1585666161d9659bf85cd6) — test: verify current cache-busted dashboard script version
+- 2026-11-30T20:02:54Z · [`bfa802ba62b9`](https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor/commit/bfa802ba62b992eeea7e76db3fcf0a909fe05514) — test: verify current cache-busted dashboard script version
