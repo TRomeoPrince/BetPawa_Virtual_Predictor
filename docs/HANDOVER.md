@@ -21,7 +21,8 @@
 - [HANDOVER.md](HANDOVER.md) — this full chronological technical and product handover.
 - [reports/2026-12-01/report.md](reports/2026-12-01/report.md) — independent, dated end-to-end progress and risk report.
 - [history/COMMITS.md](history/COMMITS.md) — every commit reachable in `main` at the 1 December baseline (278 entries), original public messages and links to exact line-level GitHub diffs.
-- [history/PULL_REQUESTS.md](history/PULL_REQUESTS.md) — every PR #1–#110, its original scope, dates, merged/unmerged state, and changed-files links; covers feature-branch decisions missing from squash-merges.
+- [history/PULL_REQUESTS.md](history/PULL_REQUESTS.md)
+- [history/PR_SOURCE_COMMITS.md](history/PR_SOURCE_COMMITS.md) — all 883 recorded branch/source commit occurrences (821 unique SHAs) from the original 110 PRs, including unmerged/closed work. — every PR #1–#110, its original scope, dates, merged/unmerged state, and changed-files links; covers feature-branch decisions missing from squash-merges.
 - [README.md](README.md) — repository documentation index; policy and deployment reference documents remain at repository root until deliberately migrated.
 
 **Source snapshot verified on 1 December 2026:** the historical shipping code is main commit `da0b5903e522450fcce874d3c08dee282e8ab872` (PR #109, CI 335 passing tests), followed by documentation-only PR #110 and main commit `18275bb22f5bb7e13940ba7758976a5604a39aee` (Railway SUCCESS). This further documentation reorganization will introduce its own PR and commits after that cutoff and is described in section 54 and the dated report. Future agents must verify the new main HEAD and deployment rather than relying on this static historical checkpoint.
