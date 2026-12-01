@@ -9,6 +9,7 @@
 **Primary handover:** [../../HANDOVER.md](../../HANDOVER.md)  
 **Commit-by-commit history:** [../../history/COMMITS.md](../../history/COMMITS.md)  
 **Every recorded pull request:** [../../history/PULL_REQUESTS.md](../../history/PULL_REQUESTS.md)
+**Original source-branch commits:** [../../history/PR_SOURCE_COMMITS.md](../../history/PR_SOURCE_COMMITS.md) — 883 entries (821 unique SHAs) across all 110 PRs.
 
 > **Reading note.** This report is an independent, dated picture of the **whole BPV project**, not merely the latest visual changes. It describes the project's purposes, origin evidence, evolution, technical and commercial architecture, implemented features, lessons from failures, known uncertainties, verified progress and next work. All 278 documented main-branch commits and all 110 then-existing PRs have their own indexed historical records. This report does not pretend to reconstruct unpublished pre-Git conversations or deleted commits. Historical intentions, test results and live observations are identified separately.
 
