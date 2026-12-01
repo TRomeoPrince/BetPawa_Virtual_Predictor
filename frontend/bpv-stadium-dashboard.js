@@ -225,7 +225,31 @@
   accountLinks.addEventListener("click",event=>{
     if(event.target.closest("a")){accountMenu.open=false;closeMenu();}
   });
+  // The account dropdown is portaled to <body>. Treat both its trigger
+  // and its floating panel as one hover region, with time to cross the gap.
+  let accountDropdownLeaveTimer=null;
+  function cancelAccountDropdownLeave(){
+    if(accountDropdownLeaveTimer!==null)clearTimeout(accountDropdownLeaveTimer);
+    accountDropdownLeaveTimer=null;
+  }
+  function scheduleAccountDropdownLeave(event){
+    if(!accountMenu.open||!["mouse","pen"].includes(event.pointerType))return;
+    cancelAccountDropdownLeave();
+    accountDropdownLeaveTimer=setTimeout(()=>{
+      accountDropdownLeaveTimer=null;
+      if(accountMenu.open&&!accountMenu.matches(":hover")&&!accountLinks.matches(":hover")){
+        const focusInside=accountLinks.contains(document.activeElement);
+        accountMenu.open=false;
+        if(focusInside)accountTrigger.focus({preventScroll:true});
+      }
+    },380);
+  }
+  for(const region of [accountMenu,accountLinks]){
+    region.addEventListener("pointerenter",cancelAccountDropdownLeave);
+    region.addEventListener("pointerleave",scheduleAccountDropdownLeave);
+  }
   accountMenu.addEventListener("toggle",()=>{
+    if(!accountMenu.open)cancelAccountDropdownLeave();
     accountTrigger.setAttribute("aria-expanded",String(accountMenu.open));
     // The collapsed desktop rail opens before measuring the floating card.
     if(accountMenu.open&&collapsed){
