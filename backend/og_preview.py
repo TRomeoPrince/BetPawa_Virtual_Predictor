@@ -99,6 +99,6 @@ def render_social_preview() -> bytes:
         d.line(vertices + [vertices[0]], fill=(94, 141, 134), width=4)
     buffer = BytesIO()
     im.convert("RGB").save(
-        buffer, "JPEG", quality=79, optimize=True, progressive=True, subsampling=2,
+        buffer, "JPEG", quality=79, optimize=True, progressive=False, subsampling=2,
     )
     return buffer.getvalue()
