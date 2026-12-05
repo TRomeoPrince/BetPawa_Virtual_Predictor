@@ -44,6 +44,10 @@
 .vipMarketChoice{display:inline-flex;vertical-align:top;flex-direction:column;gap:4px;
  margin:3px 9px 5px 0;max-width:min(100%,330px)}
 .vipMarketActions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vipMarketHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-width:0}
+.vipMarketHead>.vipMarketActions{flex:1 1 150px;min-width:0}
+.vipMarketHead>.bpvHb{flex:0 1 auto;margin-left:auto}
+@media(max-width:520px){.vipMarketHead>.bpvHb{margin-left:0;width:100%;align-items:flex-start}}
 .vipMarketChoice .recMarket{margin:0}
 .vipComboBtn{border-radius:8px;border:1px solid var(--bpv-border,#b9d9c1);
  background:var(--bpv-raised,#eaf4e9);color:var(--bpv-link,#17694c);
@@ -159,7 +163,7 @@
 .premiumPastNote{font-size:12px;line-height:1.65;color:var(--muted,#607768);margin:14px 0 0}
 @media(max-width:640px){.premiumPastGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumPastMetric{padding:13px}}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201">
+<link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201"><script defer src="/bpv-heartbeat.js?v=20261205"></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap topinner"><a class="logo" href="/"><span class="mark" aria-hidden="true">BP</span>BetPawa Predictor</a><div class="actions"><a id="adminLink" href="/admin" class="btn" hidden>Admin console</a></div></div></header>
@@ -521,7 +525,13 @@ function displayModelRecommendations(data){
     toggle.addEventListener('click',()=>changeVipCombo(pick,toggle));
     actions.append(toggle);
    }
-   block.append(actions);
+   // Prediction Heartbeat: this exact market's five newest settled outcomes.
+   const head=document.createElement('span');head.className='vipMarketHead';
+   head.append(actions);
+   const hb=pick.heartbeat;
+   const beat=window.BPVHeartbeat&&hb?BPVHeartbeat.render(hb,{admin:!!(hb.indicators&&hb.indicators[0]&&hb.indicators[0].settlement)}):null;
+   if(beat)head.append(beat);
+   block.append(head);
    const info=vipRiskDetails(warning);
    for(const line of info||[]){
     const disclosure=document.createElement('details');

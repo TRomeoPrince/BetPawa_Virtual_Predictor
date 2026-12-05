@@ -5,9 +5,9 @@ One shared evaluation core feeds every interface so they can never disagree:
 * Pattern Test cards -> ``from_groups`` over the strategy's own followed fixtures
   (the same ``_grouped_targets`` / ``_hit`` logic that produces the card's
   Past seasons / Current / Recent statistics).
-* Client and admin market cards -> ``for_predictions`` reads the prospectively
-  recorded ``adaptive_forward_trials`` ledger. These rows are written before the
-  result is known and graded only from later verified settlement.
+* Client, admin and VIP market cards -> ``for_predictions`` evaluates each
+  prediction's exact (league, role, market) over the same settled history with
+  the same grouping, so it always agrees with the card's own win rate.
 
 Nothing here writes to the database, creates settlement records, infers a result
 from a percentage, or counts a pending/unscored fixture. Private strategy
@@ -15,10 +15,9 @@ identities (role/trigger) are only returned when ``admin=True``.
 """
 from __future__ import annotations
 
-import json
-import sqlite3
 from collections import defaultdict
 
+from . import db
 from . import pattern_rotation as rotation
 
 LIMIT = 5
@@ -106,7 +105,7 @@ def _wrap(events, role, market, admin, source):
 
 
 # ---------------------------------------------------------------- Pattern Test
-def from_groups(groups, role, market, admin=True):
+def from_groups(groups, role, market, admin=True, source="pattern-test-backtest"):
     """Heartbeat for one Pattern Test strategy from its own trigger groups.
 
     ``groups`` come from ``rotation._grouped_targets`` over settled, scored rows.
@@ -134,92 +133,38 @@ def from_groups(groups, role, market, admin=True):
             "success": bool(success),
             "trigger_fixture": group.get("trigger"), "trigger_score": group.get("score"),
         })
-    return _wrap(events, role, market, admin, "pattern-test-backtest")
+    return _wrap(events, role, market, admin, source)
 
 
 # ------------------------------------------------- Client / admin market cards
-def _scores_for(con, season, matchdays):
-    """One batched read of settled, scored fixtures for the needed matchdays."""
-    if not matchdays:
-        return {}
-    from .providers.betpawa import BetPawaFeed
-    marks = ",".join("?" for _ in matchdays)
-    rows = con.execute(
-        "SELECT matchday, payload_json FROM round_cache WHERE settled=1 AND season_id=? "
-        "AND matchday IN (" + marks + ")", (str(season), *sorted(matchdays))).fetchall()
-    found = {}
-    for row in rows:
-        try:
-            grouped = BetPawaFeed.normalize_round(json.loads(row["payload_json"]), include_scores=True)
-        except (ValueError, TypeError, KeyError):
-            continue
-        for league, matches in grouped.items():
-            for m in matches:
-                if isinstance(m.get("ft_home"), int) and isinstance(m.get("ft_away"), int):
-                    found[(int(row["matchday"]), league, str(m["home"]).casefold(),
-                           str(m["away"]).casefold())] = m
-    return found
+# Settled history rarely changes (once per round), so the per-league trigger
+# groups are cached and rebuilt only when the set of settled rounds changes.
+HISTORY_ROUNDS = 360          # same window the adaptive engine itself uses
+_cache = {"stamp": None, "groups": {}}
 
 
-def forward_heartbeats(con, season, keys, admin=False):
-    """{(league, role, market): heartbeat} from the prospective trial ledger.
-
-    A trigger group counts only when EVERY one of its trials has a recorded result
-    (so BOTH needs both fixtures; one pending fixture keeps the group pending).
-    """
-    keys = {k for k in keys if k[1] in ROLES and k[2] in MARKET_LABELS}
-    if not keys:
-        return {}
-    try:
-        rows = con.execute(
-            "SELECT league, role, market, target_matchday, trigger_position, home, away, result "
-            "FROM adaptive_forward_trials WHERE season=?", (str(season),)).fetchall()
-    except sqlite3.OperationalError:  # ledger not created yet: honest empty state
-        rows = []
-    groups = defaultdict(list)
-    for r in rows:
-        key = (r["league"], r["role"], r["market"])
-        if key in keys:
-            groups[key + (int(r["target_matchday"]), int(r["trigger_position"]))].append(r)
-    per_key = defaultdict(list)
-    for gkey, members in groups.items():
-        if all(m["result"] is not None for m in members):
-            per_key[gkey[:3]].append((gkey[3], gkey[4], members))
-    selected = {}
-    needed = set()
-    for key, items in per_key.items():
-        items.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        selected[key] = items[:LIMIT]
-        needed.update(md for md, _, _ in selected[key])
-    scores = _scores_for(con, season, needed)
-    out = {}
-    for key in keys:
-        league, role, market = key
-        events = []
-        for md, order, members in selected.get(key, ()):
-            fixtures = []
-            for m in members:
-                row = scores.get((md, league, m["home"], m["away"]))
-                fixtures.append({
-                    "home": str(m["home"]).upper(), "away": str(m["away"]).upper(),
-                    # Score comes from the settled round; the WIN/LOSS itself is the
-                    # engine's recorded settlement. Never guess a missing score.
-                    "score": _score(row) if row else None,
-                    "goals": (int(row["ft_home"]) + int(row["ft_away"])) if row else None,
-                    "hit": bool(m["result"])})
-            events.append({"season": str(season), "matchday": md, "order": order,
-                           "fixtures": fixtures,
-                           "success": all(f["hit"] for f in fixtures)})
-        beat = _wrap(events, role, market, admin, "published-forward-ledger")
-        beat["settled_available"] = len(per_key.get(key, ()))
-        out[key] = beat
-    return out
+def _history_groups(con):
+    """{league: trigger groups} from every settled, scored round (read-only)."""
+    stamp = (str(getattr(db, "DB", "")),) + tuple(con.execute(
+        "SELECT COUNT(*), COALESCE(MAX(updated_epoch),0) FROM round_cache WHERE settled=1").fetchone())
+    if _cache["stamp"] != stamp:
+        by_league = defaultdict(list)
+        for row in rotation.cached_settled_fixtures(limit_rounds=HISTORY_ROUNDS):
+            by_league[row["league"]].append(row)
+        # Identical grouping to the adaptive engine and Pattern Test.
+        _cache["groups"] = {lg: rotation._grouped_targets(rows, "total", "all")
+                            for lg, rows in by_league.items()}
+        _cache["stamp"] = stamp
+    return _cache["groups"]
 
 
-def for_predictions(predictions, season, admin=False, con=None):
+def for_predictions(predictions, season=None, admin=False, con=None):
     """Heartbeats aligned to ``predictions`` (None where no exact strategy exists).
 
-    One ledger query + one score query for the whole page: no per-card queries.
+    Each prediction's own (league, role, market) is evaluated over that league's
+    settled history, exactly as Pattern Test evaluates it. This never filters,
+    re-ranks or changes a prediction; it only reads results. One cached history
+    read serves the whole page: no per-card queries.
     """
     wanted = []
     for p in predictions:
@@ -229,16 +174,24 @@ def for_predictions(predictions, season, admin=False, con=None):
             if parsed:
                 break
         wanted.append((p.get("league"),) + parsed if parsed and p.get("league") else None)
-    keys = {k for k in wanted if k}
-    if not keys:
+    if not any(wanted):
         return [None] * len(predictions)
     owned = con is None
     if owned:
-        from .db import connect
-        con = connect()
+        con = db.connect()
     try:
-        beats = forward_heartbeats(con, season, keys, admin=admin)
+        groups = _history_groups(con)
     finally:
         if owned:
             con.close()
-    return [beats.get(k) if k else None for k in wanted]
+    memo = {}
+    out = []
+    for key in wanted:
+        if key is None:
+            out.append(None)
+            continue
+        if key not in memo:
+            memo[key] = from_groups(groups.get(key[0], []), key[1], key[2], admin=admin,
+                                    source="settled-history")
+        out.append(memo[key])
+    return out

@@ -325,22 +325,30 @@ def _public_history(history: dict) -> dict:
     return out
 
 
-def _public_result(result: dict, admin: bool = False) -> dict:
-    out = dict(result)
-    raw = result.get("predictions") or []
-    # One batched read for the whole page, taken BEFORE private strategy
-    # identifiers are stripped. Admin receives extra settlement detail from the
-    # same calculation, so admin and client can never disagree.
+def _public_predictions(raw: list, season=None, admin: bool = False) -> list:
+    """Public view of predictions, each with its own Prediction Heartbeat.
+
+    The heartbeat is read from settled history BEFORE private strategy ids are
+    stripped. It never removes, filters or reorders a prediction: the output has
+    exactly one public item per input item, in the same order.
+    """
     try:
-        beats = prediction_heartbeat.for_predictions(raw, result.get("season"), admin=admin)
+        beats = prediction_heartbeat.for_predictions(raw, season, admin=admin)
     except Exception:
         beats = [None] * len(raw)  # heartbeat is additive: never break predictions
-    out["predictions"] = []
+    out = []
     for item, beat in zip(raw, beats):
         public = _public_prediction(item)
         if beat is not None:
             public["heartbeat"] = beat
-        out["predictions"].append(public)
+        out.append(public)
+    return out
+
+
+def _public_result(result: dict, admin: bool = False) -> dict:
+    out = dict(result)
+    out["predictions"] = _public_predictions(result.get("predictions") or [],
+                                             result.get("season"), admin=admin)
     out["trackers"] = []
     for key in (
         "by_rule_internal", "by_rule_time_internal", "by_family_market",
@@ -2136,7 +2144,8 @@ def recommended_picks(request: Request):
                 if str(p.get("league", "")).upper() in {"ENGLISH", "EPL", "DUTCH", "NETHERLANDS"}
                 and free_access.allowed_market(_market_category(p.get("expected")))
             ]
-        public_predictions = [_public_prediction(p) for p in predictions]
+        public_predictions = _public_predictions(
+            predictions, context.get("season"), admin=account.get("role") == "admin")
         featured, research_watches = recommendation_quality.rank_recommendations(public_predictions)
         return {
             "ok": True,

@@ -1,4 +1,5 @@
 """Prediction Heartbeat: accuracy, ordering, independence and consistency."""
+import json
 import shutil
 import subprocess
 import tempfile
@@ -6,7 +7,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from backend import adaptive_market_engine as adaptive
 from backend import db
 from backend import pattern_rotation as rotation
 from backend import prediction_heartbeat as hb
@@ -194,145 +194,184 @@ class PatternTestIntegrationTests(unittest.TestCase):
         self.assertNotIn("heartbeat", report["leagues"][0])
 
 
-class ForwardLedgerTests(unittest.TestCase):
+LEAGUE_IDS = {"English": "7794", "Spanish": "7795", "Italian": "7796", "German": "9184", "Dutch": "13774"}
+# AAA-BBB is the only non-draw fixture each round (home wins), so every role
+# follows the same next-round AAA-BBB fixture. Targets are the scores of md 2..9.
+SCORES = {1: (1, 0), 2: (2, 1), 3: (1, 0), 4: (3, 1), 5: (2, 0), 6: (1, 0), 7: (2, 1), 8: (3, 2), 9: (1, 0)}
+# Expected Over 2.5 outcome per target matchday: 2 W, 3 L, 4 W, 5 L, 6 L, 7 W, 8 W, 9 L.
+
+
+class SeedMixin:
+    """Seeds a throwaway DB with settled rounds in the provider's payload shape."""
+
     def setUp(self):
+        hb._cache.update({"stamp": None, "groups": {}})
         self.temp = tempfile.TemporaryDirectory()
         self.patch = patch.object(db, "DB", Path(self.temp.name) / "t.db")
         self.patch.start()
         self.con = db.connect()
-        adaptive._schema(self.con)
+        self.epoch = 1.0
 
     def tearDown(self):
         self.con.close()
         self.patch.stop()
         self.temp.cleanup()
+        hb._cache.update({"stamp": None, "groups": {}})
 
-    def trial(self, md, home, away, result, role="winner", market="over25", pos=1,
-              league="English", season="200"):
+    def round(self, md, league="English", score=None, settled=1, season="200", scored=True):
+        hs, as_ = score if score is not None else SCORES.get(md, (0, 0))
+        events = [{"competition": {"id": LEAGUE_IDS[league]}, "name": "AAA - BBB",
+                   "HomeScore": hs if scored else None, "AwayScore": as_ if scored else None},
+                  {"competition": {"id": LEAGUE_IDS[league]}, "name": "CCC - DDD",
+                   "HomeScore": 0 if scored else None, "AwayScore": 0 if scored else None}]
+        existing = self.con.execute("SELECT payload_json FROM round_cache WHERE round_id=?",
+                                    ("r%s_%s" % (season, md),)).fetchone()
+        if existing:   # add another league to an existing round
+            events = json.loads(existing["payload_json"])["events"] + events
+            self.con.execute("DELETE FROM round_cache WHERE round_id=?", ("r%s_%s" % (season, md),))
+        self.epoch += 1
         self.con.execute(
-            "INSERT INTO adaptive_forward_trials(season,target_matchday,league,role,market,"
-            "trigger_position,home,away,first_observed_epoch,result) VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (season, md, league, role, market, pos, home.casefold(), away.casefold(), 1.0, result))
+            "INSERT INTO round_cache(round_id,season_id,matchday,payload_json,settled,updated_epoch) "
+            "VALUES(?,?,?,?,?,?)", ("r%s_%s" % (season, md), season, md,
+                                    json.dumps({"events": events}), settled, self.epoch))
         self.con.commit()
 
-    def beat(self, role="winner", market="over25", admin=False, season="200", league="English"):
-        return hb.forward_heartbeats(self.con, season, {(league, role, market)},
-                                     admin=admin)[(league, role, market)]
+    def pred(self, league="English", role="winner", market="over25"):
+        return {"league": league, "supports": [{"strategy_id": "adaptive_%s_%s" % (role, market)}]}
 
-    def test_five_newest_settled_only_pending_excluded(self):
-        for md in range(2, 10):
-            self.trial(md, "AAA", "CCC", 1 if md % 2 else 0)
-        self.trial(10, "AAA", "CCC", None)  # pending: must not appear or count
-        got = self.beat()["indicators"]
-        self.assertEqual([i["matchday"] for i in got], [9, 8, 7, 6, 5])
-        self.assertEqual([i["result"] for i in got], ["WIN", "LOSS", "WIN", "LOSS", "WIN"])
-        self.assertEqual(self.beat()["settled_available"], 8)
+    def beats(self, preds, admin=False):
+        return hb.for_predictions(preds, "200", admin=admin, con=self.con)
 
-    def test_only_pending_is_empty_state(self):
-        self.trial(3, "AAA", "CCC", None)
-        self.assertEqual(self.beat()["indicators"], [])
 
-    def test_fewer_than_five(self):
-        self.trial(2, "AAA", "CCC", 1)
-        self.trial(3, "AAA", "CCC", 0)
-        self.assertEqual(len(self.beat()["indicators"]), 2)
 
-    def test_both_group_with_one_pending_fixture_is_pending(self):
-        self.trial(4, "AAA", "CCC", 1, role="both")
-        self.trial(4, "BBB", "DDD", None, role="both")
-        self.assertEqual(self.beat(role="both")["indicators"], [])
-        self.con.execute("UPDATE adaptive_forward_trials SET result=0 WHERE home='bbb'")
-        self.con.commit()
-        got = self.beat(role="both")["indicators"]
-        self.assertEqual((len(got), got[0]["result"]), (1, "LOSS"))
+class HistoryHeartbeatTests(SeedMixin, unittest.TestCase):
+    def test_five_newest_settled_from_history_over25(self):
+        for md in range(1, 10):
+            self.round(md)
+        beat = self.beats([self.pred()])[0]
+        self.assertEqual([i["matchday"] for i in beat["indicators"]], [9, 8, 7, 6, 5])
+        self.assertEqual([i["result"] for i in beat["indicators"]],
+                         ["LOSS", "WIN", "WIN", "LOSS", "LOSS"])
+        self.assertEqual(beat["settled_available"], 8)
+        self.assertEqual(beat["source"], "settled-history")
 
-    def test_same_market_different_roles_are_independent(self):
-        self.trial(2, "AAA", "CCC", 1, role="winner")
-        self.trial(2, "BBB", "DDD", 0, role="loser")
-        self.assertEqual(self.beat(role="winner")["indicators"][0]["result"], "WIN")
-        self.assertEqual(self.beat(role="loser")["indicators"][0]["result"], "LOSS")
+    def test_agrees_with_the_adaptive_engines_own_grouping(self):
+        for md in range(1, 10):
+            self.round(md)
+        rows = rotation.cached_settled_fixtures(limit_rounds=50)
+        groups = rotation._grouped_targets([r for r in rows if r["league"] == "English"], "total", "all")
+        expected = ["WIN" if ok else "LOSS" for ok in
+                    [rotation._hit(g["winner"], "over25") for g in groups][-5:][::-1]]
+        self.assertEqual([i["result"] for i in self.beats([self.pred()])[0]["indicators"]], expected)
 
-    def test_other_leagues_markets_and_seasons_never_mix(self):
-        self.trial(2, "AAA", "CCC", 1, league="German")
-        self.trial(2, "AAA", "CCC", 1, market="under35")
-        self.trial(2, "AAA", "CCC", 1, season="199")
-        self.assertEqual(self.beat()["indicators"], [])
+    def test_pending_unsettled_and_unscored_rounds_never_count(self):
+        for md in range(1, 10):
+            self.round(md)
+        self.round(10, score=(5, 0), settled=0)            # not settled yet
+        self.round(11, scored=False)                       # settled but no scores
+        beat = self.beats([self.pred()])[0]
+        self.assertEqual(beat["indicators"][0]["matchday"], 9)
+        self.assertEqual(len(beat["indicators"]), 5)
 
-    def test_score_unavailable_is_reported_not_invented(self):
-        self.trial(2, "AAA", "CCC", 1)
-        item = self.beat(admin=True)["indicators"][0]
-        self.assertIsNone(item["score"])
-        self.assertIsNone(item["actual"])
-        self.assertEqual(item["result"], "WIN")
+    def test_fewer_than_five_is_not_padded(self):
+        for md in (1, 2, 3):
+            self.round(md, league="Spanish")
+        beat = self.beats([self.pred("Spanish")])[0]
+        self.assertEqual([i["matchday"] for i in beat["indicators"]], [3, 2])
 
-    def test_missing_ledger_table_is_a_graceful_empty_state(self):
-        self.con.execute("DROP TABLE adaptive_forward_trials")
-        self.assertEqual(self.beat()["indicators"], [])
+    def test_league_with_no_history_is_an_empty_state(self):
+        self.round(1)
+        self.assertEqual(self.beats([self.pred("Dutch")])[0]["indicators"], [])
+
+    def test_same_market_different_strategies_and_leagues_are_independent(self):
+        for md in range(1, 10):
+            self.round(md)
+            self.round(md, league="German", score=(2, 1) if md % 2 else (1, 0))
+        eng_o, eng_u, ger_o = self.beats([self.pred(), self.pred(market="under35"),
+                                          self.pred("German")])
+        res = lambda b: [i["result"] for i in b["indicators"]]
+        self.assertNotEqual(res(eng_o), res(eng_u))            # Over 2.5 vs Under 3.5
+        self.assertNotEqual(res(eng_o), res(ger_o))            # English vs German
+        self.assertTrue(all("EEE" not in i["fixture"] for i in eng_o["indicators"]))
+
+    def test_every_prediction_gets_its_own_heartbeat_none_are_dropped(self):
+        for md in range(1, 10):
+            self.round(md)
+        preds = [self.pred(), self.pred(role="loser", market="btts_yes"),
+                 self.pred(market="under35"), {"league": "English", "supports": []}]
+        out = self.beats(preds)
+        self.assertEqual(len(out), 4)
+        self.assertTrue(all(o is not None for o in out[:3]))
+        self.assertIsNone(out[3])                              # no strategy -> no heartbeat
+
+    def test_history_is_cached_and_refreshes_when_a_round_settles(self):
+        for md in range(1, 10):
+            self.round(md)
+        with patch.object(rotation, "cached_settled_fixtures",
+                          wraps=rotation.cached_settled_fixtures) as spy:
+            self.beats([self.pred()] * 12)
+            self.beats([self.pred()] * 12)
+            self.assertEqual(spy.call_count, 1)                # no per-card / per-request rebuild
+            self.round(10, score=(4, 0))                       # a new round settles
+            newest = self.beats([self.pred()])[0]["indicators"][0]
+            self.assertEqual((newest["matchday"], newest["result"]), (10, "WIN"))
+            self.assertEqual(spy.call_count, 2)
 
     def test_client_and_admin_results_are_identical(self):
-        for md in range(2, 9):
-            self.trial(md, "AAA", "CCC", md % 3 != 0)
-        pub = self.beat(admin=False)["indicators"]
-        adm = self.beat(admin=True)["indicators"]
-        self.assertEqual([i["result"] for i in pub], [i["result"] for i in adm])
-        self.assertEqual([i["matchday"] for i in pub], [i["matchday"] for i in adm])
-
-    def test_for_predictions_is_batched_not_n_plus_one(self):
-        for md in range(2, 8):
-            self.trial(md, "AAA", "CCC", 1)
-        preds = [{"league": "English", "supports": [{"strategy_id": "adaptive_winner_over25"}]}
-                 for _ in range(12)]
-        preds.append({"league": "English", "supports": []})   # e.g. 1X2: no heartbeat
-        statements = []
-        self.con.set_trace_callback(lambda s: statements.append(s) if s.startswith("SELECT") else None)
-        out = hb.for_predictions(preds, "200", con=self.con)
-        self.assertLessEqual(len(statements), 2)
-        self.assertTrue(all(o is not None for o in out[:12]))
-        self.assertIsNone(out[12])
+        for md in range(1, 10):
+            self.round(md)
+        pub = self.beats([self.pred()], admin=False)[0]["indicators"]
+        adm = self.beats([self.pred()], admin=True)[0]["indicators"]
+        self.assertEqual([(i["matchday"], i["result"]) for i in pub],
+                         [(i["matchday"], i["result"]) for i in adm])
+        self.assertNotIn("strategy", pub[0])
+        self.assertEqual(adm[0]["strategy"], "Follow winner \u2192 Over 2.5 FT")
 
 
-class ServerAttachmentTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.patch = patch.object(db, "DB", Path(self.temp.name) / "t.db")
-        self.patch.start()
-        con = db.connect()
-        adaptive._schema(con)
-        for md in range(2, 5):
-            con.execute(
-                "INSERT INTO adaptive_forward_trials VALUES('200',?,'English','loser','btts_yes',1,"
-                "'aaa','ccc',1.0,1)", (md,))
-        con.commit()
-        con.close()
+class ServerAttachmentTests(SeedMixin, unittest.TestCase):
+    """The heartbeat is additive: predictions themselves are never changed."""
 
-    def tearDown(self):
-        self.patch.stop()
-        self.temp.cleanup()
+    def raw(self):
+        out = []
+        for league, role, market, odds in (("English", "winner", "over25", 1.39),
+                                           ("English", "loser", "btts_yes", 1.28),
+                                           ("German", "winner", "under35", 1.5)):
+            out.append({"league": league, "expected": hb.MARKET_LABELS[market],
+                        "target_home": "AAA", "target_away": "BBB", "decimal_odds": odds,
+                        "research_status": "adaptive-forward",
+                        "supports": [{"strategy_id": "adaptive_%s_%s" % (role, market),
+                                      "strategy_family": "Pattern"}]})
+        out.append({"league": "English", "expected": "HOME WIN", "supports": []})
+        return out
 
-    def result(self):
-        return {"season": "200", "predictions": [{
-            "league": "English", "expected": "BTTS YES", "target_home": "A", "target_away": "B",
-            "research_status": "adaptive-forward",
-            "supports": [{"strategy_id": "adaptive_loser_btts_yes", "strategy_family": "Pattern"}]}]}
-
-    def test_attached_server_side_and_private_ids_still_stripped(self):
+    def test_predictions_are_never_filtered_reordered_or_altered(self):
         from backend import main
-        pub = main._public_result(self.result(), admin=False)["predictions"][0]
-        adm = main._public_result(self.result(), admin=True)["predictions"][0]
-        self.assertEqual(len(pub["heartbeat"]["indicators"]), 3)
-        self.assertNotIn("strategy_id", repr(pub))
-        self.assertNotIn("loser", repr(pub["heartbeat"]).lower())
-        self.assertEqual(adm["heartbeat"]["indicators"][0]["strategy"],
-                         "Follow loser \u2192 BTTS YES")
-        self.assertEqual([i["result"] for i in pub["heartbeat"]["indicators"]],
-                         [i["result"] for i in adm["heartbeat"]["indicators"]])
+        for md in range(1, 10):
+            self.round(md)
+        raw = self.raw()
+        with patch.object(db, "connect", return_value=self.con):
+            out = main._public_predictions(raw, "200", admin=False)
+        self.assertEqual(len(out), len(raw))
+        for item, original in zip(out, raw):
+            stripped = {k: v for k, v in item.items() if k != "heartbeat"}
+            self.assertEqual(stripped, main._public_prediction(original))
+        self.assertIn("heartbeat", out[0])
+        self.assertNotIn("heartbeat", out[3])
+        self.assertNotIn("strategy_id", repr(out))
+        self.assertNotIn("winner", repr(out[0]["heartbeat"]).lower())
 
     def test_heartbeat_failure_never_breaks_predictions(self):
         from backend import main
         with patch.object(main.prediction_heartbeat, "for_predictions", side_effect=RuntimeError):
-            out = main._public_result(self.result())["predictions"]
-        self.assertEqual(len(out), 1)
-        self.assertNotIn("heartbeat", out[0])
+            out = main._public_predictions(self.raw(), "200")
+        self.assertEqual(len(out), 4)
+        self.assertTrue(all("heartbeat" not in o for o in out))
+
+    def test_vip_and_market_endpoints_share_the_same_attachment(self):
+        import inspect
+        from backend import main
+        self.assertIn("_public_predictions(", inspect.getsource(main.recommended_picks))
+        self.assertIn("_public_predictions(", inspect.getsource(main._public_result))
 
 
 class FrontendWiringTests(unittest.TestCase):
@@ -353,6 +392,9 @@ class FrontendWiringTests(unittest.TestCase):
         for page in (market, admin):
             self.assertIn('/bpv-heartbeat.js', page)
         self.assertIn("mountHeartbeats()", market)
+        client = self.read("client.html")
+        self.assertIn('/bpv-heartbeat.js', client)
+        self.assertIn("BPVHeartbeat.render(hb", client)
         self.assertIn("BPVHeartbeat.render(league.heartbeat", admin)
         self.assertIn("BPVHeartbeat.table(league.heartbeat.indicators", admin)
         self.assertIn("Last 5 matches", self.read("bpv-heartbeat.js"))
