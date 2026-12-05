@@ -3691,3 +3691,43 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 @media(max-width:760px) and (prefers-reduced-motion:reduce){
  :root[data-bpv-theme] .bpv-admin-nav{transition:none!important}
 }
+
+/* ---- Prediction Heartbeat (shared: client, admin cards, Pattern Test) ----
+   Colours come only from the active theme's tokens. Win = theme primary, loss = a fixed true red (theme danger tints are too pale on dark themes). */
+.bpvHb{--bpv-hb-loss:hsl(354 72% 46%);display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0;max-width:100%;
+  padding:6px 9px;border:1px solid var(--bpv-border);border-radius:12px;background:var(--bpv-raised);
+  box-shadow:0 0 14px color-mix(in srgb,var(--bpv-primary) 16%,transparent)}
+.bpvHbTitle{font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bpv-muted)}
+.bpvHbRow{display:flex;gap:5px;flex-wrap:nowrap}
+.bpvHbDot{appearance:none;border:0;padding:0;margin:0;cursor:pointer;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:white;
+  transition:transform .12s ease,box-shadow .12s ease}
+.bpvHbDot svg{width:14px;height:14px;display:block}
+.bpvHbDot.win{background:var(--bpv-primary);box-shadow:0 0 8px color-mix(in srgb,var(--bpv-primary) 55%,transparent)}
+.bpvHbDot.loss{background:var(--bpv-hb-loss);box-shadow:0 0 8px color-mix(in srgb,var(--bpv-hb-loss) 50%,transparent)}
+.bpvHbDot:hover,.bpvHbDot[aria-expanded="true"]{transform:translateY(-1px) scale(1.12)}
+.bpvHbDot:focus-visible{outline:2px solid var(--bpv-text);outline-offset:2px}
+.bpvHbCaption{font-size:.64rem;color:var(--bpv-muted)}
+.bpvHbEmpty{font-size:.72rem;color:var(--bpv-muted)}
+.bpvHbLive{font-size:.68rem;color:var(--bpv-text);text-align:right;max-width:210px;overflow-wrap:anywhere}
+.bpvHbLive:empty{display:none}
+.bpvHbDetails{align-self:stretch;margin-top:2px;font-size:.72rem;color:var(--bpv-text)}
+.bpvHbDetails>summary{cursor:pointer;color:var(--bpv-link);text-align:right}
+.bpvHbTableWrap{max-width:100%;overflow-x:auto;margin-top:6px}
+.bpvHbTable{border-collapse:collapse;width:100%;min-width:480px;font-size:.72rem}
+.bpvHbTable th,.bpvHbTable td{padding:4px 7px;text-align:left;border-bottom:1px solid var(--bpv-border);white-space:nowrap}
+.bpvHbTable th{color:var(--bpv-muted);font-weight:600}
+.bpvHbBadge{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:.68rem;color:white}
+.bpvHbBadge.win{background:var(--bpv-primary)}
+.bpvHbBadge.loss{background:var(--bpv-hb-loss)}
+/* Placement: right of the market facts; wraps beneath on narrow screens. */
+.marketFacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.marketFacts .bpvHb{margin-left:auto}
+.patternCompactCard{position:relative}
+.patternHead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}
+.patternHead>.patternHeadText{flex:1 1 70px;min-width:0}
+.patternHead>.bpvHb{flex:0 1 auto}
+@media (max-width:520px){
+ .marketFacts .bpvHb,.patternHead>.bpvHb{margin-left:0;align-items:flex-start;width:100%}
+ .bpvHbLive{text-align:left}
+}

@@ -9,6 +9,7 @@ from time import time
 from uuid import uuid4
 
 from . import pattern_rotation as rotation
+from . import prediction_heartbeat as heartbeat
 
 ROLES = ("winner", "loser", "both", "position_match")
 MARKETS = rotation.HUNT_MARKETS
@@ -132,6 +133,11 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   "prediction": [], "current": None,
                   "best": best}
         if best:
+            # Prediction Heartbeat: this exact strategy's five newest settled
+            # outcomes, from the same trigger groups as every statistic above.
+            # Each league/role/market is evaluated independently.
+            record["heartbeat"] = heartbeat.from_groups(
+                by_league[lg], best["role"], best["market"], admin=True)
             # Retain source matchday and followed fixture for an audit trail.
             history = []
             for group in current:

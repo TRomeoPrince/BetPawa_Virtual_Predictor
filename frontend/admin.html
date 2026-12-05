@@ -134,7 +134,7 @@
 .winProofImportBody{margin-top:10px!important}
 @media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
 
-</style><link rel="stylesheet" href="/bpv-themes.css?v=mobile-auto-hide-20261201">
+</style><link rel="stylesheet" href="/bpv-themes.css?v=mobile-auto-hide-20261201"><script defer src="/bpv-heartbeat.js?v=20261205"></script>
 <script defer src="/bpv-admin-home.js?v=compact-live-20261130b"></script>
 </head><body>
 <main class="wrap">
@@ -473,8 +473,15 @@ function renderPatternSeasonReport(report, jobId){
  };
  for(const league of report.leagues){
   const card=document.createElement('article');card.className='strategy patternCompactCard';
-  const title=document.createElement('h3');title.textContent=league.league;card.append(title);
-  const rule=document.createElement('p');rule.className='patternCompactRule';rule.textContent=league.summary;card.append(rule);
+  const head=document.createElement('div');head.className='patternHead';
+  const headText=document.createElement('div');headText.className='patternHeadText';
+  const title=document.createElement('h3');title.textContent=league.league;headText.append(title);
+  const rule=document.createElement('p');rule.className='patternCompactRule';rule.textContent=league.summary;
+  head.append(headText);
+  // Prediction Heartbeat: this league's own strategy, newest settled match first.
+  const beat=window.BPVHeartbeat&&league.heartbeat?BPVHeartbeat.render(league.heartbeat,{}):null;
+  if(beat)head.append(beat);
+  card.append(head,rule);
   const chosen=league.best,stats=league.current;
   const metrics=document.createElement('div');metrics.className='patternCompactGrid';
   if(chosen){
@@ -611,6 +618,10 @@ function renderPatternSeasonReport(report, jobId){
     for(const window of stats.recent_windows){
      inner.append(line('Last '+window.actual_matchdays+' MDs',window.wins+'/'+window.n+' · '+pct(window.rate)));
     }
+   }
+   if(window.BPVHeartbeat&&league.heartbeat?.indicators?.length){
+    const h=document.createElement('h4');h.textContent='Prediction Heartbeat \u00b7 last '+league.heartbeat.indicators.length;inner.append(h);
+    inner.append(BPVHeartbeat.table(league.heartbeat.indicators,{}));
    }
    if(stats.recent_events?.length){
     const h=document.createElement('h4');h.textContent='Matchday results';inner.append(h);
