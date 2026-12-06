@@ -107,7 +107,7 @@ body{background:var(--bg);color:var(--txt)}
 @media(max-width:760px){.marketResultGrid{grid-template-columns:minmax(0,1fr);gap:8px}
  .marketResultCard{padding:12px 14px}.marketResultFacts{gap:7px 14px}}
 </style>
-<link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201">
+<link rel="stylesheet" href="/bpv-themes.css?v=lively-headers-20261201"><script defer src="/bpv-heartbeat.js?v=20261205"></script>
 
 
 
@@ -213,7 +213,15 @@ function seasonAndOdds(p){
   (validRate?'<span class="seasonWinRate">Current season '+rate.toFixed(1)+'%</span>':'')+
   '<span class="marketOdds '+(hasQuote?'':'unavailable')+'">'+
   (hasQuote?'Recorded odds '+price.toFixed(2):'Odds unavailable')+
-  '</span></div>';
+  '</span>'+(p.heartbeat?'<span class="hbMount" data-hb-key="'+esc(keyOf(p))+'"></span>':'')+'</div>';
+}
+function mountHeartbeats(root){
+ if(!window.BPVHeartbeat)return;
+ (root||document).querySelectorAll('.hbMount').forEach(m=>{
+  const p=latestPredictions.find(x=>keyOf(x)===m.dataset.hbKey);
+  const node=p&&BPVHeartbeat.render(p.heartbeat,{admin:!!(p.heartbeat&&p.heartbeat.indicators&&p.heartbeat.indicators[0]&&p.heartbeat.indicators[0].settlement)});
+  if(node)m.replaceWith(node);else m.remove();
+ });
 }
 function predictionCard(p,compact=false){
  const selected=selectedKeys.has(keyOf(p));
@@ -280,7 +288,7 @@ function renderFixtures(target){
   ' · Only matches with qualifying '+cfg.title+' signals are shown here.';
  bindPickButtons();
 }
-function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forEach((p,i)=>p.market_rank=i+1);const top=latestPredictions.slice(0,Math.min(5,latestPredictions.length));$('#topPicks').innerHTML=top.length?top.map(p=>predictionCard(p)).join(''):'<div class="empty">No qualifying selections for this matchday.</div>';const selected=latestPredictions.filter(p=>selectedKeys.has(keyOf(p)));$('#comboCount').textContent=selected.length+' selected';$('#combo').innerHTML=selected.length?selected.map(p=>predictionCard(p,true)).join(''):'<div class="empty">Choose the matches you personally want to follow.</div>';const groups={};for(const p of latestPredictions)(groups[p.league]??=[]).push(p);const leagues=Object.keys(groups).sort();$('#predictions').innerHTML=leagues.length?leagues.map(league=>'<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3><div class="grid">'+groups[league].map(p=>predictionCard(p)).join('')+'</div></div>').join(''):'<div class="empty">No '+esc(cfg.title)+' candidate triggered for the next matchday.</div>';bindPickButtons();renderFixtures(window.currentTarget);if(isFree)document.querySelectorAll('.pickBtn').forEach(button=>button.remove())}
+function renderCurrent(){latestPredictions.sort(rankSort);latestPredictions.forEach((p,i)=>p.market_rank=i+1);const top=latestPredictions.slice(0,Math.min(5,latestPredictions.length));$('#topPicks').innerHTML=top.length?top.map(p=>predictionCard(p)).join(''):'<div class="empty">No qualifying selections for this matchday.</div>';const selected=latestPredictions.filter(p=>selectedKeys.has(keyOf(p)));$('#comboCount').textContent=selected.length+' selected';$('#combo').innerHTML=selected.length?selected.map(p=>predictionCard(p,true)).join(''):'<div class="empty">Choose the matches you personally want to follow.</div>';const groups={};for(const p of latestPredictions)(groups[p.league]??=[]).push(p);const leagues=Object.keys(groups).sort();$('#predictions').innerHTML=leagues.length?leagues.map(league=>'<div class="leagueGroup"><h3 class="leagueName">'+esc(league.toUpperCase())+'</h3><div class="grid">'+groups[league].map(p=>predictionCard(p)).join('')+'</div></div>').join(''):'<div class="empty">No '+esc(cfg.title)+' candidate triggered for the next matchday.</div>';bindPickButtons();renderFixtures(window.currentTarget);mountHeartbeats();if(isFree)document.querySelectorAll('.pickBtn').forEach(button=>button.remove())}
 function bindPickButtons(){document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=async()=>{const p=latestPredictions.find(x=>keyOf(x)===btn.dataset.pick);if(!p||currentSeason==null||currentMatchday==null)return;const selected=!selectedKeys.has(keyOf(p));btn.disabled=true;try{await json('/api/selection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({season:String(currentSeason),matchday:String(currentMatchday),league:p.league,target_home:p.target_home,target_away:p.target_away,expected:p.expected,selected})});if(selected)selectedKeys.add(keyOf(p));else selectedKeys.delete(keyOf(p));
 BPVUI.toast(selected?'Added selection to My Combo.':'Removed selection from My Combo.');
 renderCurrent();await loadHistory()}catch(e){await BPVDialogs.alert(e.message,{title:'Could not update',notice:true})}finally{btn.disabled=false}})}

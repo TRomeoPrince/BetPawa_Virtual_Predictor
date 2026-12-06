@@ -9,6 +9,7 @@ from time import time
 from uuid import uuid4
 
 from . import pattern_rotation as rotation
+from . import prediction_heartbeat as heartbeat
 
 ROLES = ("winner", "loser", "both", "position_match")
 MARKETS = rotation.HUNT_MARKETS
@@ -132,6 +133,11 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                   "prediction": [], "current": None,
                   "best": best}
         if best:
+            # Prediction Heartbeat: this exact strategy's five newest settled
+            # outcomes, from the same trigger groups as every statistic above.
+            # Each league/role/market is evaluated independently.
+            record["heartbeat"] = heartbeat.from_groups(
+                by_league[lg], best["role"], best["market"], admin=True)
             # Retain source matchday and followed fixture for an audit trail.
             history = []
             for group in current:
@@ -208,6 +214,11 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                             source, next_fixtures[lg], best["role"],
                             candidate_market, trigger, ties,
                         )
+                        # Prediction Heartbeat for THIS prediction only: the same
+                        # role and market that produced its Past/Now figures,
+                        # read from settled history. Never filters a market.
+                        market_beat = heartbeat.from_groups(
+                            by_league[lg], best["role"], candidate_market, admin=True)
                         for pick in prior:
                             fixture_key = (pick["home"].casefold(), pick["away"].casefold(), pick["position"])
                             if fixture_key not in market_picks:
@@ -232,6 +243,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                                 "current_rate": round(sum(current_values)/len(current_values), 4),
                                 "decimal_odds": quoted.get(candidate_market),
                                 "primary": candidate_market == best["market"],
+                                "heartbeat": market_beat,
                                 "quote_status": "live" if candidate_market in quoted else "unavailable",
                             })
                     for item in market_picks.values():

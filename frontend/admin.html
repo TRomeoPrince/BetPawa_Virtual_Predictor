@@ -134,7 +134,7 @@
 .winProofImportBody{margin-top:10px!important}
 @media(max-width:660px){.winProofQueueMain{align-items:flex-start;flex-wrap:wrap}.winProofQueueInfo{flex-basis:calc(100% - 90px)}.winProofQueueActions{width:100%;justify-content:flex-start}.winProofQueueControls{width:100%}.winProofQueueControls select{flex:1;min-width:120px}}
 
-</style><link rel="stylesheet" href="/bpv-themes.css?v=mobile-auto-hide-20261201">
+</style><link rel="stylesheet" href="/bpv-themes.css?v=mobile-auto-hide-20261201"><script defer src="/bpv-heartbeat.js?v=20261205"></script>
 <script defer src="/bpv-admin-home.js?v=compact-live-20261130b"></script>
 </head><body>
 <main class="wrap">
@@ -566,6 +566,10 @@ function renderPatternSeasonReport(report, jobId){
          (Number.isInteger(observedDays)&&observedDays>0?" · "+observedDays+" matchdays":"");
      }
      parent.append(row);
+     // Prediction Heartbeat for THIS prediction: its own role+market history.
+     // Placed after (not inside) the label so tapping a circle never toggles publishing.
+     const beat=window.BPVHeartbeat&&market.heartbeat?BPVHeartbeat.render(market.heartbeat,{compact:true}):null;
+     if(beat)parent.append(beat);
      // Do not nest an interactive <details> element inside a checkbox label:
      // it would toggle publication when the user expands the warning.
      if(warning)parent.append(warning);
@@ -611,6 +615,10 @@ function renderPatternSeasonReport(report, jobId){
     for(const window of stats.recent_windows){
      inner.append(line('Last '+window.actual_matchdays+' MDs',window.wins+'/'+window.n+' · '+pct(window.rate)));
     }
+   }
+   if(window.BPVHeartbeat&&league.heartbeat?.indicators?.length){
+    const h=document.createElement('h4');h.textContent='Prediction Heartbeat \u00b7 last '+league.heartbeat.indicators.length;inner.append(h);
+    inner.append(BPVHeartbeat.table(league.heartbeat.indicators,{}));
    }
    if(stats.recent_events?.length){
     const h=document.createElement('h4');h.textContent='Matchday results';inner.append(h);

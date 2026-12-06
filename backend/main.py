@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, RedirectResponse, Response as FileRe
 from urllib.parse import urlparse
 from pydantic import BaseModel
 
-from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets, og_preview
+from . import picks, access_links, purchase_requests, growth, free_access, referral_wallet, admin_analytics, pattern_partners, contributor_rewards, premium_picks, win_proofs, recommendation_quality, current_seasons, double_chance_research, one_x_two_market, pattern_rotation, pattern_season_hunt, prepared_markets, og_preview, prediction_heartbeat
 from .providers.betpawa import BetPawaFeed
 from .predictor import build_prediction
 from .time_windows import time_priority, TIME_WINDOW_HISTORY, EAT, estimate_target_datetime_eat
@@ -325,9 +325,30 @@ def _public_history(history: dict) -> dict:
     return out
 
 
-def _public_result(result: dict) -> dict:
+def _public_predictions(raw: list, season=None, admin: bool = False) -> list:
+    """Public view of predictions, each with its own Prediction Heartbeat.
+
+    The heartbeat is read from settled history BEFORE private strategy ids are
+    stripped. It never removes, filters or reorders a prediction: the output has
+    exactly one public item per input item, in the same order.
+    """
+    try:
+        beats = prediction_heartbeat.for_predictions(raw, season, admin=admin)
+    except Exception:
+        beats = [None] * len(raw)  # heartbeat is additive: never break predictions
+    out = []
+    for item, beat in zip(raw, beats):
+        public = _public_prediction(item)
+        if beat is not None:
+            public["heartbeat"] = beat
+        out.append(public)
+    return out
+
+
+def _public_result(result: dict, admin: bool = False) -> dict:
     out = dict(result)
-    out["predictions"] = [_public_prediction(p) for p in (result.get("predictions") or [])]
+    out["predictions"] = _public_predictions(result.get("predictions") or [],
+                                             result.get("season"), admin=admin)
     out["trackers"] = []
     for key in (
         "by_rule_internal", "by_rule_time_internal", "by_family_market",
@@ -681,6 +702,16 @@ def bpv_theme_styles():
     return FileResponse(
         ROOT / "frontend" / "bpv-themes.css",
         media_type="text/css; charset=utf-8",
+        headers={"Cache-Control": "no-cache, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/bpv-heartbeat.js")
+def bpv_heartbeat_script():
+    """Shared Prediction Heartbeat component (client, admin cards, Pattern Test)."""
+    return FileResponse(
+        ROOT / "frontend" / "bpv-heartbeat.js",
+        media_type="text/javascript; charset=utf-8",
         headers={"Cache-Control": "no-cache, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff"},
     )
 
@@ -2113,7 +2144,8 @@ def recommended_picks(request: Request):
                 if str(p.get("league", "")).upper() in {"ENGLISH", "EPL", "DUTCH", "NETHERLANDS"}
                 and free_access.allowed_market(_market_category(p.get("expected")))
             ]
-        public_predictions = [_public_prediction(p) for p in predictions]
+        public_predictions = _public_predictions(
+            predictions, context.get("season"), admin=account.get("role") == "admin")
         featured, research_watches = recommendation_quality.rank_recommendations(public_predictions)
         return {
             "ok": True,
@@ -2249,7 +2281,7 @@ def predict_category(category: str, request: Request, response: Response):
             return _free_market_result(_public_result(category_result))
         save_user_prediction_batch(user_id, category_result)
         history = get_user_history(user_id, category=market_category)
-        public_result = _public_result(category_result)
+        public_result = _public_result(category_result, admin=account.get("role") == "admin")
         public_result["personal"] = _public_history(history)
         public_result["performance"] = {
             "seconds": round(time.perf_counter() - started, 3),
