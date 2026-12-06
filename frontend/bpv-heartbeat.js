@@ -38,11 +38,14 @@
    row.appendChild(el('span','bpvHbEmpty',opts.compact?'No settled matches':'No settled matches yet'));
   }
   var live=el('div','bpvHbLive');live.setAttribute('aria-live','polite');
-  list.forEach(function(item,idx){
+  /* The server sends newest first. Circles read left to right like writing:
+     oldest on the left, most recent on the right. rank 0 = most recent. */
+  list.slice().reverse().forEach(function(item,pos){
+   var rank=list.length-1-pos;
    var win=item.result==='WIN';
    var b=el('button','bpvHbDot '+(win?'win':'loss'));
    b.type='button';
-   b.setAttribute('aria-label',(idx===0?'Most recent: ':'Match '+(idx+1)+': ')+summaryLine(item));
+   b.setAttribute('aria-label',(rank===0?'Most recent: ':rank+' match'+(rank===1?'':'es')+' ago: ')+summaryLine(item));
    b.title=summaryLine(item);
    b.appendChild(icon(win));
    b.addEventListener('click',function(ev){

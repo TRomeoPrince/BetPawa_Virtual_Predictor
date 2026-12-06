@@ -437,6 +437,8 @@ class FrontendWiringTests(unittest.TestCase):
         self.assertNotIn("patternHead", admin)                          # no league-level heartbeat
         self.assertIn("BPVHeartbeat.table(league.heartbeat.indicators", admin)
         self.assertIn("Last 5 matches", self.read("bpv-heartbeat.js"))
+        # Server order stays newest-first; the component draws oldest left, newest right.
+        self.assertIn("list.slice().reverse()", self.read("bpv-heartbeat.js"))
         self.assertIn("Prediction Heartbeat", self.read("bpv-heartbeat.js"))
 
     def test_existing_pattern_test_metrics_untouched(self):
