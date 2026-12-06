@@ -473,15 +473,8 @@ function renderPatternSeasonReport(report, jobId){
  };
  for(const league of report.leagues){
   const card=document.createElement('article');card.className='strategy patternCompactCard';
-  const head=document.createElement('div');head.className='patternHead';
-  const headText=document.createElement('div');headText.className='patternHeadText';
-  const title=document.createElement('h3');title.textContent=league.league;headText.append(title);
-  const rule=document.createElement('p');rule.className='patternCompactRule';rule.textContent=league.summary;
-  head.append(headText);
-  // Prediction Heartbeat: this league's own strategy, newest settled match first.
-  const beat=window.BPVHeartbeat&&league.heartbeat?BPVHeartbeat.render(league.heartbeat,{}):null;
-  if(beat)head.append(beat);
-  card.append(head,rule);
+  const title=document.createElement('h3');title.textContent=league.league;card.append(title);
+  const rule=document.createElement('p');rule.className='patternCompactRule';rule.textContent=league.summary;card.append(rule);
   const chosen=league.best,stats=league.current;
   const metrics=document.createElement('div');metrics.className='patternCompactGrid';
   if(chosen){
@@ -573,6 +566,10 @@ function renderPatternSeasonReport(report, jobId){
          (Number.isInteger(observedDays)&&observedDays>0?" · "+observedDays+" matchdays":"");
      }
      parent.append(row);
+     // Prediction Heartbeat for THIS prediction: its own role+market history.
+     // Placed after (not inside) the label so tapping a circle never toggles publishing.
+     const beat=window.BPVHeartbeat&&market.heartbeat?BPVHeartbeat.render(market.heartbeat,{compact:true}):null;
+     if(beat)parent.append(beat);
      // Do not nest an interactive <details> element inside a checkbox label:
      // it would toggle publication when the user expands the warning.
      if(warning)parent.append(warning);

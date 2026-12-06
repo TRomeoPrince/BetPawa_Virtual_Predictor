@@ -188,6 +188,44 @@ class PatternTestIntegrationTests(unittest.TestCase):
         expected = ["WIN" if e["success"] else "LOSS" for e in reversed(events[-5:])]
         self.assertEqual([i["result"] for i in newest], expected)
 
+    def next_pick_report(self):
+        rows = []
+        for season in ("101", "102", "103", "104"):
+            for d in range(1, 19):
+                score = (3, 0) if d % 4 == 0 else (2, 1)   # BTTS Yes misses every 4th round
+                rows += [fx(season, d, 1, "AAA", "BBB", *score, league="French"),
+                         fx(season, d, 2, "CCC", "DDD", 0, 0, league="French")]
+        target = {"French": [{"position": 1, "home": "AAA", "away": "DDD"},
+                              {"position": 2, "home": "BBB", "away": "CCC"}]}
+        return season_report(rows, "104", league="French", min_tests=5, next_fixtures=target,
+                             expected_latest_matchday=18, source_expected_fixture_counts={"French": 2}), rows
+
+    def test_every_next_pick_market_has_its_own_heartbeat(self):
+        report, rows = self.next_pick_report()
+        league = report["leagues"][0]
+        markets = [m for item in league["prediction"] for m in item["markets"]]
+        self.assertGreaterEqual(len({m["market"] for m in markets}), 2)   # several predictions, none dropped
+        groups = rotation._grouped_targets(rows, "total", "all")
+        for m in markets:
+            beat = m["heartbeat"]
+            expected = hb.from_groups(groups, league["best"]["role"], m["market"])
+            self.assertEqual([(i["season"], i["matchday"], i["result"]) for i in beat["indicators"]],
+                             [(i["season"], i["matchday"], i["result"]) for i in expected["indicators"]])
+            self.assertEqual({i["market"] for i in beat["indicators"]}, {hb.MARKET_LABELS[m["market"]]})
+            self.assertEqual(len(beat["indicators"]), 5)
+        by_market = {m["market"]: [i["result"] for i in m["heartbeat"]["indicators"]] for m in markets}
+        self.assertNotEqual(by_market["btts_yes"], by_market["over25"])   # own history, not the primary's
+
+    def test_adding_heartbeats_does_not_change_any_prediction_or_stat(self):
+        report, _ = self.next_pick_report()
+        for item in report["leagues"][0]["prediction"]:
+            for m in item["markets"]:
+                stripped = {k: v for k, v in m.items() if k != "heartbeat"}
+                self.assertIn("past_rate", stripped)
+                self.assertIn("current_rate", stripped)
+                self.assertIn("primary", stripped)
+                self.assertIn("decimal_odds", stripped)
+
     def test_no_best_pattern_means_no_heartbeat_key(self):
         report = season_report([fx("104", 24, 1, "PSG", "MAR", 5, 2, "French")], "104",
                                league="French", min_tests=5)
@@ -395,7 +433,8 @@ class FrontendWiringTests(unittest.TestCase):
         client = self.read("client.html")
         self.assertIn('/bpv-heartbeat.js', client)
         self.assertIn("BPVHeartbeat.render(hb", client)
-        self.assertIn("BPVHeartbeat.render(league.heartbeat", admin)
+        self.assertIn("BPVHeartbeat.render(market.heartbeat", admin)   # one per prediction row
+        self.assertNotIn("patternHead", admin)                          # no league-level heartbeat
         self.assertIn("BPVHeartbeat.table(league.heartbeat.indicators", admin)
         self.assertIn("Last 5 matches", self.read("bpv-heartbeat.js"))
         self.assertIn("Prediction Heartbeat", self.read("bpv-heartbeat.js"))

@@ -214,6 +214,11 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                             source, next_fixtures[lg], best["role"],
                             candidate_market, trigger, ties,
                         )
+                        # Prediction Heartbeat for THIS prediction only: the same
+                        # role and market that produced its Past/Now figures,
+                        # read from settled history. Never filters a market.
+                        market_beat = heartbeat.from_groups(
+                            by_league[lg], best["role"], candidate_market, admin=True)
                         for pick in prior:
                             fixture_key = (pick["home"].casefold(), pick["away"].casefold(), pick["position"])
                             if fixture_key not in market_picks:
@@ -238,6 +243,7 @@ def season_report(fixtures, current_season, next_fixtures=None, league="all",
                                 "current_rate": round(sum(current_values)/len(current_values), 4),
                                 "decimal_odds": quoted.get(candidate_market),
                                 "primary": candidate_market == best["market"],
+                                "heartbeat": market_beat,
                                 "quote_status": "live" if candidate_market in quoted else "unavailable",
                             })
                     for item in market_picks.values():

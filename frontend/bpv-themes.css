@@ -3724,10 +3724,15 @@ body:has(.bpv-sidebar) .stadium-content > nav.nav{
 .marketFacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .marketFacts .bpvHb{margin-left:auto}
 .patternCompactCard{position:relative}
-.patternHead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}
-.patternHead>.patternHeadText{flex:1 1 70px;min-width:0}
-.patternHead>.bpvHb{flex:0 1 auto}
 @media (max-width:520px){
- .marketFacts .bpvHb,.patternHead>.bpvHb{margin-left:0;align-items:flex-start;width:100%}
+ .marketFacts .bpvHb{margin-left:0;align-items:flex-start;width:100%}
  .bpvHbLive{text-align:left}
 }
+/* Compact heartbeat: sits directly under one prediction row. */
+.bpvHb.compact{flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px 7px;margin:3px 0 7px 6px;
+  padding:2px 8px;border-radius:999px;box-shadow:none;background:transparent;width:fit-content}
+.bpvHb.compact .bpvHbDot{width:16px;height:16px}
+.bpvHb.compact .bpvHbDot svg{width:10px;height:10px}
+.bpvHb.compact .bpvHbRow{gap:4px}
+.bpvHb.compact .bpvHbCaption,.bpvHb.compact .bpvHbEmpty{font-size:.6rem}
+.bpvHb.compact .bpvHbLive{flex:1 1 100%;text-align:left;font-size:.62rem;max-width:none}

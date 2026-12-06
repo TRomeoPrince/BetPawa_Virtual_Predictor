@@ -28,14 +28,14 @@
  function render(hb,opts){
   opts=opts||{};
   if(!hb)return null;
-  var root=el('div','bpvHb');root.setAttribute('role','group');
-  var title=opts.title===false?null:el('span','bpvHbTitle',opts.title||'Prediction Heartbeat');
+  var root=el('div','bpvHb'+(opts.compact?' compact':''));root.setAttribute('role','group');
+  var title=(opts.title===false||opts.compact)?null:el('span','bpvHbTitle',opts.title||'Prediction Heartbeat');
   if(title)root.appendChild(title);
   var list=hb.indicators||[];
   var row=el('div','bpvHbRow');
   if(!list.length){
    root.classList.add('empty');
-   row.appendChild(el('span','bpvHbEmpty','No settled matches yet'));
+   row.appendChild(el('span','bpvHbEmpty',opts.compact?'No settled matches':'No settled matches yet'));
   }
   var live=el('div','bpvHbLive');live.setAttribute('aria-live','polite');
   list.forEach(function(item,idx){
@@ -55,7 +55,7 @@
    row.appendChild(b);
   });
   root.appendChild(row);
-  root.appendChild(el('span','bpvHbCaption',list.length?'Last '+list.length+(list.length===1?' match':' matches'):'Last 5 matches'));
+  root.appendChild(el('span','bpvHbCaption',opts.compact?(list.length?'Last '+list.length:'Last 5'):(list.length?'Last '+list.length+(list.length===1?' match':' matches'):'Last 5 matches')));
   root.appendChild(live);
   if(opts.admin&&list.length&&list[0].settlement)root.appendChild(table(list,{collapsed:true}));
   return root;
