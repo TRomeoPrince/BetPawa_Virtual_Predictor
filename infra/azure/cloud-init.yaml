@@ -1,0 +1,68 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - curl
+  - ca-certificates
+
+write_files:
+  - path: /etc/caddy/Caddyfile
+    owner: root:root
+    permissions: "0644"
+    content: |
+      :80 {
+          encode zstd gzip
+          reverse_proxy 127.0.0.1:8000
+      }
+  - path: /opt/bpv/deploy.sh
+    owner: root:root
+    permissions: "0750"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      IMAGE="${1:?Usage: deploy.sh <container-image>}"
+      ENV_FILE="/etc/bpv/bpv.env"
+      DATA_DIR="/var/lib/bpv/data"
+      if [[ ! -f "$ENV_FILE" ]]; then
+        echo "Missing $ENV_FILE. Create the private runtime environment file first." >&2
+        exit 1
+      fi
+      if [[ ! -d "$DATA_DIR" ]] || ! mountpoint -q "$DATA_DIR"; then
+        echo "$DATA_DIR is not a mounted data disk. Refusing deployment." >&2
+        exit 1
+      fi
+      docker pull "$IMAGE"
+      docker rm -f bpv-app >/dev/null 2>&1 || true
+      docker run -d --name bpv-app --restart unless-stopped --env-file "$ENV_FILE" --mount "type=bind,src=$DATA_DIR,dst=/var/lib/bpv/data" --publish 127.0.0.1:8000:8000 "$IMAGE"
+      for attempt in $(seq 1 30); do
+        if curl --fail --silent http://127.0.0.1:8000/api/status >/dev/null; then
+          echo "BPV container is healthy."
+          exit 0
+        fi
+        sleep 5
+      done
+      docker logs --tail 100 bpv-app >&2 || true
+      echo "BPV did not become healthy." >&2
+      exit 1
+
+runcmd:
+  - systemctl enable --now docker
+  - bash -lc 'curl -sL https://aka.ms/InstallAzureCLIDeb | bash'
+  - mkdir -p /opt/bpv /etc/bpv /var/lib/bpv/data /var/lib/caddy/data /var/lib/caddy/config
+  - |
+    DATA_DISK=/dev/disk/azure/scsi1/lun0
+    for attempt in $(seq 1 30); do
+      [ -b "$DATA_DISK" ] && break
+      sleep 2
+    done
+    if [ ! -b "$DATA_DISK" ]; then
+      echo "Azure data disk not found at $DATA_DISK" >&2
+      exit 1
+    fi
+    if ! blkid "$DATA_DISK" >/dev/null 2>&1; then
+      mkfs.ext4 -F "$DATA_DISK"
+    fi
+    DATA_UUID=$(blkid -s UUID -o value "$DATA_DISK")
+    grep -q "$DATA_UUID" /etc/fstab || echo "UUID=$DATA_UUID /var/lib/bpv/data ext4 defaults,nofail 0 2" >> /etc/fstab
+    mount -a
+  - docker run -d --name bpv-caddy --restart unless-stopped --network host --mount type=bind,src=/etc/caddy/Caddyfile,dst=/etc/caddy/Caddyfile,readonly --mount type=bind,src=/var/lib/caddy/data,dst=/data --mount type=bind,src=/var/lib/caddy/config,dst=/config caddy:2

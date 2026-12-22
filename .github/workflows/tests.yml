@@ -2,7 +2,7 @@ name: Predictor Tests
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "deployment/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -27,3 +27,11 @@ jobs:
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Validate Azure shell scripts
+        if: startsWith(github.ref, 'refs/heads/deployment/')
+        run: bash -n infra/azure/*.sh
+
+      - name: Build Azure container image
+        if: startsWith(github.ref, 'refs/heads/deployment/')
+        run: docker build -f Dockerfile.azure -t bpv-azure-check .
