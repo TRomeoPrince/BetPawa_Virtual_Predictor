@@ -26,31 +26,38 @@ The VM size and disk SKU should be checked against the region and subscription b
 
 The infrastructure scripts are in `infra/azure/`.
 
-From Azure Cloud Shell, clone this deployment branch and run the provisioning script. First create an SSH key if you do not already have one:
+First, create an SSH key on your Windows PC (keep the private key on that PC):
 
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
+```powershell
+ssh-keygen -t ed25519 -f "$HOME\.ssh\bpv-azure" -N ""
+Get-Content "$HOME\.ssh\bpv-azure.pub"
 ```
 
-Get your current public IP from your own Windows PowerShell session:
+Copy the **public key line only**. Get your current public IP:
 
 ```powershell
 (Invoke-RestMethod https://api.ipify.org).Trim()
 ```
 
-Then, in Cloud Shell, clone the branch and provision the resources (replace the example IP with your own IP followed by `/32`):
+Open Azure Cloud Shell (Bash), clone this deployment branch, and set the two values. Paste your own IP with `/32` and the public key line you copied:
 
 ```bash
 git clone --branch deployment/azure-app-service-20261222 https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor.git
 cd BetPawa_Virtual_Predictor
 export ADMIN_IP_CIDR="YOUR_PUBLIC_IP/32"
-export SSH_PUBLIC_KEY="$HOME/.ssh/id_ed25519.pub"
+export SSH_PUBLIC_KEY_CONTENT="PASTE_PUBLIC_KEY_LINE_HERE"
 bash infra/azure/provision.sh
 ```
 
-The script creates an Ubuntu VM, a 64 GiB data disk, an ACR Basic registry and a network security group. It allows SSH only from the supplied IP and opens HTTP/HTTPS. Resource creation incurs Azure charges, so review the selected resource names, region and VM size before running it.
+The script creates an Ubuntu VM, a 64 GiB data disk, an ACR Basic registry and a network security group. It allows SSH only from your supplied IP and opens HTTP/HTTPS. Resource creation incurs Azure charges, so review the selected resource names, region and VM size before running it.
 
-After the VM is provisioned and cloud-init finishes, connect using SSH and create the private runtime file:
+After the VM is provisioned and cloud-init finishes, connect from your Windows PC using the private key:
+
+```powershell
+ssh -i "$HOME\.ssh\bpv-azure" bpvadmin@VM_PUBLIC_IP
+```
+
+On the VM, create the private runtime file:
 
 ```bash
 sudo install -o root -g root -m 0600 /dev/null /etc/bpv/bpv.env
@@ -59,7 +66,7 @@ sudo nano /etc/bpv/bpv.env
 
 Use the environment variables in the Container configuration section. Generate a unique admin password locally; do not send it in chat or commit it. The file must include `BPV_AZURE_VM=true` and `PREDICTOR_DB_PATH=/var/lib/bpv/data/predictor.db`.
 
-Then run `bash infra/azure/setup-github-oidc.sh` from Cloud Shell after exporting `RESOURCE_GROUP`, `VM_NAME` and `ACR_NAME` to match the resources you created. The script creates a federated GitHub deployment identity and prints the identifiers to add as repository secrets and variables. It does not create a client secret.
+Back in Azure Cloud Shell, run `bash infra/azure/setup-github-oidc.sh` after exporting `RESOURCE_GROUP`, `VM_NAME` and `ACR_NAME` to match the resources you created. The script creates a federated GitHub deployment identity and prints the identifiers to add as repository secrets and variables. It does not create a client secret.
 
 ## Container configuration
 
