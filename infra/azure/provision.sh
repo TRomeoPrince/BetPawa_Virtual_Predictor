@@ -2,7 +2,18 @@
 set -euo pipefail
 
 : "${ADMIN_IP_CIDR:?Set ADMIN_IP_CIDR to your public IP in CIDR form, e.g. 203.0.113.10/32}"
-: "${SSH_PUBLIC_KEY:?Set SSH_PUBLIC_KEY to the path of your SSH public key}"
+SSH_KEY_TEMP=""
+if [[ -n "${SSH_PUBLIC_KEY_CONTENT:-}" ]]; then
+  SSH_KEY_TEMP=$(mktemp)
+  printf '%s\n' "$SSH_PUBLIC_KEY_CONTENT" > "$SSH_KEY_TEMP"
+  SSH_PUBLIC_KEY="$SSH_KEY_TEMP"
+elif [[ -z "${SSH_PUBLIC_KEY:-}" ]]; then
+  echo "Set SSH_PUBLIC_KEY_CONTENT to your public key text or SSH_PUBLIC_KEY to its file path." >&2
+  exit 1
+fi
+if [[ -n "$SSH_KEY_TEMP" ]]; then
+  trap 'rm -f "$SSH_KEY_TEMP"' EXIT
+fi
 
 LOCATION="${LOCATION:-southafricanorth}"
 RESOURCE_GROUP="${RESOURCE_GROUP:-rg-bpv-azure}"
