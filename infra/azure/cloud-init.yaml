@@ -47,6 +47,7 @@ write_files:
 
 runcmd:
   - systemctl enable --now docker
+  - bash -lc 'curl -sL https://aka.ms/InstallAzureCLIDeb | bash'
   - mkdir -p /opt/bpv /etc/bpv /var/lib/bpv/data /var/lib/caddy/data /var/lib/caddy/config
   - |
     DATA_DISK=/dev/disk/azure/scsi1/lun0
