@@ -1,109 +1,66 @@
-# BPV Azure App Service deployment
+# BPV on Microsoft Azure
 
-Status: preparation only. This guide does not claim that Azure resources have
-been created or that production data has been migrated.
+Status: deployment preparation. No Azure resources have been provisioned and no production data has been migrated by this change.
 
-## Why a custom Linux container
+## Why Azure Linux VM, not App Service
 
-BPV is a Python FastAPI application. Its BetPawa public-feed adapter uses
-Selenium with Chromium, and its SQLite database stores accounts, sessions,
-subscriptions, prediction history, cached rounds and related records. A plain
-static website or source-only deployment is not suitable.
+BPV is a Python FastAPI application that runs Selenium/Chromium and stores accounts, sessions, subscriptions, prediction history, cached rounds and Win Proof uploads in SQLite. Its database initialization enables SQLite WAL mode.
 
-The Azure image is defined separately in `Dockerfile.azure`; the existing
-Dockerfile and Render configuration are intentionally untouched.
+Azure App Service Linux custom-container persistence uses shared /home storage. SQLite's WAL mode is explicitly unsupported on network filesystems. Using that storage for the live BPV database risks database locking and integrity problems. SQLite requires all WAL clients to share local memory on the same host. See https://sqlite.org/wal.html.
 
-## Required Azure architecture
+Therefore the safest first Azure deployment is a **single Ubuntu Linux VM** with Docker and a separate attached Azure managed data disk formatted with a local filesystem (ext4). The database and Win Proof uploads will live on that disk. Do not attach multiple VMs to the same SQLite data directory and do not scale this deployment horizontally.
 
-- Azure App Service for Linux, using a custom container.
-- Azure Container Registry (ACR) to hold the image.
-- One App Service instance initially. Do not scale out while SQLite is the
-  production database.
-- Linux App Service persistent storage enabled, with the database at
-  `/home/data/predictor.db`.
-- The Win Proof image directory defaults to a folder beside the database, so
-  those uploads also remain under persistent `/home` storage.
-- HTTPS public URL, set as `PREDICTOR_PUBLIC_BASE_URL`.
+## Proposed resources
 
-Linux custom-container storage under `/home` is not persistent by default.
-Set `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`; otherwise BPV's startup
-preflight refuses to start. See Microsoft's custom-container documentation:
-https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container
+- One Ubuntu 24.04 LTS VM, initially Standard_B2s (2 vCPU / 4 GiB RAM).
+- One Standard SSD managed data disk (64 GiB initially) mounted at /var/lib/bpv/data.
+- Docker container built from Dockerfile.azure.
+- Caddy reverse proxy for HTTPS once the BPV hostname points to the VM.
+- Network Security Group: allow inbound TCP 80/443; restrict SSH (22) to the administrator's IP or use Azure Bastion/Run Command.
+- One VM only while SQLite remains the database.
 
-## App settings
+The VM size and disk SKU should be checked against the region and subscription before creation. Do not create a public SSH rule open to the entire internet.
 
-Configure these in App Service > Settings > Environment variables:
+## Container configuration
 
-| Name | Value |
+| Variable | Value |
 | --- | --- |
-| `WEBSITES_ENABLE_APP_SERVICE_STORAGE` | `true` |
-| `WEBSITES_PORT` | `8000` |
-| `PREDICTOR_DB_PATH` | `/home/data/predictor.db` |
-| `PREDICTOR_HEADLESS_ONLY` | `1` |
-| `PREDICTOR_PUBLIC_BASE_URL` | `https://<app-name>.azurewebsites.net` |
-| `PREDICTOR_ADMIN_PASSWORD` | Strong private password, at least 12 characters |
+| BPV_AZURE_VM | true |
+| PREDICTOR_DB_PATH | /var/lib/bpv/data/predictor.db |
+| PREDICTOR_ADMIN_PASSWORD | Unique secret, at least 12 characters |
+| PREDICTOR_HEADLESS_ONLY | 1 |
+| CHROME_BIN | /usr/bin/chromium |
+| CHROMEDRIVER_PATH | /usr/bin/chromedriver |
+| PREDICTOR_PUBLIC_BASE_URL | Set to the final HTTPS domain after DNS is ready |
 
-Do not commit secrets or place them in source control. Use App Service
-environment variables / Key Vault references for secrets. Configure
-`PREDICTOR_PUBLIC_BASE_URL` to the final canonical HTTPS host before enabling
-account sign-in and cross-origin checks.
+The host data disk must be mounted at /var/lib/bpv/data and bind-mounted to the same path inside the container. The Win Proof directory defaults to a subdirectory beside the database, so uploaded images remain on the data disk.
+
+Never commit passwords, connection strings, SSH private keys or Azure credentials. Store runtime secrets in a root-readable environment file on the VM or Azure Key Vault.
 
 ## Deployment sequence
 
-1. Create a Linux App Service plan that supports custom containers and a Web
-   App for Containers. The Free shared tier is not the target for this
-   Chromium-based persistent application.
-2. Create an Azure Container Registry in the same subscription.
-3. Enable the Web App's system-assigned managed identity and grant it
-   `AcrPull` on the registry. Prefer managed identity over registry admin
-   credentials.
-4. Enable persistent App Service storage and set the app settings above.
-5. Configure the Web App to use the image from ACR.
-6. Build and push `Dockerfile.azure` to ACR from GitHub Actions, then update
-   the Web App image to the new immutable commit tag.
-7. Verify `/api/status`, login, admin access, prediction feed, database
-   persistence after restart, and Win Proof image persistence.
+1. Provision the VM and attached managed disk.
+2. Install Docker and mount/format the data disk at /var/lib/bpv/data.
+3. Create the runtime environment file with the required settings.
+4. Build and deploy the Azure container without changing the current production DNS.
+5. Test /api/status, admin login, normal account login, predictions, Selenium/Chromium feed access, account/subscription records and Win Proof uploads.
+6. Restart the VM and verify the database and uploaded images remain intact.
+7. Configure HTTPS and test secure cookies, same-origin protections and all login/write flows.
+8. Back up and restore-test production data before planning the domain cutover.
 
-## GitHub Actions prerequisites
+## Production data migration — mandatory
 
-A deployment workflow should use GitHub OIDC with Azure Login. Configure these
-GitHub repository variables:
+The repository's current production documentation identifies https://bpvirtual.cc.cd/ as the existing public site. Do not overwrite its DNS or assume the latest local data equals production data.
 
-- `AZURE_RESOURCE_GROUP`
-- `AZURE_ACR_NAME`
-- `AZURE_WEBAPP_NAME`
+Before cutover:
+- Confirm the currently active host and exact database location.
+- Schedule a maintenance window and stop writes.
+- Take a SQLite-consistent backup using SQLite's backup API or a quiesced database copy. Do not copy only the main .db while WAL writes are active.
+- Back up the Win Proof upload directory together with the database.
+- Restore to the Azure managed disk and verify accounts, subscriptions, purchase requests, referrals, wallets, prediction history, admin data and uploaded proof images.
+- Test backup restoration and VM restart persistence.
+- Keep the previous deployment and verified backup intact until acceptance.
 
-Configure these GitHub repository secrets:
+## GitHub deployment automation
 
-- `AZURE_CLIENT_ID`
-- `AZURE_TENANT_ID`
-- `AZURE_SUBSCRIPTION_ID`
-
-The Microsoft Entra application / managed identity must have a federated
-credential for this exact GitHub repository and deployment branch, permission
-to push to ACR, and permission to update the Web App. The Web App identity
-needs `AcrPull`.
-
-## Production data migration — mandatory before cutover
-
-Do not point the new Azure app at an empty database and call it migrated.
-Before switching the production domain:
-
-1. Identify the active production deployment and its exact database volume.
-2. Arrange a maintenance window and stop writes.
-3. Create and verify a SQLite-consistent backup of the database and Win Proof
-   files. Do not copy only the main `.db` file while SQLite WAL writes are
-   active; use SQLite's backup API or a quiesced copy including required WAL
-   state.
-4. Restore the backup to Azure persistent storage.
-5. Verify account login, subscriptions, payment requests, referrals, wallets,
-   prediction history, admin records and Win Proof images.
-6. Test restart persistence and backup/restore.
-7. Only then plan DNS/domain cutover. Keep the previous host and backup intact
-   until acceptance is complete.
-
-## Operational limitation
-
-SQLite is appropriate for the current single-instance design only when the
-persistent storage and backup process are reliable. Do not enable multiple
-App Service instances or autoscaling without a database architecture review.
+A later GitHub Actions workflow can build a versioned container image and invoke Azure VM Run Command using GitHub OIDC. This requires a Microsoft Entra federated credential for this repository and narrowly scoped permissions to publish the image and invoke the VM deployment command. Do not add long-lived Azure credentials or SSH private keys to source control.
