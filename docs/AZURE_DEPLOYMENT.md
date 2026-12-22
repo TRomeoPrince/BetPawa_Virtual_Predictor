@@ -21,6 +21,46 @@ Therefore the safest first Azure deployment is a **single Ubuntu Linux VM** with
 
 The VM size and disk SKU should be checked against the region and subscription before creation. Do not create a public SSH rule open to the entire internet.
 
+
+## Provisioning scripts
+
+The infrastructure scripts are in `infra/azure/`.
+
+From Azure Cloud Shell, clone this deployment branch and run the provisioning script. First create an SSH key if you do not already have one:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
+```
+
+Get your current public IP from your own Windows PowerShell session:
+
+```powershell
+(Invoke-RestMethod https://api.ipify.org).Trim()
+```
+
+Then, in Cloud Shell, clone the branch and provision the resources (replace the example IP with your own IP followed by `/32`):
+
+```bash
+git clone --branch deployment/azure-app-service-20261222 https://github.com/TRomeoPrince/BetPawa_Virtual_Predictor.git
+cd BetPawa_Virtual_Predictor
+export ADMIN_IP_CIDR="YOUR_PUBLIC_IP/32"
+export SSH_PUBLIC_KEY="$HOME/.ssh/id_ed25519.pub"
+bash infra/azure/provision.sh
+```
+
+The script creates an Ubuntu VM, a 64 GiB data disk, an ACR Basic registry and a network security group. It allows SSH only from the supplied IP and opens HTTP/HTTPS. Resource creation incurs Azure charges, so review the selected resource names, region and VM size before running it.
+
+After the VM is provisioned and cloud-init finishes, connect using SSH and create the private runtime file:
+
+```bash
+sudo install -o root -g root -m 0600 /dev/null /etc/bpv/bpv.env
+sudo nano /etc/bpv/bpv.env
+```
+
+Use the environment variables in the Container configuration section. Generate a unique admin password locally; do not send it in chat or commit it. The file must include `BPV_AZURE_VM=true` and `PREDICTOR_DB_PATH=/var/lib/bpv/data/predictor.db`.
+
+Then run `bash infra/azure/setup-github-oidc.sh` from Cloud Shell after exporting `RESOURCE_GROUP`, `VM_NAME` and `ACR_NAME` to match the resources you created. The script creates a federated GitHub deployment identity and prints the identifiers to add as repository secrets and variables. It does not create a client secret.
+
 ## Container configuration
 
 | Variable | Value |
