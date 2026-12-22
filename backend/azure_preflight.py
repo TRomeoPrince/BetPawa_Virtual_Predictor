@@ -16,12 +16,12 @@ def validate_azure_environment(environ=None) -> None:
     required_root = Path("/var/lib/bpv/data")
     if db_path != required_root / "predictor.db":
         raise RuntimeError("PREDICTOR_DB_PATH must be /var/lib/bpv/data/predictor.db on the VM's attached managed disk.")
-    required_root.mkdir(parents=True, exist_ok=True)
-    if not os.access(required_root, os.W_OK):
-        raise RuntimeError("The Azure managed-disk data directory is not writable.")
     password = env.get("PREDICTOR_ADMIN_PASSWORD", "")
     if len(password) < 12 or password in {"CHANGE_ME", "CHANGE_ME_NOW"}:
         raise RuntimeError("Set PREDICTOR_ADMIN_PASSWORD to a private password of at least 12 characters before starting BPV.")
+    required_root.mkdir(parents=True, exist_ok=True)
+    if not os.access(required_root, os.W_OK):
+        raise RuntimeError("The Azure managed-disk data directory is not writable.")
 
 def main() -> int:
     try:
