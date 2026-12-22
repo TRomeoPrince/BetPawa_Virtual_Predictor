@@ -5,20 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CHROME_BIN=/usr/bin/chromium \
     CHROMEDRIVER_PATH=/usr/bin/chromedriver \
     PREDICTOR_HEADLESS_ONLY=1 \
-    PREDICTOR_DB_PATH=/home/data/predictor.db
+    PREDICTOR_DB_PATH=/var/lib/bpv/data/predictor.db
 
 WORKDIR /app
-
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends chromium chromium-driver ca-certificates fonts-liberation \
+    && apt-get install -y --no-install-recommends chromium chromium-driver ca-certificates fonts-liberation curl \
     && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
-
 COPY . .
-RUN mkdir -p /home/data
-
+RUN mkdir -p /var/lib/bpv/data
 EXPOSE 8000
-
-CMD ["sh", "-c", "python -m backend.azure_preflight && exec uvicorn backend.main:app --host 0.0.0.0 --port ${WEBSITES_PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "python -m backend.azure_preflight && exec uvicorn backend.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
