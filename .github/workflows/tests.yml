@@ -2,7 +2,7 @@ name: Predictor Tests
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "deployment/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
