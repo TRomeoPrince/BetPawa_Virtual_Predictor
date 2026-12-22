@@ -63,4 +63,18 @@ Before cutover:
 
 ## GitHub deployment automation
 
-A later GitHub Actions workflow can build a versioned container image and invoke Azure VM Run Command using GitHub OIDC. This requires a Microsoft Entra federated credential for this repository and narrowly scoped permissions to publish the image and invoke the VM deployment command. Do not add long-lived Azure credentials or SSH private keys to source control.
+The repository includes `.github/workflows/azure-vm-deploy.yml`. After Azure resources are created, configure these GitHub repository variables:
+
+- `AZURE_RESOURCE_GROUP`
+- `AZURE_ACR_NAME`
+- `AZURE_VM_NAME`
+
+Configure these GitHub repository secrets:
+
+- `AZURE_CLIENT_ID`
+- `AZURE_TENANT_ID`
+- `AZURE_SUBSCRIPTION_ID`
+
+Create a Microsoft Entra federated credential for this exact GitHub repository and the deployment branch/ref used to run the workflow. Grant the GitHub identity permission to push to ACR and invoke VM Run Command. Enable the VM's system-assigned managed identity and grant it `AcrPull` on the registry. The workflow is manual (`workflow_dispatch`) and does not run until these values and permissions are configured.
+
+Do not add long-lived Azure credentials or SSH private keys to source control.
